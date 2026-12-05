@@ -1,0 +1,94 @@
+import { z } from "zod";
+
+import { en } from "@/lib/i18n/en";
+
+const BD_PHONE_PATTERN = /^01[3-9]\d{8}$/;
+
+export function normalizeBdPhoneInput(raw: string): string {
+  const compact = raw.trim().replace(/[\s\-()]+/g, "");
+  if (compact.startsWith("+88")) {
+    return compact.slice(3);
+  }
+  if (compact.startsWith("88") && compact.length === 13) {
+    return compact.slice(2);
+  }
+  return compact;
+}
+
+export function isValidBdPhone(raw: string): boolean {
+  return BD_PHONE_PATTERN.test(normalizeBdPhoneInput(raw));
+}
+
+export const adminLoginSchema = z.object({
+  email: z.string().trim().email(en.errors.invalidEmail),
+  password: z.string().min(1, en.errors.requiredPassword),
+});
+
+export type AdminLoginFormValues = z.infer<typeof adminLoginSchema>;
+
+export const customerLoginSchema = z.object({
+  identifier: z.string().trim().min(3, en.errors.invalidIdentifier),
+  password: z.string().min(1, en.errors.requiredPassword),
+});
+
+export type CustomerLoginFormValues = z.infer<typeof customerLoginSchema>;
+
+export const customerRegisterSchema = z.object({
+  name: z.string().trim().min(2, en.errors.invalidName).max(120),
+  phone: z
+    .string()
+    .trim()
+    .refine(isValidBdPhone, { message: en.errors.invalidPhone }),
+  email: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || z.string().email().safeParse(value).success, {
+      message: en.errors.invalidEmail,
+    }),
+  password: z.string().min(8, en.errors.invalidPassword).max(72),
+});
+
+export type CustomerRegisterFormValues = z.infer<typeof customerRegisterSchema>;
+
+function isSafeRelativePath(target?: string): target is string {
+  if (!target || !target.startsWith("/") || target.startsWith("//") || target.includes("\\")) {
+    return false;
+  }
+  try {
+    const parsed = new URL(target, "http://localhost");
+    return parsed.origin === "http://localhost";
+  } catch {
+    return false;
+  }
+}
+
+export function getSafeCustomerRedirect(nextPath?: string): string {
+  if (
+    !isSafeRelativePath(nextPath) ||
+    nextPath === "/admin" ||
+    nextPath.startsWith("/admin/") ||
+    nextPath.startsWith("/admin?") ||
+    nextPath === "/login" ||
+    nextPath === "/register"
+  ) {
+    return "/";
+  }
+  return nextPath;
+}
+
+export function getSafeAdminRedirect(nextPath?: string): string {
+  if (!isSafeRelativePath(nextPath)) {
+    return "/admin";
+  }
+  const hasAdminBoundary =
+    nextPath === "/admin" ||
+    nextPath.startsWith("/admin/") ||
+    nextPath.startsWith("/admin?");
+  const isAdminLogin =
+    nextPath === "/admin/login" || nextPath.startsWith("/admin/login?");
+
+  if (!hasAdminBoundary || isAdminLogin) {
+    return "/admin";
+  }
+  return nextPath;
+}
