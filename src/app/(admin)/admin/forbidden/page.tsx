@@ -27,10 +27,10 @@ export default function AdminForbiddenPage() {
     <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-12">
       <Card className="w-full max-w-md p-2 text-center">
         <CardHeader className="items-center">
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-            <HugeiconsIcon icon={Shield01Icon} size={22} />
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+            <HugeiconsIcon icon={Shield01Icon} size={24} />
           </div>
-          <CardTitle className="text-lg">
+          <CardTitle className="text-xl">
             <h1>{en.adminAuth.forbiddenTitle}</h1>
           </CardTitle>
           <CardDescription>{en.adminAuth.forbiddenDescription}</CardDescription>

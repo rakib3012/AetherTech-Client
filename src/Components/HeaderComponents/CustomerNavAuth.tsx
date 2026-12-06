@@ -14,9 +14,9 @@ export function CustomerNavAuth() {
 
   if (customer) {
     return (
-      <div className="flex items-center gap-2.5">
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-          <HugeiconsIcon icon={UserIcon} size={14} />
+      <div className="flex items-center gap-3">
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+          <HugeiconsIcon icon={UserIcon} size={16} />
           <span>{customer.name}</span>
         </span>
         <CustomerLogoutButton />
@@ -25,11 +25,11 @@ export function CustomerNavAuth() {
   }
 
   return (
-    <div className="flex items-center gap-2.5">
-      <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+    <div className="flex items-center gap-3">
+      <Link href="/login" className={buttonVariants({ variant: "ghost", size: "default" })}>
         {en.nav.customerLogin}
       </Link>
-      <Link href="/register" className={buttonVariants({ variant: "default", size: "sm" })}>
+      <Link href="/register" className={buttonVariants({ variant: "default", size: "default" })}>
         {en.nav.customerRegister}
       </Link>
     </div>

@@ -44,10 +44,12 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
 
   if (session.status === "error") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
+      <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
         <Card className="w-full max-w-md p-2">
           <CardHeader>
-            <CardTitle>{en.common.somethingWentWrong}</CardTitle>
+            <CardTitle>
+              <h1>{en.common.somethingWentWrong}</h1>
+            </CardTitle>
             <CardDescription>{en.errors.network}</CardDescription>
           </CardHeader>
           <CardContent className="flex items-center gap-3">
@@ -59,7 +61,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
             </Link>
           </CardContent>
         </Card>
-      </div>
+      </main>
     );
   }
 
@@ -68,61 +70,61 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
   return (
     <div className="flex min-h-screen flex-col bg-muted/20 md:flex-row">
       <aside className="flex w-full shrink-0 flex-col border-b border-border bg-card md:w-64 md:border-r md:border-b-0">
-        <div className="flex h-14 items-center gap-2.5 border-b border-border px-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <HugeiconsIcon icon={Shield01Icon} size={16} />
+        <div className="flex h-16 items-center gap-3 border-b border-border px-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <HugeiconsIcon icon={Shield01Icon} size={18} />
           </div>
-          <span className="text-sm font-semibold tracking-tight text-foreground">
+          <span className="text-base font-semibold tracking-tight text-foreground">
             {en.brand.adminTitle}
           </span>
         </div>
 
-        <nav className="flex flex-1 flex-row gap-1 overflow-x-auto p-3 md:flex-col">
+        <nav className="flex flex-1 flex-row gap-1.5 overflow-x-auto p-3.5 md:flex-col">
           <Link
             href="/admin"
-            className="flex items-center gap-2.5 rounded-md bg-muted px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            className="flex items-center gap-3 rounded-md bg-muted px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
-            <HugeiconsIcon icon={DashboardSquare01Icon} size={16} />
+            <HugeiconsIcon icon={DashboardSquare01Icon} size={18} />
             <span>{en.nav.adminDashboard}</span>
           </Link>
 
           <span
             aria-disabled="true"
-            className="flex cursor-not-allowed items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground opacity-60"
+            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-muted-foreground opacity-60"
           >
-            <HugeiconsIcon icon={Folder01Icon} size={16} />
+            <HugeiconsIcon icon={Folder01Icon} size={18} />
             <span>{en.nav.adminCategories}</span>
           </span>
 
           <span
             aria-disabled="true"
-            className="flex cursor-not-allowed items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground opacity-60"
+            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-muted-foreground opacity-60"
           >
-            <HugeiconsIcon icon={UserGroupIcon} size={16} />
+            <HugeiconsIcon icon={UserGroupIcon} size={18} />
             <span>{en.nav.adminUsers}</span>
           </span>
 
           <span
             aria-disabled="true"
-            className="flex cursor-not-allowed items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground opacity-60"
+            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-muted-foreground opacity-60"
           >
-            <HugeiconsIcon icon={Audit01Icon} size={16} />
+            <HugeiconsIcon icon={Audit01Icon} size={18} />
             <span>{en.nav.adminAuditLogs}</span>
           </span>
         </nav>
       </aside>
 
       <div className="flex flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-border bg-card px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="text-sm font-medium text-foreground">{admin.name}</span>
+        <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-semibold text-foreground">{admin.name}</span>
             <Badge variant="secondary">{admin.role}</Badge>
           </div>
           <AdminLogoutButton />
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6">
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+        <main className="flex-1 p-6 lg:p-8">
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
     </div>

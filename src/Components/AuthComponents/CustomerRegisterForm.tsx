@@ -13,6 +13,7 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useCustomerRegister } from "@/lib/hooks/api/auth/register";
+import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
 import { en } from "@/lib/i18n/en";
 import {
   customerRegisterSchema,
@@ -27,6 +28,7 @@ interface CustomerRegisterFormProps {
 
 export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
   const router = useRouter();
+  const isHydrated = useIsHydrated();
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: registerCustomer, isPending } = useCustomerRegister();
 
@@ -84,14 +86,14 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
       {formError ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
-          <HugeiconsIcon icon={AlertCircleIcon} size={16} className="mt-0.5 shrink-0" />
+          <HugeiconsIcon icon={AlertCircleIcon} size={18} className="mt-0.5 shrink-0" />
           <span>{formError}</span>
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="register-name">{en.customerAuth.nameLabel}</Label>
         <Input
           id="register-name"
@@ -100,15 +102,14 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
           placeholder={en.customerAuth.namePlaceholder}
           aria-invalid={Boolean(errors.name)}
           disabled={isPending}
-          className="h-9"
           {...register("name")}
         />
         {errors.name?.message ? (
-          <p className="text-xs text-destructive">{errors.name.message}</p>
+          <p className="text-sm text-destructive">{errors.name.message}</p>
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="register-phone">{en.customerAuth.phoneLabel}</Label>
         <Input
           id="register-phone"
@@ -117,16 +118,15 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
           placeholder={en.customerAuth.phonePlaceholder}
           aria-invalid={Boolean(errors.phone)}
           disabled={isPending}
-          className="h-9"
           {...register("phone")}
         />
-        <p className="text-[11px] text-muted-foreground">{en.customerAuth.phoneHint}</p>
+        <p className="text-xs text-muted-foreground">{en.customerAuth.phoneHint}</p>
         {errors.phone?.message ? (
-          <p className="text-xs text-destructive">{errors.phone.message}</p>
+          <p className="text-sm text-destructive">{errors.phone.message}</p>
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="register-email">{en.customerAuth.emailLabel}</Label>
         <Input
           id="register-email"
@@ -135,15 +135,14 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
           placeholder={en.customerAuth.emailPlaceholder}
           aria-invalid={Boolean(errors.email)}
           disabled={isPending}
-          className="h-9"
           {...register("email")}
         />
         {errors.email?.message ? (
-          <p className="text-xs text-destructive">{errors.email.message}</p>
+          <p className="text-sm text-destructive">{errors.email.message}</p>
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="register-password">{en.customerAuth.passwordLabel}</Label>
         <Input
           id="register-password"
@@ -152,15 +151,19 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
           placeholder={en.customerAuth.passwordPlaceholder}
           aria-invalid={Boolean(errors.password)}
           disabled={isPending}
-          className="h-9"
           {...register("password")}
         />
         {errors.password?.message ? (
-          <p className="text-xs text-destructive">{errors.password.message}</p>
+          <p className="text-sm text-destructive">{errors.password.message}</p>
         ) : null}
       </div>
 
-      <Button type="submit" size="lg" disabled={isPending} className="mt-1 h-9 w-full">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={!isHydrated || isPending}
+        className="mt-1 w-full"
+      >
         {isPending ? en.customerAuth.registeringButton : en.customerAuth.registerButton}
       </Button>
     </form>

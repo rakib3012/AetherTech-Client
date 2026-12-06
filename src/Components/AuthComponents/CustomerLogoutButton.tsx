@@ -36,9 +36,9 @@ export function CustomerLogoutButton() {
       size="sm"
       disabled={isPending}
       onClick={handleLogout}
-      className="gap-1.5"
+      className="gap-2"
     >
-      <HugeiconsIcon icon={Logout01Icon} size={14} />
+      <HugeiconsIcon icon={Logout01Icon} size={16} />
       <span>{isPending ? en.common.signingOut : en.common.signOut}</span>
     </Button>
   );

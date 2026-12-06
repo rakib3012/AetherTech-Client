@@ -17,10 +17,10 @@ interface CustomerLoginComponentProps {
 
 export function CustomerLoginComponent({ nextPath }: CustomerLoginComponentProps) {
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col justify-center py-12">
+    <section className="mx-auto flex w-full max-w-md flex-col justify-center py-14 sm:py-20">
       <Card className="p-2 shadow-sm">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg">
+          <CardTitle className="text-xl">
             <h1>{en.customerAuth.loginTitle}</h1>
           </CardTitle>
           <CardDescription>{en.customerAuth.loginSubtitle}</CardDescription>
@@ -28,7 +28,7 @@ export function CustomerLoginComponent({ nextPath }: CustomerLoginComponentProps
         <CardContent className="pt-2">
           <CustomerLoginForm nextPath={nextPath} />
         </CardContent>
-        <CardFooter className="justify-center border-t border-border pt-4 text-xs text-muted-foreground">
+        <CardFooter className="justify-center border-t border-border pt-4 text-sm text-muted-foreground">
           <span>{en.customerAuth.noAccountPrompt}&nbsp;</span>
           <Link
             href="/register"

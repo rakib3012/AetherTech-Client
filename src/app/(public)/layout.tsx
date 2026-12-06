@@ -11,7 +11,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       </header>
 
       <main className="w-full flex-1">
-        <div className="mx-auto max-w-6xl px-4">{children}</div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>
       </main>
 
       <footer>

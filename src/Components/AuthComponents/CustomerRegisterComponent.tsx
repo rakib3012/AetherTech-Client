@@ -17,10 +17,10 @@ interface CustomerRegisterComponentProps {
 
 export function CustomerRegisterComponent({ nextPath }: CustomerRegisterComponentProps) {
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col justify-center py-12">
+    <section className="mx-auto flex w-full max-w-md flex-col justify-center py-14 sm:py-20">
       <Card className="p-2 shadow-sm">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg">
+          <CardTitle className="text-xl">
             <h1>{en.customerAuth.registerTitle}</h1>
           </CardTitle>
           <CardDescription>{en.customerAuth.registerSubtitle}</CardDescription>
@@ -28,7 +28,7 @@ export function CustomerRegisterComponent({ nextPath }: CustomerRegisterComponen
         <CardContent className="pt-2">
           <CustomerRegisterForm nextPath={nextPath} />
         </CardContent>
-        <CardFooter className="justify-center border-t border-border pt-4 text-xs text-muted-foreground">
+        <CardFooter className="justify-center border-t border-border pt-4 text-sm text-muted-foreground">
           <span>{en.customerAuth.haveAccountPrompt}&nbsp;</span>
           <Link
             href="/login"

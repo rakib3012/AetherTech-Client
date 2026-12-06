@@ -13,6 +13,7 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useAdminLogin } from "@/lib/hooks/api/adminAuth/login";
+import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
 import { en } from "@/lib/i18n/en";
 import {
   adminLoginSchema,
@@ -27,6 +28,7 @@ interface AdminLoginFormProps {
 
 export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
   const router = useRouter();
+  const isHydrated = useIsHydrated();
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: loginAdmin, isPending } = useAdminLogin();
 
@@ -73,9 +75,9 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
       {reason === "expired" && !formError ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300"
+          className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-800 dark:text-amber-300"
         >
-          <HugeiconsIcon icon={AlertCircleIcon} size={16} className="mt-0.5 shrink-0" />
+          <HugeiconsIcon icon={AlertCircleIcon} size={18} className="mt-0.5 shrink-0" />
           <span>{en.adminAuth.expiredBanner}</span>
         </div>
       ) : null}
@@ -83,14 +85,14 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
       {formError ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
-          <HugeiconsIcon icon={AlertCircleIcon} size={16} className="mt-0.5 shrink-0" />
+          <HugeiconsIcon icon={AlertCircleIcon} size={18} className="mt-0.5 shrink-0" />
           <span>{formError}</span>
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="admin-email">{en.adminAuth.emailLabel}</Label>
         <Input
           id="admin-email"
@@ -99,15 +101,14 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
           placeholder={en.adminAuth.emailPlaceholder}
           aria-invalid={Boolean(errors.email)}
           disabled={isPending}
-          className="h-9"
           {...register("email")}
         />
         {errors.email?.message ? (
-          <p className="text-xs text-destructive">{errors.email.message}</p>
+          <p className="text-sm text-destructive">{errors.email.message}</p>
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="admin-password">{en.adminAuth.passwordLabel}</Label>
         <Input
           id="admin-password"
@@ -116,15 +117,19 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
           placeholder={en.adminAuth.passwordPlaceholder}
           aria-invalid={Boolean(errors.password)}
           disabled={isPending}
-          className="h-9"
           {...register("password")}
         />
         {errors.password?.message ? (
-          <p className="text-xs text-destructive">{errors.password.message}</p>
+          <p className="text-sm text-destructive">{errors.password.message}</p>
         ) : null}
       </div>
 
-      <Button type="submit" size="lg" disabled={isPending} className="mt-1 h-9 w-full">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={!isHydrated || isPending}
+        className="mt-1 w-full"
+      >
         {isPending ? en.adminAuth.loggingInButton : en.adminAuth.loginButton}
       </Button>
     </form>

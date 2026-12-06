@@ -3,25 +3,30 @@ import { Skeleton } from "@/Components/ui/skeleton";
 
 export default function AdminLoginLoading() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
       <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center gap-2">
-          <Skeleton className="h-11 w-11 rounded-xl" />
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-3 w-52" />
+        <div className="flex flex-col items-center gap-2.5">
+          <Skeleton className="h-12 w-12 rounded-xl" />
+          <Skeleton className="h-7 w-44" />
         </div>
         <Card className="p-2">
-          <CardHeader>
-            <Skeleton className="h-5 w-28" />
-            <Skeleton className="h-3 w-48" />
+          <CardHeader className="pb-2">
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-4 w-52" />
           </CardHeader>
-          <CardContent className="space-y-4">
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
+          <CardContent className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <Skeleton className="h-10 w-full" />
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }
