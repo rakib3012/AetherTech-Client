@@ -68,13 +68,13 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
   const { admin } = session;
 
   return (
-    <div className="flex min-h-screen flex-col bg-muted/20 md:flex-row">
-      <aside className="flex w-full shrink-0 flex-col border-b border-border bg-card md:w-64 md:border-r md:border-b-0">
-        <div className="flex h-16 items-center gap-3 border-b border-border px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+    <div className="flex min-h-screen flex-col bg-background md:flex-row">
+      <aside className="flex w-full shrink-0 flex-col border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:w-64 md:border-r md:border-b-0">
+        <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
             <HugeiconsIcon icon={Shield01Icon} size={18} />
           </div>
-          <span className="text-base font-semibold tracking-tight text-foreground">
+          <span className="text-base font-semibold tracking-tight text-sidebar-foreground">
             {en.brand.adminTitle}
           </span>
         </div>
@@ -82,7 +82,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
         <nav className="flex flex-1 flex-row gap-1.5 overflow-x-auto p-3.5 md:flex-col">
           <Link
             href="/admin"
-            className="flex items-center gap-3 rounded-md bg-muted px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            className="flex items-center gap-3 rounded-md bg-sidebar-accent px-3.5 py-2.5 text-sm font-medium text-sidebar-accent-foreground transition-colors hover:bg-sidebar-accent"
           >
             <HugeiconsIcon icon={DashboardSquare01Icon} size={18} />
             <span>{en.nav.adminDashboard}</span>
@@ -90,7 +90,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
 
           <span
             aria-disabled="true"
-            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-muted-foreground opacity-60"
+            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
           >
             <HugeiconsIcon icon={Folder01Icon} size={18} />
             <span>{en.nav.adminCategories}</span>
@@ -98,7 +98,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
 
           <span
             aria-disabled="true"
-            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-muted-foreground opacity-60"
+            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
           >
             <HugeiconsIcon icon={UserGroupIcon} size={18} />
             <span>{en.nav.adminUsers}</span>
@@ -106,7 +106,7 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
 
           <span
             aria-disabled="true"
-            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-muted-foreground opacity-60"
+            className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
           >
             <HugeiconsIcon icon={Audit01Icon} size={18} />
             <span>{en.nav.adminAuditLogs}</span>
