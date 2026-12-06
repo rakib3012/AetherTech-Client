@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { Button } from "@/Components/ui/button";
+import { Button, buttonVariants } from "@/Components/ui/button";
 import { en } from "@/lib/i18n/en";
 
 export default function RootError({
@@ -19,10 +19,7 @@ export default function RootError({
         <Button type="button" onClick={() => reset()}>
           {en.common.retry}
         </Button>
-        <Link
-          href="/"
-          className="inline-flex h-8 items-center justify-center rounded-md border border-border px-3 text-xs font-medium hover:bg-muted"
-        >
+        <Link href="/" className={buttonVariants({ variant: "outline" })}>
           {en.common.backHome}
         </Link>
       </div>
