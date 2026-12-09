@@ -144,6 +144,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/categories/{slug}/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Category Attributes
+         * @description Return the attribute schema for an active category by its URL slug.
+         */
+        get: operations["list_public_category_attributes_api_v1_categories__slug__attributes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Brands
+         * @description Return active brands with pagination and search for the storefront.
+         */
+        get: operations["list_public_brands_api_v1_brands_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Brand
+         * @description Return an active brand by its URL slug.
+         */
+        get: operations["get_public_brand_api_v1_brands__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Attributes
+         * @description Return attribute definitions for active categories, filtered by category or filterability.
+         */
+        get: operations["list_public_attributes_api_v1_attributes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Collections
+         * @description Return active, in-window collections that contain at least one active product.
+         */
+        get: operations["list_public_collections_api_v1_collections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/groups/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Offers Group
+         * @description Return active products that have an offer price set.
+         */
+        get: operations["get_offers_group_api_v1_collections_groups_offers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/groups/new-arrivals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get New Arrivals Group
+         * @description Return active products created within the configured New Arrivals window.
+         */
+        get: operations["get_new_arrivals_group_api_v1_collections_groups_new_arrivals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/groups/best-selling": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Best Selling Group
+         * @description Return active products in the Best Selling automatic group.
+         */
+        get: operations["get_best_selling_group_api_v1_collections_groups_best_selling_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Collection
+         * @description Return a visible collection and its ordered active products by slug.
+         */
+        get: operations["get_public_collection_api_v1_collections__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/csrf": {
         parameters: {
             query?: never;
@@ -408,6 +588,582 @@ export interface paths {
         patch: operations["update_category_api_v1_admin_categories__category_id__patch"];
         trace?: never;
     };
+    "/api/v1/admin/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Brands
+         * @description List brands with server-side search, filtering, and pagination.
+         */
+        get: operations["list_brands_api_v1_admin_brands_get"];
+        put?: never;
+        /**
+         * Create Brand
+         * @description Create a new brand.
+         */
+        post: operations["create_brand_api_v1_admin_brands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/brands/{brand_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Brand
+         * @description Retrieve a single brand by ID.
+         */
+        get: operations["get_brand_api_v1_admin_brands__brand_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Brand
+         * @description Delete a brand.
+         */
+        delete: operations["delete_brand_api_v1_admin_brands__brand_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Brand
+         * @description Update a brand's name, slug, image, active flag, or sort order.
+         */
+        patch: operations["update_brand_api_v1_admin_brands__brand_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Attributes
+         * @description List attribute definitions with server-side search, filtering, and pagination.
+         */
+        get: operations["list_attributes_api_v1_admin_attributes_get"];
+        put?: never;
+        /**
+         * Create Attribute
+         * @description Create a new category attribute definition.
+         */
+        post: operations["create_attribute_api_v1_admin_attributes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/attributes/{attribute_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Attribute
+         * @description Retrieve a single attribute definition by ID.
+         */
+        get: operations["get_attribute_api_v1_admin_attributes__attribute_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Attribute
+         * @description Delete a category attribute definition.
+         */
+        delete: operations["delete_attribute_api_v1_admin_attributes__attribute_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Attribute
+         * @description Update a category attribute definition.
+         */
+        patch: operations["update_attribute_api_v1_admin_attributes__attribute_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Products
+         * @description List products with server-side search, filtering, pagination, and cost redaction.
+         */
+        get: operations["list_products_api_v1_admin_products_get"];
+        put?: never;
+        /**
+         * Create Product
+         * @description Create a product with its initial variants and category-validated specs.
+         */
+        post: operations["create_product_api_v1_admin_products_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Product
+         * @description Retrieve a single product by ID with variants and cost redaction.
+         */
+        get: operations["get_product_api_v1_admin_products__product_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Product
+         * @description Soft-delete a product.
+         */
+        delete: operations["delete_product_api_v1_admin_products__product_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Product
+         * @description Update product attributes, specs, pricing, delivery flags, or SEO metadata.
+         */
+        patch: operations["update_product_api_v1_admin_products__product_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Variant
+         * @description Create a new variant under an existing product.
+         */
+        post: operations["create_variant_api_v1_admin_products__product_id__variants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}/variants/{variant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Variant
+         * @description Delete a variant from a product (blocked if it is the last remaining variant).
+         */
+        delete: operations["delete_variant_api_v1_admin_products__product_id__variants__variant_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Variant
+         * @description Update a variant under an existing product.
+         */
+        patch: operations["update_variant_api_v1_admin_products__product_id__variants__variant_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Product Image
+         * @description Upload, crop/compress to 1:1 WebP, and attach a product image.
+         */
+        post: operations["upload_product_image_api_v1_admin_products__product_id__images_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}/images/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Reorder Product Images
+         * @description Reorder all images of a product.
+         */
+        patch: operations["reorder_product_images_api_v1_admin_products__product_id__images_reorder_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}/images/{image_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Product Image
+         * @description Delete a product image from database and object storage.
+         */
+        delete: operations["delete_product_image_api_v1_admin_products__product_id__images__image_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Collections
+         * @description List collections with server-side search, filtering, pagination, and product counts.
+         */
+        get: operations["list_collections_api_v1_admin_collections_get"];
+        put?: never;
+        /**
+         * Create Collection
+         * @description Create a new marketing collection.
+         */
+        post: operations["create_collection_api_v1_admin_collections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/collections/{collection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Collection
+         * @description Retrieve a single collection by ID including its ordered products.
+         */
+        get: operations["get_collection_api_v1_admin_collections__collection_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Collection
+         * @description Delete a collection and its product memberships.
+         */
+        delete: operations["delete_collection_api_v1_admin_collections__collection_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Collection
+         * @description Update collection metadata, schedule window, home display, or SEO fields.
+         */
+        patch: operations["update_collection_api_v1_admin_collections__collection_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/collections/{collection_id}/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Assign Collection Products
+         * @description Assign and order products within a collection.
+         */
+        put: operations["assign_collection_products_api_v1_admin_collections__collection_id__products_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inventory Overview
+         * @description Return KPI counts and paginated inventory overview with Operator cost redaction.
+         */
+        get: operations["get_inventory_overview_api_v1_admin_inventory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Inventory Alerts
+         * @description Return paginated low-stock alerts for active, non-deleted tracked products.
+         */
+        get: operations["list_inventory_alerts_api_v1_admin_inventory_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Stock Ledger
+         * @description Return paginated stock ledger entries filtered by variant, product, reason, or order.
+         */
+        get: operations["list_stock_ledger_api_v1_admin_inventory_ledger_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/stock-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stock In Single
+         * @description Add stock for a single variant and record ledger + audit entries.
+         */
+        post: operations["stock_in_single_api_v1_admin_inventory_stock_in_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/stock-in/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stock In Bulk
+         * @description Atomically add stock across multiple variants in sorted ID order.
+         */
+        post: operations["stock_in_bulk_api_v1_admin_inventory_stock_in_bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adjust Stock
+         * @description Apply a Super Admin stock adjustment or damage entry with mandatory note.
+         */
+        post: operations["adjust_stock_api_v1_admin_inventory_adjust_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/variants/{variant_id}/sku": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Variant Sku
+         * @description Update an existing variant's SKU.
+         */
+        patch: operations["update_variant_sku_api_v1_admin_inventory_variants__variant_id__sku_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/variants/{variant_id}/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Variant Config
+         * @description Toggle stock tracking or update low-stock alert level for a variant.
+         */
+        patch: operations["update_variant_config_api_v1_admin_inventory_variants__variant_id__config_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/variants/{variant_id}/cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Variant Cost
+         * @description Update or clear unit cost on a variant.
+         */
+        patch: operations["update_variant_cost_api_v1_admin_inventory_variants__variant_id__cost_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inventory Settings
+         * @description Return global soft stock lock settings.
+         */
+        get: operations["get_inventory_settings_api_v1_admin_inventory_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Inventory Settings
+         * @description Update global soft stock lock reserve window and low-stock threshold (Super Admin only).
+         */
+        patch: operations["update_inventory_settings_api_v1_admin_inventory_settings_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/sync-skus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Skus
+         * @description Run read-only internal SKU consistency check across all non-deleted products.
+         */
+        post: operations["sync_skus_api_v1_admin_inventory_sync_skus_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Inventory Csv
+         * @description Export filtered inventory overview as formula-safe CSV.
+         */
+        get: operations["export_inventory_csv_api_v1_admin_inventory_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -533,6 +1289,110 @@ export interface components {
             is_active?: boolean | null;
         };
         /**
+         * AttributeDefCreateRequest
+         * @description Create attribute definition payload.
+         */
+        AttributeDefCreateRequest: {
+            /** Category Id */
+            category_id: number;
+            /** Key */
+            key?: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "text" | "number" | "boolean" | "select";
+            /** Unit */
+            unit?: string | null;
+            /** Options */
+            options?: string[] | null;
+            /**
+             * Is Filterable
+             * @default false
+             */
+            is_filterable: boolean;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+        };
+        /**
+         * AttributeDefListResponse
+         * @description Paginated attribute definition list response.
+         */
+        AttributeDefListResponse: {
+            /** Items */
+            items: components["schemas"]["AttributeDefResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * AttributeDefResponse
+         * @description Attribute definition detail/item representation.
+         */
+        AttributeDefResponse: {
+            /** Id */
+            id: number;
+            /** Category Id */
+            category_id: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "text" | "number" | "boolean" | "select";
+            /** Unit */
+            unit: string | null;
+            /** Options */
+            options: string[] | null;
+            /** Is Filterable */
+            is_filterable: boolean;
+            /** Sort Order */
+            sort_order: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * AttributeDefUpdateRequest
+         * @description Partial update attribute definition payload.
+         */
+        AttributeDefUpdateRequest: {
+            /** Category Id */
+            category_id?: number | null;
+            /** Key */
+            key?: string | null;
+            /** Label */
+            label?: string | null;
+            /** Type */
+            type?: ("text" | "number" | "boolean" | "select") | null;
+            /** Unit */
+            unit?: string | null;
+            /** Options */
+            options?: string[] | null;
+            /** Is Filterable */
+            is_filterable?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
+        /**
          * AuditLogItemResponse
          * @description Serialized audit log record.
          */
@@ -576,6 +1436,146 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /**
+         * AutomaticGroupResponse
+         * @description Paginated response for Offers, New Arrivals, or Best Selling automatic groups.
+         */
+        AutomaticGroupResponse: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "offers" | "new_arrivals" | "best_selling";
+            /** Title */
+            title: string;
+            /** Items */
+            items: components["schemas"]["PublicProductCardResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** Body_upload_product_image_api_v1_admin_products__product_id__images_post */
+        Body_upload_product_image_api_v1_admin_products__product_id__images_post: {
+            /** File */
+            file: string;
+        };
+        /**
+         * BrandCreateRequest
+         * @description Create brand payload.
+         */
+        BrandCreateRequest: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug?: string | null;
+            /** Image Url */
+            image_url?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+        };
+        /**
+         * BrandListResponse
+         * @description Paginated brand list response.
+         */
+        BrandListResponse: {
+            /** Items */
+            items: components["schemas"]["BrandResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * BrandResponse
+         * @description Brand detail/item representation.
+         */
+        BrandResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Image Url */
+            image_url: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Sort Order */
+            sort_order: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * BrandUpdateRequest
+         * @description Partial update brand payload.
+         */
+        BrandUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Image Url */
+            image_url?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
+        /**
+         * BulkStockInItemRequest
+         * @description One line in a bulk stock-in request.
+         */
+        BulkStockInItemRequest: {
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: number;
+            /** Unit Cost */
+            unit_cost?: number | string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * BulkStockInRequest
+         * @description Bulk stock-in payload for multiple variants in one atomic transaction.
+         */
+        BulkStockInRequest: {
+            /** Items */
+            items: components["schemas"]["BulkStockInItemRequest"][];
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * BulkStockInResponse
+         * @description Bulk stock-in result returning updated variant summaries.
+         */
+        BulkStockInResponse: {
+            /** Processed Count */
+            processed_count: number;
+            /** Items */
+            items: components["schemas"]["InventoryVariantItemResponse"][];
         };
         /**
          * CategoryCreateRequest
@@ -684,6 +1684,213 @@ export interface components {
             sort_order?: number | null;
         };
         /**
+         * CollectionCreateRequest
+         * @description Create collection payload.
+         */
+        CollectionCreateRequest: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug?: string | null;
+            /** Banner Url */
+            banner_url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /**
+             * Show On Home
+             * @default false
+             */
+            show_on_home: boolean;
+            /**
+             * Home Position
+             * @default 0
+             */
+            home_position: number;
+            seo?: components["schemas"]["CollectionSeoSchema"] | null;
+        };
+        /**
+         * CollectionDetailResponse
+         * @description Admin collection detail including ordered assigned products.
+         */
+        CollectionDetailResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Banner Url */
+            banner_url: string | null;
+            /** Description */
+            description: string | null;
+            /** Starts At */
+            starts_at: string | null;
+            /** Ends At */
+            ends_at: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Show On Home */
+            show_on_home: boolean;
+            /** Home Position */
+            home_position: number;
+            seo: components["schemas"]["CollectionSeoSchema"] | null;
+            /** Product Count */
+            product_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Products */
+            products?: components["schemas"]["CollectionProductSummaryResponse"][];
+        };
+        /**
+         * CollectionListResponse
+         * @description Paginated admin collection list response.
+         */
+        CollectionListResponse: {
+            /** Items */
+            items: components["schemas"]["CollectionResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * CollectionProductSummaryResponse
+         * @description Admin summary of a product linked to a collection (never exposes unit_cost).
+         */
+        CollectionProductSummaryResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Price */
+            price: string;
+            /** Offer Price */
+            offer_price: string | null;
+            /** Primary Image Url */
+            primary_image_url: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Position */
+            position: number;
+            /** In Stock */
+            in_stock: boolean;
+            /** Best Selling Pin */
+            best_selling_pin: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * CollectionProductsAssignRequest
+         * @description Ordered list of product IDs assigned to a collection.
+         */
+        CollectionProductsAssignRequest: {
+            /** Product Ids */
+            product_ids?: number[];
+            /**
+             * Sort By Newest
+             * @default false
+             */
+            sort_by_newest: boolean;
+        };
+        /**
+         * CollectionResponse
+         * @description Admin collection representation with assigned product count.
+         */
+        CollectionResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Banner Url */
+            banner_url: string | null;
+            /** Description */
+            description: string | null;
+            /** Starts At */
+            starts_at: string | null;
+            /** Ends At */
+            ends_at: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Show On Home */
+            show_on_home: boolean;
+            /** Home Position */
+            home_position: number;
+            seo: components["schemas"]["CollectionSeoSchema"] | null;
+            /** Product Count */
+            product_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CollectionSeoSchema
+         * @description Optional SEO metadata stored in collections.seo JSONB.
+         */
+        CollectionSeoSchema: {
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+        };
+        /**
+         * CollectionUpdateRequest
+         * @description Partial update collection payload.
+         */
+        CollectionUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Banner Url */
+            banner_url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Show On Home */
+            show_on_home?: boolean | null;
+            /** Home Position */
+            home_position?: number | null;
+            seo?: components["schemas"]["CollectionSeoSchema"] | null;
+        };
+        /**
          * CsrfResponse
          * @description CSRF token response paired with the CSRF cookie.
          */
@@ -761,12 +1968,685 @@ export interface components {
             status: string;
         };
         /**
+         * InventoryAlertListResponse
+         * @description Paginated low-stock alert list.
+         */
+        InventoryAlertListResponse: {
+            /** Items */
+            items: components["schemas"]["InventoryVariantItemResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * InventoryOverviewKpis
+         * @description Summary KPI counts for the inventory overview screen.
+         */
+        InventoryOverviewKpis: {
+            /** Total Variants */
+            total_variants: number;
+            /** Tracked Variants */
+            tracked_variants: number;
+            /** Total Physical Units */
+            total_physical_units: number;
+            /** Total Reserved Units */
+            total_reserved_units: number;
+            /** Low Stock Count */
+            low_stock_count: number;
+            /** Out Of Stock Count */
+            out_of_stock_count: number;
+            /** Total Stock Value */
+            total_stock_value: string | null;
+        };
+        /**
+         * InventoryOverviewResponse
+         * @description Paginated inventory overview with KPI counts.
+         */
+        InventoryOverviewResponse: {
+            kpis: components["schemas"]["InventoryOverviewKpis"];
+            /** Items */
+            items: components["schemas"]["InventoryVariantItemResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * InventorySettingsResponse
+         * @description Global soft stock lock settings.
+         */
+        InventorySettingsResponse: {
+            /** Soft Lock Reserve Window Minutes */
+            soft_lock_reserve_window_minutes: number;
+            /** Soft Lock Low Stock Threshold */
+            soft_lock_low_stock_threshold: number;
+        };
+        /**
+         * InventorySettingsUpdateRequest
+         * @description Update soft stock lock settings (Super Admin only).
+         */
+        InventorySettingsUpdateRequest: {
+            /** Soft Lock Reserve Window Minutes */
+            soft_lock_reserve_window_minutes?: number | null;
+            /** Soft Lock Low Stock Threshold */
+            soft_lock_low_stock_threshold?: number | null;
+        };
+        /**
+         * InventoryVariantItemResponse
+         * @description Inventory variant overview item; unit_cost is redacted to None without inventory:cost.
+         */
+        InventoryVariantItemResponse: {
+            /** Variant Id */
+            variant_id: number;
+            /** Product Id */
+            product_id: number;
+            /** Product Name */
+            product_name: string;
+            /** Product Slug */
+            product_slug: string;
+            /** Product Is Active */
+            product_is_active: boolean;
+            /** Category Id */
+            category_id: number;
+            /** Brand Id */
+            brand_id: number | null;
+            /** Sku */
+            sku: string;
+            /** Options */
+            options: {
+                [key: string]: string;
+            };
+            /** Price */
+            price: string;
+            /** Stock */
+            stock: number;
+            /** Reserved Qty */
+            reserved_qty: number;
+            /** Available Stock */
+            available_stock: number;
+            /** Track Stock */
+            track_stock: boolean;
+            /** Low Stock Alert */
+            low_stock_alert: number;
+            /** Is Low Stock */
+            is_low_stock: boolean;
+            /** Unit Cost */
+            unit_cost: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
          * MessageResponse
          * @description Generic status message response.
          */
         MessageResponse: {
             /** Message */
             message: string;
+        };
+        /**
+         * ProductBadgeSchema
+         * @description Single resolved badge for a storefront product card.
+         */
+        ProductBadgeSchema: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "discount" | "new" | "best_selling";
+            /** Label */
+            label: string;
+            /** Discount Percent */
+            discount_percent?: number | null;
+        };
+        /**
+         * ProductCreateRequest
+         * @description Create product payload with at least one variant.
+         */
+        ProductCreateRequest: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug?: string | null;
+            /** Category Id */
+            category_id: number;
+            /** Brand Id */
+            brand_id?: number | null;
+            /**
+             * Product Type
+             * @default single
+             * @enum {string}
+             */
+            product_type: "single" | "variable";
+            /** Price */
+            price: number | string;
+            /** Offer Price */
+            offer_price?: number | string | null;
+            /** Specs */
+            specs?: {
+                [key: string]: unknown;
+            };
+            /** Warranty Type */
+            warranty_type?: string | null;
+            /** Warranty Months */
+            warranty_months?: number | null;
+            /** Delivery Charge */
+            delivery_charge?: number | string | null;
+            /**
+             * Always Charge Delivery
+             * @default false
+             */
+            always_charge_delivery: boolean;
+            /**
+             * Free Delivery
+             * @default false
+             */
+            free_delivery: boolean;
+            /**
+             * Always Reserve
+             * @default false
+             */
+            always_reserve: boolean;
+            /**
+             * Best Selling Pin
+             * @default false
+             */
+            best_selling_pin: boolean;
+            /** Short Description */
+            short_description?: string | null;
+            /** Description */
+            description?: string | null;
+            seo?: components["schemas"]["ProductSeoSchema"] | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Variants */
+            variants: components["schemas"]["ProductVariantCreateRequest"][];
+        };
+        /**
+         * ProductImageReorderRequest
+         * @description Ordered list of all image IDs belonging to a product.
+         */
+        ProductImageReorderRequest: {
+            /** Image Ids */
+            image_ids: number[];
+        };
+        /**
+         * ProductImageResponse
+         * @description Product image metadata returned in product and image endpoints.
+         */
+        ProductImageResponse: {
+            /** Id */
+            id: number;
+            /** Product Id */
+            product_id: number;
+            /** Url */
+            url: string;
+            /** Storage Key */
+            storage_key: string;
+            /** Position */
+            position: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ProductListResponse
+         * @description Paginated product list response.
+         */
+        ProductListResponse: {
+            /** Items */
+            items: components["schemas"]["ProductResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * ProductResponse
+         * @description Product detail/item representation with nested variants and images.
+         */
+        ProductResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Category Id */
+            category_id: number;
+            /** Brand Id */
+            brand_id: number | null;
+            /**
+             * Product Type
+             * @enum {string}
+             */
+            product_type: "single" | "variable";
+            /** Price */
+            price: string;
+            /** Offer Price */
+            offer_price: string | null;
+            /** Specs */
+            specs: {
+                [key: string]: unknown;
+            };
+            /** Warranty Type */
+            warranty_type: string | null;
+            /** Warranty Months */
+            warranty_months: number | null;
+            /** Delivery Charge */
+            delivery_charge: string | null;
+            /** Always Charge Delivery */
+            always_charge_delivery: boolean;
+            /** Free Delivery */
+            free_delivery: boolean;
+            /** Always Reserve */
+            always_reserve: boolean;
+            /** Best Selling Pin */
+            best_selling_pin: boolean;
+            /** Short Description */
+            short_description: string | null;
+            /** Description */
+            description: string | null;
+            seo: components["schemas"]["ProductSeoSchema"] | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Variants */
+            variants: components["schemas"]["ProductVariantResponse"][];
+            /** Images */
+            images?: components["schemas"]["ProductImageResponse"][];
+        };
+        /**
+         * ProductSeoSchema
+         * @description Optional SEO metadata stored in products.seo JSONB.
+         */
+        ProductSeoSchema: {
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Canonical Url */
+            canonical_url?: string | null;
+            /** Og Image Url */
+            og_image_url?: string | null;
+        };
+        /**
+         * ProductUpdateRequest
+         * @description Partial update product payload (variants managed via dedicated variant endpoints).
+         */
+        ProductUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Category Id */
+            category_id?: number | null;
+            /** Brand Id */
+            brand_id?: number | null;
+            /** Product Type */
+            product_type?: ("single" | "variable") | null;
+            /** Price */
+            price?: number | string | null;
+            /** Offer Price */
+            offer_price?: number | string | null;
+            /** Specs */
+            specs?: {
+                [key: string]: unknown;
+            } | null;
+            /** Warranty Type */
+            warranty_type?: string | null;
+            /** Warranty Months */
+            warranty_months?: number | null;
+            /** Delivery Charge */
+            delivery_charge?: number | string | null;
+            /** Always Charge Delivery */
+            always_charge_delivery?: boolean | null;
+            /** Free Delivery */
+            free_delivery?: boolean | null;
+            /** Always Reserve */
+            always_reserve?: boolean | null;
+            /** Best Selling Pin */
+            best_selling_pin?: boolean | null;
+            /** Short Description */
+            short_description?: string | null;
+            /** Description */
+            description?: string | null;
+            seo?: components["schemas"]["ProductSeoSchema"] | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
+        /**
+         * ProductVariantCreateRequest
+         * @description Create product variant payload.
+         */
+        ProductVariantCreateRequest: {
+            /** Sku */
+            sku: string;
+            /** Options */
+            options?: {
+                [key: string]: string;
+            };
+            /** Price */
+            price: number | string;
+            /**
+             * Stock
+             * @default 0
+             */
+            stock: number;
+            /**
+             * Track Stock
+             * @default true
+             */
+            track_stock: boolean;
+            /**
+             * Low Stock Alert
+             * @default 3
+             */
+            low_stock_alert: number;
+            /** Unit Cost */
+            unit_cost?: number | string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
+        /**
+         * ProductVariantResponse
+         * @description Admin variant representation; unit_cost is redacted to None without inventory:cost.
+         */
+        ProductVariantResponse: {
+            /** Id */
+            id: number;
+            /** Product Id */
+            product_id: number;
+            /** Sku */
+            sku: string;
+            /** Options */
+            options: {
+                [key: string]: string;
+            };
+            /** Price */
+            price: string;
+            /** Stock */
+            stock: number;
+            /** Track Stock */
+            track_stock: boolean;
+            /** Low Stock Alert */
+            low_stock_alert: number;
+            /** Unit Cost */
+            unit_cost: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ProductVariantUpdateRequest
+         * @description Partial update product variant payload (direct stock mutations are forbidden).
+         */
+        ProductVariantUpdateRequest: {
+            /** Sku */
+            sku?: string | null;
+            /** Options */
+            options?: {
+                [key: string]: string;
+            } | null;
+            /** Price */
+            price?: number | string | null;
+            /** Track Stock */
+            track_stock?: boolean | null;
+            /** Low Stock Alert */
+            low_stock_alert?: number | null;
+            /** Unit Cost */
+            unit_cost?: number | string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
+        /**
+         * PublicCollectionDetailResponse
+         * @description Public storefront collection detail with active product cards.
+         */
+        PublicCollectionDetailResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Banner Url */
+            banner_url: string | null;
+            /** Description */
+            description: string | null;
+            /** Starts At */
+            starts_at: string | null;
+            /** Ends At */
+            ends_at: string | null;
+            /** Show On Home */
+            show_on_home: boolean;
+            /** Home Position */
+            home_position: number;
+            seo: components["schemas"]["CollectionSeoSchema"] | null;
+            /** Product Count */
+            product_count: number;
+            /** Products */
+            products?: components["schemas"]["PublicProductCardResponse"][];
+        };
+        /**
+         * PublicCollectionResponse
+         * @description Public storefront collection summary.
+         */
+        PublicCollectionResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Banner Url */
+            banner_url: string | null;
+            /** Description */
+            description: string | null;
+            /** Starts At */
+            starts_at: string | null;
+            /** Ends At */
+            ends_at: string | null;
+            /** Show On Home */
+            show_on_home: boolean;
+            /** Home Position */
+            home_position: number;
+            seo: components["schemas"]["CollectionSeoSchema"] | null;
+            /** Product Count */
+            product_count: number;
+        };
+        /**
+         * PublicProductCardResponse
+         * @description Public storefront product card (never exposes unit_cost).
+         */
+        PublicProductCardResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Price */
+            price: string;
+            /** Offer Price */
+            offer_price: string | null;
+            /** Primary Image Url */
+            primary_image_url: string | null;
+            badge: components["schemas"]["ProductBadgeSchema"] | null;
+            /** In Stock */
+            in_stock: boolean;
+            /** Best Selling Pin */
+            best_selling_pin: boolean;
+        };
+        /**
+         * SkuConsistencyIssue
+         * @description Single SKU consistency issue reported by Sync SKUs.
+         */
+        SkuConsistencyIssue: {
+            /**
+             * Issue Type
+             * @enum {string}
+             */
+            issue_type: "missing_sku" | "malformed_sku" | "duplicate_sku" | "product_without_variants";
+            /** Product Id */
+            product_id: number;
+            /** Product Name */
+            product_name: string;
+            /** Variant Id */
+            variant_id?: number | null;
+            /** Sku */
+            sku?: string | null;
+            /** Detail */
+            detail: string;
+        };
+        /**
+         * StockAdjustRequest
+         * @description Super-Admin stock adjustment or damage entry with mandatory reason and note.
+         */
+        StockAdjustRequest: {
+            /** Variant Id */
+            variant_id: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "adjustment" | "damage";
+            /** Delta */
+            delta: number;
+            /** Note */
+            note: string;
+        };
+        /**
+         * StockInRequest
+         * @description Single-variant stock-in request.
+         */
+        StockInRequest: {
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: number;
+            /** Unit Cost */
+            unit_cost?: number | string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * StockLedgerItemResponse
+         * @description Immutable stock ledger entry representation.
+         */
+        StockLedgerItemResponse: {
+            /** Id */
+            id: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Product Id */
+            product_id: number;
+            /** Product Name */
+            product_name: string;
+            /** Sku */
+            sku: string;
+            /** Delta */
+            delta: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "initial_stock" | "stock_in" | "bulk_stock_in" | "adjustment" | "damage" | "order_confirm" | "order_cancel_restore" | "order_fake_restore" | "return_restock";
+            /** Note */
+            note: string | null;
+            /** Order Id */
+            order_id: number | null;
+            /** Approval Id */
+            approval_id: number | null;
+            /** Admin Id */
+            admin_id: number | null;
+            /** Admin Name */
+            admin_name: string | null;
+            /** Stock After */
+            stock_after: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * StockLedgerListResponse
+         * @description Paginated stock ledger list.
+         */
+        StockLedgerListResponse: {
+            /** Items */
+            items: components["schemas"]["StockLedgerItemResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * SyncSkusReportResponse
+         * @description Read-only internal SKU consistency check summary report.
+         */
+        SyncSkusReportResponse: {
+            /** Checked Products */
+            checked_products: number;
+            /** Checked Variants */
+            checked_variants: number;
+            /** Is Clean */
+            is_clean: boolean;
+            /** Missing Sku Count */
+            missing_sku_count: number;
+            /** Malformed Sku Count */
+            malformed_sku_count: number;
+            /** Duplicate Sku Count */
+            duplicate_sku_count: number;
+            /** Products Without Variants Count */
+            products_without_variants_count: number;
+            /** Issues */
+            issues: components["schemas"]["SkuConsistencyIssue"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -780,6 +2660,32 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * VariantInventoryConfigUpdateRequest
+         * @description Update tracking flag or low-stock alert threshold on a variant.
+         */
+        VariantInventoryConfigUpdateRequest: {
+            /** Track Stock */
+            track_stock?: boolean | null;
+            /** Low Stock Alert */
+            low_stock_alert?: number | null;
+        };
+        /**
+         * VariantSkuUpdateRequest
+         * @description Update SKU of an existing variant.
+         */
+        VariantSkuUpdateRequest: {
+            /** Sku */
+            sku: string;
+        };
+        /**
+         * VariantUnitCostUpdateRequest
+         * @description Update or clear unit_cost of a variant.
+         */
+        VariantUnitCostUpdateRequest: {
+            /** Unit Cost */
+            unit_cost: number | string | null;
         };
     };
     responses: never;
@@ -965,6 +2871,297 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_category_attributes_api_v1_categories__slug__attributes_get: {
+        parameters: {
+            query?: {
+                is_filterable?: boolean | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeDefResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_brands_api_v1_brands_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_brand_api_v1_brands__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_attributes_api_v1_attributes_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                category_id?: number | null;
+                category_slug?: string | null;
+                is_filterable?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeDefListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_collections_api_v1_collections_get: {
+        parameters: {
+            query?: {
+                home_only?: boolean;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCollectionResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_offers_group_api_v1_collections_groups_offers_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomaticGroupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_new_arrivals_group_api_v1_collections_groups_new_arrivals_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomaticGroupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_best_selling_group_api_v1_collections_groups_best_selling_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomaticGroupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_collection_api_v1_collections__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCollectionDetailResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1548,6 +3745,1390 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_brands_api_v1_admin_brands_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+                is_active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_brand_api_v1_admin_brands_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_brand_api_v1_admin_brands__brand_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_brand_api_v1_admin_brands__brand_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                brand_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_brand_api_v1_admin_brands__brand_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                brand_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_attributes_api_v1_admin_attributes_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                category_id?: number | null;
+                is_filterable?: boolean | null;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeDefListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_attribute_api_v1_admin_attributes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttributeDefCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeDefResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_attribute_api_v1_admin_attributes__attribute_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attribute_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeDefResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_attribute_api_v1_admin_attributes__attribute_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                attribute_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_attribute_api_v1_admin_attributes__attribute_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                attribute_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttributeDefUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeDefResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_products_api_v1_admin_products_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+                category_id?: number | null;
+                brand_id?: number | null;
+                is_active?: boolean | null;
+                product_type?: ("single" | "variable") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_product_api_v1_admin_products_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_product_api_v1_admin_products__product_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_product_api_v1_admin_products__product_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_product_api_v1_admin_products__product_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_variant_api_v1_admin_products__product_id__variants_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductVariantCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductVariantResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_variant_api_v1_admin_products__product_id__variants__variant_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                product_id: number;
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_variant_api_v1_admin_products__product_id__variants__variant_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                product_id: number;
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductVariantUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductVariantResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_product_image_api_v1_admin_products__product_id__images_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_product_image_api_v1_admin_products__product_id__images_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_product_images_api_v1_admin_products__product_id__images_reorder_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductImageReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImageResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_product_image_api_v1_admin_products__product_id__images__image_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                product_id: number;
+                image_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_collections_api_v1_admin_collections_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+                is_active?: boolean | null;
+                show_on_home?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_collection_api_v1_admin_collections_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_collection_api_v1_admin_collections__collection_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_collection_api_v1_admin_collections__collection_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                collection_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_collection_api_v1_admin_collections__collection_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                collection_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_collection_products_api_v1_admin_collections__collection_id__products_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                collection_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionProductsAssignRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inventory_overview_api_v1_admin_inventory_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+                low_stock?: boolean | null;
+                track_stock?: boolean | null;
+                category_id?: number | null;
+                brand_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_inventory_alerts_api_v1_admin_inventory_alerts_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+                category_id?: number | null;
+                brand_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryAlertListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stock_ledger_api_v1_admin_inventory_ledger_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                variant_id?: number | null;
+                product_id?: number | null;
+                reason?: ("initial_stock" | "stock_in" | "bulk_stock_in" | "adjustment" | "damage" | "order_confirm" | "order_cancel_restore" | "order_fake_restore" | "return_restock") | null;
+                order_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockLedgerListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stock_in_single_api_v1_admin_inventory_stock_in_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockInRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryVariantItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stock_in_bulk_api_v1_admin_inventory_stock_in_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkStockInRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkStockInResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adjust_stock_api_v1_admin_inventory_adjust_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAdjustRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryVariantItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_variant_sku_api_v1_admin_inventory_variants__variant_id__sku_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VariantSkuUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryVariantItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_variant_config_api_v1_admin_inventory_variants__variant_id__config_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VariantInventoryConfigUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryVariantItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_variant_cost_api_v1_admin_inventory_variants__variant_id__cost_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VariantUnitCostUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryVariantItemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inventory_settings_api_v1_admin_inventory_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventorySettingsResponse"];
+                };
+            };
+        };
+    };
+    update_inventory_settings_api_v1_admin_inventory_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventorySettingsUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventorySettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_skus_api_v1_admin_inventory_sync_skus_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncSkusReportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_inventory_csv_api_v1_admin_inventory_export_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                low_stock?: boolean | null;
+                track_stock?: boolean | null;
+                category_id?: number | null;
+                brand_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

@@ -145,4 +145,24 @@ describe("apiFetch", () => {
     });
     expect(result).toBeUndefined();
   });
+
+  it("returns text for non-JSON responses while preserving the API client request settings", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response("sku,stock\nA-1,4\n", {
+        status: 200,
+        headers: { "content-type": "text/csv; charset=utf-8" },
+      }),
+    );
+    globalThis.fetch = fetchMock;
+
+    const result = await apiFetch<string>("/api/v1/admin/inventory/export", {
+      scope: "admin",
+      responseType: "text",
+    });
+
+    expect(result).toBe("sku,stock\nA-1,4\n");
+    const [, calledInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(calledInit.credentials).toBe("include");
+    expect(calledInit.headers).toMatchObject({ Accept: "application/json" });
+  });
 });

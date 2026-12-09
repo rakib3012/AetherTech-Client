@@ -11,6 +11,7 @@ export interface ApiFetchOptions {
   scope?: ApiScope;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  responseType?: "json" | "text" | "blob";
 }
 
 export class ApiError extends Error {
@@ -112,6 +113,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     scope = "customer",
     headers: customHeaders = {},
     signal,
+    responseType = "json",
   } = options;
 
   const headers: Record<string, string> = {
@@ -158,17 +160,16 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     return undefined as T;
   }
 
-  let parsed: unknown = null;
   const contentType = response.headers.get("content-type") ?? "";
-  if (contentType.includes("application/json")) {
-    try {
-      parsed = await response.json();
-    } catch {
-      parsed = null;
-    }
-  }
-
   if (!response.ok) {
+    let parsed: unknown = null;
+    if (contentType.includes("application/json")) {
+      try {
+        parsed = await response.json();
+      } catch {
+        parsed = null;
+      }
+    }
     const extracted = extractFastApiError(response.status, parsed);
     throw new ApiError({
       status: response.status,
@@ -178,5 +179,19 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     });
   }
 
-  return parsed as T;
+  if (responseType === "text") {
+    return (await response.text()) as T;
+  }
+  if (responseType === "blob") {
+    return (await response.blob()) as T;
+  }
+
+  if (contentType.includes("application/json")) {
+    try {
+      return (await response.json()) as T;
+    } catch {
+      return null as T;
+    }
+  }
+  return null as T;
 }
