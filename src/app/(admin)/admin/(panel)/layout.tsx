@@ -88,6 +88,16 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
             <span>{en.nav.adminDashboard}</span>
           </Link>
 
+          {admin.permissions.includes("inventory:view") ? (
+            <Link
+              href="/admin/inventory"
+              className="flex items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={Folder01Icon} size={18} />
+              <span>Inventory</span>
+            </Link>
+          ) : null}
+
           <span
             aria-disabled="true"
             className="flex cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"

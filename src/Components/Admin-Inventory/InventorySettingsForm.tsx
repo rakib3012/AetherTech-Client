@@ -1,0 +1,107 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { Button } from "@/Components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card";
+import { Input } from "@/Components/ui/input";
+import { Label } from "@/Components/ui/label";
+import { ApiError } from "@/lib/api/client";
+import { useUpdateInventorySettings } from "@/lib/hooks/api/inventory";
+import type { InventorySettings } from "@/lib/types/inventoryTypes";
+
+const settingsSchema = z.object({
+  reserveWindow: z.number().int().min(1).max(10080),
+  reserveThreshold: z.number().int().min(0).max(10000),
+});
+
+type SettingsFormValues = z.infer<typeof settingsSchema>;
+
+export function InventorySettingsForm({ settings }: { settings: InventorySettings }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const updateSettings = useUpdateInventorySettings();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<SettingsFormValues>({
+    resolver: zodResolver(settingsSchema),
+    defaultValues: {
+      reserveWindow: settings.soft_lock_reserve_window_minutes,
+      reserveThreshold: settings.soft_lock_low_stock_threshold,
+    },
+  });
+
+  useEffect(() => {
+    reset({
+      reserveWindow: settings.soft_lock_reserve_window_minutes,
+      reserveThreshold: settings.soft_lock_low_stock_threshold,
+    });
+  }, [settings, reset]);
+
+  const onSubmit = async (values: SettingsFormValues) => {
+    setMessage(null);
+    try {
+      await updateSettings.mutateAsync({
+        soft_lock_reserve_window_minutes: values.reserveWindow,
+        soft_lock_low_stock_threshold: values.reserveThreshold,
+      });
+      setMessage("Soft stock lock settings saved.");
+    } catch (error) {
+      setMessage(error instanceof ApiError ? error.detail : "Could not save stock lock settings.");
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">Soft stock lock settings</CardTitle>
+        <CardDescription>
+          Active holds reduce available stock until they expire or are released.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-3" noValidate>
+          <div className="space-y-2">
+            <Label htmlFor="reserve-window">Reserve window (minutes)</Label>
+            <Input
+              id="reserve-window"
+              type="number"
+              min={1}
+              max={10080}
+              aria-invalid={Boolean(errors.reserveWindow)}
+              {...register("reserveWindow", { valueAsNumber: true })}
+            />
+            {errors.reserveWindow?.message ? (
+              <p className="text-sm text-destructive">{errors.reserveWindow.message}</p>
+            ) : null}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="reserve-threshold">Soft stock reserve threshold</Label>
+            <Input
+              id="reserve-threshold"
+              type="number"
+              min={0}
+              max={10000}
+              aria-invalid={Boolean(errors.reserveThreshold)}
+              {...register("reserveThreshold", { valueAsNumber: true })}
+            />
+            {errors.reserveThreshold?.message ? (
+              <p className="text-sm text-destructive">{errors.reserveThreshold.message}</p>
+            ) : null}
+          </div>
+          <div className="flex flex-col justify-end gap-2">
+            <Button type="submit" disabled={updateSettings.isPending}>
+              {updateSettings.isPending ? "Saving…" : "Save settings"}
+            </Button>
+            {message ? <p role="status" className="text-sm text-muted-foreground">{message}</p> : null}
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
