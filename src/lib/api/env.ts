@@ -16,8 +16,9 @@ export function getInternalApiUrl(): string {
 }
 
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000").replace(
-    /\/+$/,
-    "",
-  );
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!siteUrl) {
+    throw new Error("NEXT_PUBLIC_SITE_URL environment variable is not configured.");
+  }
+  return siteUrl.replace(/\/+$/, "");
 }

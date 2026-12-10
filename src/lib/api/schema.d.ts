@@ -324,6 +324,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collections/{slug}/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Collection Products
+         * @description Return a filtered and paginated list of products in a visible collection.
+         */
+        get: operations["list_public_collection_products_api_v1_collections__slug__products_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Products
+         * @description Return a filtered, paginated list of active products for the storefront.
+         */
+        get: operations["list_public_products_api_v1_products_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Autocomplete Public Products
+         * @description Return typo-tolerant product matches for storefront search autocomplete.
+         */
+        get: operations["autocomplete_public_products_api_v1_products_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Product
+         * @description Return one active storefront product with reservation-aware variant stock.
+         */
+        get: operations["get_public_product_api_v1_products__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate Public Cart
+         * @description Recompute cart prices, stock availability, and delivery from current records.
+         */
+        post: operations["validate_public_cart_api_v1_cart_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/csrf": {
         parameters: {
             query?: never;
@@ -1578,6 +1678,88 @@ export interface components {
             items: components["schemas"]["InventoryVariantItemResponse"][];
         };
         /**
+         * CartValidateRequest
+         * @description Client cart identifiers only; prices and discounts are never accepted.
+         */
+        CartValidateRequest: {
+            /**
+             * Delivery Zone
+             * @enum {string}
+             */
+            delivery_zone: "dhaka" | "outside_dhaka";
+            /** Items */
+            items: components["schemas"]["CartValidationItem"][];
+        };
+        /**
+         * CartValidateResponse
+         * @description Authoritative cart totals and delivery preview.
+         */
+        CartValidateResponse: {
+            /** Items */
+            items: components["schemas"]["CartValidatedItem"][];
+            /** Subtotal */
+            subtotal: string;
+            /** Discount */
+            discount: string;
+            /** Delivery Charge */
+            delivery_charge: string;
+            /**
+             * Delivery Reason
+             * @enum {string}
+             */
+            delivery_reason: "zone_rate" | "product_rate" | "free";
+            /** Total */
+            total: string;
+            /** Free Delivery Threshold */
+            free_delivery_threshold: string;
+            /** Qualifying Subtotal */
+            qualifying_subtotal: string;
+            /** Amount To Free Delivery */
+            amount_to_free_delivery: string;
+        };
+        /**
+         * CartValidatedItem
+         * @description One validated cart line with authoritative server pricing.
+         */
+        CartValidatedItem: {
+            /** Variant Id */
+            variant_id: number;
+            /** Product Id */
+            product_id: number;
+            /** Product Name */
+            product_name: string;
+            /** Sku */
+            sku: string;
+            /** Options */
+            options: {
+                [key: string]: string;
+            };
+            /** Quantity */
+            quantity: number;
+            /** Original Unit Price */
+            original_unit_price: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Line Subtotal */
+            line_subtotal: string;
+            /** Line Discount */
+            line_discount: string;
+            /** Line Total */
+            line_total: string;
+            /** Available Stock */
+            available_stock: number | null;
+        };
+        /**
+         * CartValidationItem
+         * @description A variant and quantity supplied for server-side repricing.
+         */
+        CartValidationItem: {
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: number;
+        };
+        /**
          * CategoryCreateRequest
          * @description Create category payload.
          */
@@ -2094,6 +2276,16 @@ export interface components {
             message: string;
         };
         /**
+         * ProductAutocompleteResponse
+         * @description Compact autocomplete results for the storefront search box.
+         */
+        ProductAutocompleteResponse: {
+            /** Query */
+            query: string;
+            /** Items */
+            items: components["schemas"]["PublicProductCardResponse"][];
+        };
+        /**
          * ProductBadgeSchema
          * @description Single resolved badge for a storefront product card.
          */
@@ -2517,8 +2709,100 @@ export interface components {
             badge: components["schemas"]["ProductBadgeSchema"] | null;
             /** In Stock */
             in_stock: boolean;
+            /** Available Stock */
+            available_stock: number | null;
             /** Best Selling Pin */
             best_selling_pin: boolean;
+        };
+        /**
+         * PublicProductDetailResponse
+         * @description Public product detail fields required for product UI and SEO.
+         */
+        PublicProductDetailResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Product Type
+             * @enum {string}
+             */
+            product_type: "single" | "variable";
+            /** Category Name */
+            category_name: string;
+            /** Brand Name */
+            brand_name: string | null;
+            /** Price */
+            price: string;
+            /** Offer Price */
+            offer_price: string | null;
+            /** Short Description */
+            short_description: string | null;
+            /** Description */
+            description: string | null;
+            /** Specs */
+            specs: {
+                [key: string]: unknown;
+            };
+            /** Warranty Type */
+            warranty_type: string | null;
+            /** Warranty Months */
+            warranty_months: number | null;
+            /** Delivery Charge */
+            delivery_charge: string | null;
+            /** Always Charge Delivery */
+            always_charge_delivery: boolean;
+            /** Free Delivery */
+            free_delivery: boolean;
+            seo: components["schemas"]["ProductSeoSchema"] | null;
+            /** Images */
+            images?: components["schemas"]["PublicProductImage"][];
+            /** Variants */
+            variants?: components["schemas"]["PublicProductVariant"][];
+        };
+        /**
+         * PublicProductImage
+         * @description Image fields needed by the storefront gallery.
+         */
+        PublicProductImage: {
+            /** Url */
+            url: string;
+            /** Position */
+            position: number;
+        };
+        /**
+         * PublicProductListResponse
+         * @description Paginated public storefront product cards.
+         */
+        PublicProductListResponse: {
+            /** Items */
+            items: components["schemas"]["PublicProductCardResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * PublicProductVariant
+         * @description Storefront variant without internal stock or cost fields.
+         */
+        PublicProductVariant: {
+            /** Id */
+            id: number;
+            /** Sku */
+            sku: string;
+            /** Options */
+            options: {
+                [key: string]: string;
+            };
+            /** Price */
+            price: string;
+            /** Available Stock */
+            available_stock: number | null;
         };
         /**
          * SkuConsistencyIssue
@@ -3162,6 +3446,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicCollectionDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_collection_products_api_v1_collections__slug__products_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+                category_id?: number | null;
+                brand_id?: number | null;
+                price_min?: number | string | null;
+                price_max?: number | string | null;
+                spec?: string[] | null;
+                in_stock?: boolean | null;
+                offer?: boolean | null;
+                sort?: "newest" | "price_asc" | "price_desc" | "popular";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProductListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_products_api_v1_products_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+                category_id?: number | null;
+                brand_id?: number | null;
+                price_min?: number | string | null;
+                price_max?: number | string | null;
+                spec?: string[] | null;
+                in_stock?: boolean | null;
+                offer?: boolean | null;
+                collection_slug?: string | null;
+                sort?: "newest" | "price_asc" | "price_desc" | "popular";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProductListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    autocomplete_public_products_api_v1_products_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductAutocompleteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_product_api_v1_products__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProductDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_public_cart_api_v1_cart_validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartValidateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartValidateResponse"];
                 };
             };
             /** @description Validation Error */
