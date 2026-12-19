@@ -1,7 +1,6 @@
 "use client";
 
-import { Logout01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -38,7 +37,7 @@ export function CustomerLogoutButton() {
       onClick={handleLogout}
       className="gap-2"
     >
-      <HugeiconsIcon icon={Logout01Icon} size={16} />
+      <LogOut size={16} aria-hidden="true" />
       <span>{isPending ? en.common.signingOut : en.common.signOut}</span>
     </Button>
   );

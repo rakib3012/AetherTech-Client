@@ -1,5 +1,7 @@
 "use client";
 
+import { ShoppingCart } from "lucide-react";
+
 import { Button } from "@/Components/ui/button";
 import { en } from "@/lib/i18n/en";
 import { useCartStore } from "@/lib/store/cartStore";
@@ -14,13 +16,14 @@ export function CartButton() {
     <Button
       id="header-cart-button"
       type="button"
-      variant="outline"
-      className="min-h-11 gap-2"
+      variant="ghost"
+      size="icon"
+      className="relative rounded-full"
       aria-label={`${en.nav.cart}: ${en.cart.itemCount(count)}`}
       onClick={open}
     >
-      {en.nav.cart}
-      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold">
+      <ShoppingCart size={20} aria-hidden="true" />
+      <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-accent-foreground">
         {count}
       </span>
     </Button>

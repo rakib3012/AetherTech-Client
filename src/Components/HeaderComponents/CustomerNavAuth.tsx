@@ -1,23 +1,24 @@
 "use client";
 
-import { UserIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { User as UserIcon } from "lucide-react";
 import Link from "next/link";
 
 import { CustomerLogoutButton } from "@/Components/AuthComponents/CustomerLogoutButton";
+import { primaryPillClass } from "@/Components/HeaderComponents/navConfig";
 import { buttonVariants } from "@/Components/ui/button";
 import { useCustomerMe } from "@/lib/hooks/api/auth/me";
 import { en } from "@/lib/i18n/en";
+import { cn } from "@/lib/utils";
 
 export function CustomerNavAuth() {
   const { data: customer } = useCustomerMe();
 
   if (customer) {
     return (
-      <div className="flex items-center gap-3">
-        <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
-          <HugeiconsIcon icon={UserIcon} size={16} />
-          <span>{customer.name}</span>
+      <div className="flex items-center gap-2">
+        <span className="hidden items-center gap-2 text-sm font-medium text-foreground sm:inline-flex">
+          <UserIcon size={16} aria-hidden="true" />
+          <span className="max-w-24 truncate">{customer.name}</span>
         </span>
         <CustomerLogoutButton />
       </div>
@@ -25,11 +26,21 @@ export function CustomerNavAuth() {
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <Link href="/login" className={buttonVariants({ variant: "ghost", size: "default" })}>
+    <div className="flex items-center gap-2">
+      <Link
+        href="/login"
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "hidden rounded-full bg-card sm:inline-flex")}
+      >
         {en.nav.customerLogin}
       </Link>
-      <Link href="/register" className={buttonVariants({ variant: "default", size: "default" })}>
+      <Link
+        href="/register"
+        className={cn(
+          buttonVariants({ size: "sm" }),
+          primaryPillClass,
+          "hidden text-xs sm:inline-flex sm:text-sm",
+        )}
+      >
         {en.nav.customerRegister}
       </Link>
     </div>

@@ -1,7 +1,6 @@
 "use client";
 
-import { Search01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -37,12 +36,12 @@ export function StorefrontSearch({ compact = false }: { compact?: boolean }) {
         action="/search"
         method="get"
         role="search"
-        className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 focus-within:ring-2 focus-within:ring-ring"
+        className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 focus-within:ring-2 focus-within:ring-ring"
       >
         <label className="sr-only" htmlFor={compact ? "mobile-product-search" : "product-search"}>
           {en.catalog.searchInputLabel}
         </label>
-        <HugeiconsIcon icon={Search01Icon} size={18} aria-hidden="true" />
+        <Search size={18} aria-hidden="true" />
         <input
           id={compact ? "mobile-product-search" : "product-search"}
           type="search"
@@ -61,7 +60,7 @@ export function StorefrontSearch({ compact = false }: { compact?: boolean }) {
         />
         <button
           type="submit"
-          className="min-h-9 rounded-md px-2 text-sm font-medium text-primary hover:bg-muted"
+          className="sr-only"
         >
           {en.nav.searchSubmit}
         </button>
