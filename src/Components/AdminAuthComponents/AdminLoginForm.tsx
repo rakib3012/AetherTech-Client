@@ -32,6 +32,8 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: loginAdmin, isPending } = useAdminLogin();
 
+  console.log("isHydrated>>>>", isHydrated);
+
   const {
     register,
     handleSubmit,
@@ -71,13 +73,21 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-4"
+      noValidate
+    >
       {reason === "expired" && !formError ? (
         <div
           role="status"
           className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-800 dark:text-amber-300"
         >
-          <HugeiconsIcon icon={AlertCircleIcon} size={18} className="mt-0.5 shrink-0" />
+          <HugeiconsIcon
+            icon={AlertCircleIcon}
+            size={18}
+            className="mt-0.5 shrink-0"
+          />
           <span>{en.adminAuth.expiredBanner}</span>
         </div>
       ) : null}
@@ -87,7 +97,11 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
           role="alert"
           className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
-          <HugeiconsIcon icon={AlertCircleIcon} size={18} className="mt-0.5 shrink-0" />
+          <HugeiconsIcon
+            icon={AlertCircleIcon}
+            size={18}
+            className="mt-0.5 shrink-0"
+          />
           <span>{formError}</span>
         </div>
       ) : null}

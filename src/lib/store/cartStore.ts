@@ -15,6 +15,7 @@ type CartState = {
   add: (variantId: number, quantity?: number) => void;
   setQuantity: (variantId: number, quantity: number) => void;
   remove: (variantId: number) => void;
+  clear: () => void;
   open: () => void;
   close: () => void;
   setHydrated: () => void;
@@ -52,6 +53,7 @@ export const useCartStore = create<CartState>()(
         set((state) => ({
           items: state.items.filter((item) => item.variantId !== variantId),
         })),
+      clear: () => set({ items: [] }),
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
       setHydrated: () => set({ hydrated: true }),

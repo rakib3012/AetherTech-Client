@@ -2,7 +2,13 @@ import { CSRF_HEADER_NAME, getBrowserCsrfToken, type ApiScope } from "@/lib/api/
 import { getApiOrigin } from "@/lib/api/env";
 import { en } from "@/lib/i18n/en";
 
-export type QueryParamValue = string | number | boolean | null | undefined;
+export type QueryParamValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | readonly (string | number)[];
 
 export interface ApiFetchOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -47,6 +53,15 @@ function buildRequestUrl(path: string, query?: Record<string, QueryParamValue>):
 
   if (query) {
     for (const [key, value] of Object.entries(query)) {
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          if (item === undefined || item === null || item === "" || item === "all") {
+            continue;
+          }
+          url.searchParams.append(key, String(item));
+        }
+        continue;
+      }
       if (value === undefined || value === null || value === "" || value === "all") {
         continue;
       }

@@ -59,6 +59,26 @@ describe("apiFetch", () => {
     expect(calledInit.method).toBe("GET");
   });
 
+  it("serializes repeated array query params such as order export ids", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response("csv", {
+        status: 200,
+        headers: { "content-type": "text/csv" },
+      }),
+    );
+    globalThis.fetch = fetchMock;
+
+    await apiFetch<string>("/api/v1/admin/orders/export", {
+      method: "GET",
+      scope: "admin",
+      query: { ids: [3, 7], status: "Pending" },
+      responseType: "text",
+    });
+
+    const [calledUrl] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(calledUrl).toContain("/api/v1/admin/orders/export?ids=3&ids=7&status=Pending");
+  });
+
   it("attaches the scoped CSRF header on POST mutations and omits it on GET", async () => {
     Object.defineProperty(globalThis, "document", {
       value: {

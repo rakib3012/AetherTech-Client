@@ -1,0 +1,526 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertCircleIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+
+import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
+import { Button, buttonVariants } from "@/Components/ui/button";
+import { Input } from "@/Components/ui/input";
+import { Label } from "@/Components/ui/label";
+import { ApiError } from "@/lib/api/client";
+import { saveLastOrder } from "@/lib/checkout/lastOrder";
+import {
+  BD_DISTRICTS,
+  findDistrict,
+  getDeliveryZoneForDistrict,
+  getThanasForDistrict,
+} from "@/lib/data/bdLocations";
+import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
+import { useCreateOrder } from "@/lib/hooks/api/order/createOrder";
+import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
+import { en } from "@/lib/i18n/en";
+import { useCartStore } from "@/lib/store/cartStore";
+import {
+  createCartValidationPayload,
+  getCartValidationSignature,
+} from "@/lib/store/cartValidation";
+import type { OrderCreatePayload } from "@/lib/types/orderTypes";
+import { cn } from "@/lib/utils";
+import {
+  checkoutSchema,
+  type CheckoutFormValues,
+} from "@/lib/validation/checkoutSchema";
+import { normalizeBdPhoneInput } from "@/lib/validation/authSchemas";
+
+function newIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+type DuplicateWarning = {
+  details: string;
+  payload: OrderCreatePayload;
+};
+
+export function CheckoutComponent() {
+  const router = useRouter();
+  const isClient = useIsHydrated();
+  const items = useCartStore((state) => state.items);
+  const cartHydrated = useCartStore((state) => state.hydrated);
+  const clearCart = useCartStore((state) => state.clear);
+
+  const validateCart = useValidateCart();
+  const { mutate: validate } = validateCart;
+  const createOrder = useCreateOrder();
+  // One key per checkout attempt: retrying the same submission replays instead of duplicating.
+  const [idempotencyKey, setIdempotencyKey] = useState(() => newIdempotencyKey());
+
+  const [formError, setFormError] = useState<string | null>(null);
+  const [duplicateWarning, setDuplicateWarning] = useState<DuplicateWarning | null>(null);
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<CheckoutFormValues>({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: {
+      name: "",
+      phone: "",
+      district: "",
+      thana: "",
+      address: "",
+      note: "",
+      offersOptIn: false,
+    },
+  });
+
+  const districtValue = useWatch({ control, name: "district" }) ?? "";
+  const zone = getDeliveryZoneForDistrict(districtValue);
+  const knownDistrict = findDistrict(districtValue);
+  const thanaOptions = getThanasForDistrict(districtValue);
+
+  const validationPayload = useMemo(
+    () => (items.length > 0 ? createCartValidationPayload(items, zone) : null),
+    [items, zone],
+  );
+  const signature = useMemo(
+    () => (validationPayload ? getCartValidationSignature(validationPayload) : null),
+    [validationPayload],
+  );
+
+  useEffect(() => {
+    if (!cartHydrated || !validationPayload || !signature) return;
+    validate(validationPayload);
+  }, [cartHydrated, signature, validationPayload, validate]);
+
+  const mutationSignature = validateCart.variables
+    ? getCartValidationSignature(validateCart.variables)
+    : null;
+  const mutationMatches = Boolean(signature) && mutationSignature === signature;
+  const validatedCart =
+    mutationMatches && validateCart.isSuccess ? validateCart.data : undefined;
+  const validationPending = mutationMatches && validateCart.isPending;
+  const validationFailed = mutationMatches && validateCart.isError;
+  const submitting = createOrder.isPending;
+
+  const submitOrder = async (payload: OrderCreatePayload, key: string) => {
+    setFormError(null);
+    try {
+      const order = await createOrder.mutateAsync({
+        payload,
+        idempotencyKey: key,
+      });
+      saveLastOrder(order);
+      clearCart();
+      router.replace(`/checkout/success/${encodeURIComponent(order.order_number)}`);
+    } catch (error) {
+      if (!(error instanceof ApiError)) {
+        setFormError(en.errors.unexpected);
+        return;
+      }
+
+      if (error.code === "duplicate_warning") {
+        setDuplicateWarning({
+          details: error.fieldErrors.duplicate_orders ?? error.detail,
+          payload,
+        });
+        return;
+      }
+
+      if (error.code === "active_order_exists") {
+        setFormError(error.detail);
+        return;
+      }
+
+      if (error.fieldErrors.name) setError("name", { message: error.fieldErrors.name });
+      if (error.fieldErrors.phone) setError("phone", { message: error.fieldErrors.phone });
+      if (error.fieldErrors.district) {
+        setError("district", { message: error.fieldErrors.district });
+      }
+      if (error.fieldErrors.thana) setError("thana", { message: error.fieldErrors.thana });
+      if (error.fieldErrors.address) {
+        setError("address", { message: error.fieldErrors.address });
+      }
+      if (error.fieldErrors.note) setError("note", { message: error.fieldErrors.note });
+      setFormError(error.detail || en.checkout.placeOrderError);
+    }
+  };
+
+  const onSubmit = async (values: CheckoutFormValues) => {
+    if (!validatedCart) return;
+    const district = findDistrict(values.district);
+    if (!district) return;
+
+    const trimmedNote = values.note.trim();
+    const payload: OrderCreatePayload = {
+      name: values.name.trim(),
+      phone: normalizeBdPhoneInput(values.phone),
+      district: district.name,
+      thana: values.thana.trim(),
+      address: values.address.trim(),
+      note: trimmedNote === "" ? null : trimmedNote,
+      delivery_zone: getDeliveryZoneForDistrict(district.name),
+      items: items.map(({ variantId, quantity }) => ({
+        variant_id: variantId,
+        quantity,
+      })),
+      offers_opt_in: values.offersOptIn,
+      payment_method: "cod",
+      duplicate_override: false,
+    };
+
+    setDuplicateWarning(null);
+    await submitOrder(payload, idempotencyKey);
+  };
+
+  const handleDuplicateOverride = async () => {
+    if (!duplicateWarning) return;
+    const payload: OrderCreatePayload = {
+      ...duplicateWarning.payload,
+      duplicate_override: true,
+    };
+    const nextKey = newIdempotencyKey();
+    setIdempotencyKey(nextKey);
+    setDuplicateWarning(null);
+    await submitOrder(payload, nextKey);
+  };
+
+  if (!isClient || !cartHydrated) {
+    return (
+      <section className="py-10">
+        <p role="status" className="text-sm text-muted-foreground">
+          {en.common.loading}
+        </p>
+      </section>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <section className="mx-auto flex max-w-lg flex-col items-center gap-3 py-16 text-center">
+        <h1 className="text-2xl font-bold tracking-tight">{en.checkout.emptyTitle}</h1>
+        <p className="text-sm text-muted-foreground">{en.checkout.emptyDescription}</p>
+        <Link href="/shop" className={cn(buttonVariants({ size: "lg" }), "mt-2 min-h-11")}>
+          {en.cart.continueShopping}
+        </Link>
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-6 py-8">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{en.checkout.title}</h1>
+        <p className="text-sm text-muted-foreground">{en.checkout.subtitle}</p>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-6 rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6"
+          noValidate
+        >
+          <h2 className="text-lg font-semibold">{en.checkout.contactHeading}</h2>
+
+          {formError ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+            >
+              <HugeiconsIcon icon={AlertCircleIcon} size={18} className="mt-0.5 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          ) : null}
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="checkout-name">{en.checkout.nameLabel}</Label>
+            <Input
+              id="checkout-name"
+              type="text"
+              autoComplete="name"
+              placeholder={en.checkout.namePlaceholder}
+              aria-invalid={Boolean(errors.name)}
+              disabled={submitting}
+              {...register("name")}
+            />
+            {errors.name?.message ? (
+              <p className="text-sm text-destructive">{errors.name.message}</p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="checkout-phone">{en.checkout.phoneLabel}</Label>
+            <Input
+              id="checkout-phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder={en.checkout.phonePlaceholder}
+              aria-invalid={Boolean(errors.phone)}
+              disabled={submitting}
+              {...register("phone")}
+            />
+            <p className="text-xs text-muted-foreground">{en.checkout.phoneHint}</p>
+            {errors.phone?.message ? (
+              <p className="text-sm text-destructive">{errors.phone.message}</p>
+            ) : null}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="checkout-district">{en.checkout.districtLabel}</Label>
+              <Input
+                id="checkout-district"
+                type="text"
+                list="checkout-district-options"
+                autoComplete="off"
+                placeholder={en.checkout.districtPlaceholder}
+                aria-invalid={Boolean(errors.district)}
+                disabled={submitting}
+                {...register("district")}
+              />
+              <datalist id="checkout-district-options">
+                {BD_DISTRICTS.map((district) => (
+                  <option key={district.name} value={district.name} />
+                ))}
+              </datalist>
+              {errors.district?.message ? (
+                <p className="text-sm text-destructive">{errors.district.message}</p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="checkout-thana">{en.checkout.thanaLabel}</Label>
+              <Input
+                id="checkout-thana"
+                type="text"
+                list={thanaOptions.length > 0 ? "checkout-thana-options" : undefined}
+                autoComplete="off"
+                placeholder={en.checkout.thanaPlaceholder}
+                aria-invalid={Boolean(errors.thana)}
+                disabled={submitting}
+                {...register("thana")}
+              />
+              {thanaOptions.length > 0 ? (
+                <datalist id="checkout-thana-options">
+                  {thanaOptions.map((thana) => (
+                    <option key={thana} value={thana} />
+                  ))}
+                </datalist>
+              ) : null}
+              {errors.thana?.message ? (
+                <p className="text-sm text-destructive">{errors.thana.message}</p>
+              ) : thanaOptions.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{en.checkout.thanaHint}</p>
+              ) : null}
+            </div>
+          </div>
+
+          {knownDistrict ? (
+            <p className="text-xs text-muted-foreground">
+              {en.checkout.deliveryZoneLabel}:{" "}
+              <span className="font-medium text-foreground">
+                {zone === "dhaka" ? en.cart.dhaka : en.cart.outsideDhaka}
+              </span>
+            </p>
+          ) : null}
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="checkout-address">{en.checkout.addressLabel}</Label>
+            <textarea
+              id="checkout-address"
+              rows={3}
+              autoComplete="street-address"
+              placeholder={en.checkout.addressPlaceholder}
+              aria-invalid={Boolean(errors.address)}
+              disabled={submitting}
+              className="min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm dark:bg-input/30"
+              {...register("address")}
+            />
+            {errors.address?.message ? (
+              <p className="text-sm text-destructive">{errors.address.message}</p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="checkout-note">{en.checkout.noteLabel}</Label>
+            <textarea
+              id="checkout-note"
+              rows={2}
+              placeholder={en.checkout.notePlaceholder}
+              aria-invalid={Boolean(errors.note)}
+              disabled={submitting}
+              className="min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm dark:bg-input/30"
+              {...register("note")}
+            />
+            {errors.note?.message ? (
+              <p className="text-sm text-destructive">{errors.note.message}</p>
+            ) : null}
+          </div>
+
+          <fieldset className="space-y-2 rounded-lg border border-border p-4">
+            <legend className="px-1 text-sm font-medium">{en.checkout.paymentLabel}</legend>
+            <div className="flex items-start gap-3">
+              <input
+                id="checkout-payment-cod"
+                type="radio"
+                name="payment_method"
+                checked
+                readOnly
+                className="mt-1 size-4 accent-primary"
+              />
+              <div className="space-y-0.5">
+                <Label htmlFor="checkout-payment-cod">{en.checkout.paymentCod}</Label>
+                <p className="text-xs text-muted-foreground">{en.checkout.paymentCodHint}</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div className="flex items-start gap-3">
+            <input
+              id="checkout-offers-opt-in"
+              type="checkbox"
+              className="mt-0.5 size-4 accent-primary"
+              disabled={submitting}
+              {...register("offersOptIn")}
+            />
+            <Label htmlFor="checkout-offers-opt-in" className="font-normal">
+              {en.checkout.offersOptIn}
+            </Label>
+          </div>
+
+          {duplicateWarning ? (
+            <div
+              role="alert"
+              className="space-y-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3.5 py-3 text-sm"
+            >
+              <div className="space-y-1">
+                <p className="font-semibold">{en.checkout.duplicateTitle}</p>
+                <p>{en.checkout.duplicateBody}</p>
+                <p className="font-mono text-xs break-words">{duplicateWarning.details}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  disabled={submitting}
+                  onClick={handleDuplicateOverride}
+                >
+                  {submitting ? en.checkout.submitting : en.checkout.duplicateOverride}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="min-h-11"
+                  disabled={submitting}
+                  onClick={() => setDuplicateWarning(null)}
+                >
+                  {en.checkout.duplicateCancel}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          <Button
+            type="submit"
+            size="lg"
+            disabled={!validatedCart || submitting || Boolean(duplicateWarning)}
+            className="min-h-12 w-full"
+          >
+            {submitting ? en.checkout.submitting : en.checkout.submit}
+          </Button>
+        </form>
+
+        <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs lg:sticky lg:top-6">
+          <h2 className="text-lg font-semibold">{en.checkout.summaryTitle}</h2>
+
+          {validationPending ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {en.checkout.validating}
+            </p>
+          ) : null}
+
+          {validationFailed ? (
+            <div role="alert" className="space-y-2">
+              <p className="text-sm text-destructive">{en.checkout.validationError}</p>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => {
+                  if (signature && validationPayload) validate(validationPayload);
+                }}
+              >
+                {en.checkout.retry}
+              </Button>
+            </div>
+          ) : null}
+
+          {validatedCart ? (
+            <>
+              <ul className="space-y-2 border-b border-border pb-4 text-sm">
+                {validatedCart.items.map((item) => (
+                  <li key={item.variant_id} className="flex justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{item.product_name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {Object.values(item.options).join(" · ") || item.sku} × {item.quantity}
+                      </span>
+                    </span>
+                    <span className="shrink-0">{formatMoney(item.line_total)}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between gap-4">
+                  <span>{en.cart.subtotal}</span>
+                  <span>{formatMoney(validatedCart.subtotal)}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span>{en.cart.discount}</span>
+                  <span>−{formatMoney(validatedCart.discount)}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span>
+                    {en.cart.delivery}{" "}
+                    <span className="text-xs text-muted-foreground">
+                      ({en.productDetail.deliveryReasons[validatedCart.delivery_reason]})
+                    </span>
+                  </span>
+                  <span>{formatMoney(validatedCart.delivery_charge)}</span>
+                </div>
+                <div className="flex justify-between gap-4 border-t border-border pt-3 text-base font-semibold">
+                  <span>{en.cart.total}</span>
+                  <span>{formatMoney(validatedCart.total)}</span>
+                </div>
+              </div>
+            </>
+          ) : null}
+
+          <div className="space-y-1.5 border-t border-border pt-4">
+            <Label htmlFor="checkout-coupon" className="text-sm font-medium">
+              {en.cart.coupon}
+            </Label>
+            <Input
+              id="checkout-coupon"
+              disabled
+              placeholder={en.cart.couponUnavailable}
+            />
+            <p className="text-xs text-muted-foreground">{en.cart.couponUnavailable}</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}

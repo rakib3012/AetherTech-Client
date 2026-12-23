@@ -36,4 +36,12 @@ describe("guest cart store", () => {
     useCartStore.getState().close();
     expect(useCartStore.getState()).toMatchObject({ items: [], isOpen: false });
   });
+
+  it("clears every item after an order is placed", () => {
+    useCartStore.getState().add(7, 2);
+    useCartStore.getState().add(8);
+    useCartStore.getState().clear();
+
+    expect(useCartStore.getState().items).toEqual([]);
+  });
 });

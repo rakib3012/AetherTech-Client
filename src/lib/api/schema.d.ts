@@ -424,6 +424,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Order
+         * @description Create a guest COD order with server-owned totals and idempotent replay.
+         */
+        post: operations["create_order_api_v1_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/csrf": {
         parameters: {
             query?: never;
@@ -1264,6 +1284,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Orders
+         * @description Return filtered, paginated orders with status tabs and product filter.
+         */
+        get: operations["list_orders_api_v1_admin_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Orders
+         * @description Export filtered or selected orders as formula-safe CSV.
+         */
+        get: operations["export_orders_api_v1_admin_orders_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/custom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Custom Order
+         * @description Create a staff custom order with server-computed prices and stock holds.
+         */
+        post: operations["create_custom_order_api_v1_admin_orders_custom_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Order Detail
+         * @description Return order detail with items, notes, timeline, RMA and allowed transitions.
+         */
+        get: operations["get_order_detail_api_v1_admin_orders__order_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Order
+         * @description Soft delete an order (Super Admin only).
+         */
+        delete: operations["delete_order_api_v1_admin_orders__order_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Order
+         * @description Apply limited edits (Operator: address and note only).
+         */
+        patch: operations["update_order_api_v1_admin_orders__order_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Order Status
+         * @description Apply a state machine status transition with value and stock rules.
+         */
+        post: operations["update_order_status_api_v1_admin_orders__order_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Order Note
+         * @description Add an internal note to an order.
+         */
+        post: operations["add_order_note_api_v1_admin_orders__order_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Order Return
+         * @description Add a minimal RMA record without changing order status.
+         */
+        post: operations["create_order_return_api_v1_admin_orders__order_id__returns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}/returns/{return_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Order Return
+         * @description Edit an RMA record without changing order status.
+         */
+        patch: operations["update_order_return_api_v1_admin_orders__order_id__returns__return_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}/returns/{return_id}/approve-restock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Return Restock
+         * @description Approve inspection restock for a Returned order's RMA item (once).
+         */
+        post: operations["approve_return_restock_api_v1_admin_orders__order_id__returns__return_id__approve_restock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1313,6 +1521,346 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * AdminOrderCustomCreateRequest
+         * @description Staff-created COD order; totals are still computed by the server.
+         */
+        AdminOrderCustomCreateRequest: {
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** District */
+            district: string;
+            /** Thana */
+            thana: string;
+            /** Address */
+            address: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Delivery Zone
+             * @enum {string}
+             */
+            delivery_zone: "dhaka" | "outside_dhaka";
+            /** Items */
+            items: components["schemas"]["AdminOrderCustomItemRequest"][];
+            /**
+             * Offers Opt In
+             * @default false
+             */
+            offers_opt_in: boolean;
+        };
+        /**
+         * AdminOrderCustomItemRequest
+         * @description Variant and quantity for staff-created custom orders.
+         */
+        AdminOrderCustomItemRequest: {
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: number;
+        };
+        /**
+         * AdminOrderDetailResponse
+         * @description Full admin order detail with items, notes, timeline, RMA and allowed transitions.
+         */
+        AdminOrderDetailResponse: {
+            /** Id */
+            id: number;
+            /** Order Number */
+            order_number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake";
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** District */
+            district: string;
+            /** Thana */
+            thana: string;
+            /** Address */
+            address: string;
+            /** Note */
+            note: string | null;
+            /** Offers Opt In */
+            offers_opt_in: boolean;
+            /** Subtotal */
+            subtotal: string;
+            /** Discount */
+            discount: string;
+            /** Delivery Charge */
+            delivery_charge: string;
+            /**
+             * Delivery Reason
+             * @enum {string}
+             */
+            delivery_reason: "zone_rate" | "product_rate" | "free";
+            /** Total */
+            total: string;
+            /** Payment Method */
+            payment_method: string;
+            /** Ip */
+            ip: string | null;
+            /** User Agent */
+            user_agent: string | null;
+            /** Duplicate Of Id */
+            duplicate_of_id: number | null;
+            /** Duplicate Of Order Number */
+            duplicate_of_order_number: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Items */
+            items: components["schemas"]["AdminOrderItemResponse"][];
+            /** Notes */
+            notes: components["schemas"]["AdminOrderNoteResponse"][];
+            /** Timeline */
+            timeline: components["schemas"]["AdminOrderTimelineEntry"][];
+            /** Returns */
+            returns: components["schemas"]["AdminOrderReturnResponse"][];
+            /** Allowed Transitions */
+            allowed_transitions: ("Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake")[];
+        };
+        /**
+         * AdminOrderEditRequest
+         * @description Limited edit payload for admin order detail.
+         */
+        AdminOrderEditRequest: {
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** District */
+            district?: string | null;
+            /** Thana */
+            thana?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * AdminOrderItemResponse
+         * @description Immutable checkout-time item snapshot.
+         */
+        AdminOrderItemResponse: {
+            /** Id */
+            id: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Name */
+            name: string;
+            /** Sku */
+            sku: string;
+            /** Attributes */
+            attributes: {
+                [key: string]: unknown;
+            };
+            /** Price */
+            price: string;
+            /** Qty */
+            qty: number;
+            /** Line Total */
+            line_total: string;
+        };
+        /**
+         * AdminOrderListItem
+         * @description Compact order row for the admin list.
+         */
+        AdminOrderListItem: {
+            /** Id */
+            id: number;
+            /** Order Number */
+            order_number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake";
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** District */
+            district: string;
+            /** Thana */
+            thana: string;
+            /** Total */
+            total: string;
+            /** Payment Method */
+            payment_method: string;
+            /** Item Count */
+            item_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * AdminOrderListResponse
+         * @description Paginated admin order list with total count.
+         */
+        AdminOrderListResponse: {
+            /** Items */
+            items: components["schemas"]["AdminOrderListItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * AdminOrderNoteCreateRequest
+         * @description New internal note text.
+         */
+        AdminOrderNoteCreateRequest: {
+            /** Note */
+            note: string;
+        };
+        /**
+         * AdminOrderNoteResponse
+         * @description Internal staff note on an order.
+         */
+        AdminOrderNoteResponse: {
+            /** Id */
+            id: number;
+            /** Admin Id */
+            admin_id: number;
+            /** Admin Name */
+            admin_name: string;
+            /** Note */
+            note: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * AdminOrderReturnCreateRequest
+         * @description Create a minimal RMA record without changing order status.
+         */
+        AdminOrderReturnCreateRequest: {
+            /** Order Item Id */
+            order_item_id: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "doa" | "wrong_item" | "changed_mind" | "warranty_claim" | "other";
+            /** Note */
+            note?: string | null;
+            /**
+             * Outcome
+             * @default pending
+             * @enum {string}
+             */
+            outcome: "replaced" | "refunded" | "rejected" | "pending";
+        };
+        /**
+         * AdminOrderReturnResponse
+         * @description Minimal RMA record attached to an order item.
+         */
+        AdminOrderReturnResponse: {
+            /** Id */
+            id: number;
+            /** Order Item Id */
+            order_item_id: number;
+            /** Item Name */
+            item_name: string;
+            /** Item Sku */
+            item_sku: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "doa" | "wrong_item" | "changed_mind" | "warranty_claim" | "other";
+            /** Note */
+            note: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "replaced" | "refunded" | "rejected" | "pending";
+            /** Created By */
+            created_by: number;
+            /** Created By Name */
+            created_by_name: string;
+            /** Restocked */
+            restocked: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminOrderReturnUpdateRequest
+         * @description Edit reason, note or outcome of an existing RMA record.
+         */
+        AdminOrderReturnUpdateRequest: {
+            /** Reason */
+            reason?: ("doa" | "wrong_item" | "changed_mind" | "warranty_claim" | "other") | null;
+            /** Note */
+            note?: string | null;
+            /** Outcome */
+            outcome?: ("replaced" | "refunded" | "rejected" | "pending") | null;
+        };
+        /**
+         * AdminOrderStatusUpdateRequest
+         * @description Target status and optional transition note.
+         */
+        AdminOrderStatusUpdateRequest: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake";
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * AdminOrderTimelineEntry
+         * @description One status transition entry in the order timeline.
+         */
+        AdminOrderTimelineEntry: {
+            /** Id */
+            id: number;
+            /** From Status */
+            from_status: string | null;
+            /** To Status */
+            to_status: string;
+            /** Admin Id */
+            admin_id: number | null;
+            /** Admin Name */
+            admin_name: string | null;
+            /** Note */
+            note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * AdminResetPasswordRequest
@@ -2136,6 +2684,18 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * DuplicateOrderWarning
+         * @description Earlier order used to explain an allowed duplicate override.
+         */
+        DuplicateOrderWarning: {
+            /** Product Id */
+            product_id: number;
+            /** Order Number */
+            order_number: string;
+            /** Status */
+            status: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2274,6 +2834,115 @@ export interface components {
         MessageResponse: {
             /** Message */
             message: string;
+        };
+        /**
+         * OrderCreateItemRequest
+         * @description Variant identifier and bounded quantity supplied by the checkout client.
+         */
+        OrderCreateItemRequest: {
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: number;
+        };
+        /**
+         * OrderCreateItemResponse
+         * @description A public-safe line item using the authoritative checkout-time price.
+         */
+        OrderCreateItemResponse: {
+            /** Product Name */
+            product_name: string;
+            /** Sku */
+            sku: string;
+            /** Options */
+            options: {
+                [key: string]: string;
+            };
+            /** Quantity */
+            quantity: number;
+            /** Unit Price */
+            unit_price: string;
+            /** Line Total */
+            line_total: string;
+        };
+        /**
+         * OrderCreateRequest
+         * @description Guest checkout details; prices and totals are intentionally not accepted.
+         */
+        OrderCreateRequest: {
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** District */
+            district: string;
+            /** Thana */
+            thana: string;
+            /** Address */
+            address: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Delivery Zone
+             * @enum {string}
+             */
+            delivery_zone: "dhaka" | "outside_dhaka";
+            /** Items */
+            items: components["schemas"]["OrderCreateItemRequest"][];
+            /**
+             * Offers Opt In
+             * @default false
+             */
+            offers_opt_in: boolean;
+            /**
+             * Payment Method
+             * @default cod
+             * @constant
+             */
+            payment_method: "cod";
+            /**
+             * Duplicate Override
+             * @default false
+             */
+            duplicate_override: boolean;
+            /** Subtotal */
+            subtotal?: unknown;
+            /** Discount */
+            discount?: unknown;
+            /** Delivery Charge */
+            delivery_charge?: unknown;
+            /** Total */
+            total?: unknown;
+        };
+        /**
+         * OrderCreateResponse
+         * @description Created order number and server-recomputed COD summary.
+         */
+        OrderCreateResponse: {
+            /** Order Number */
+            order_number: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "Pending";
+            /** Subtotal */
+            subtotal: string;
+            /** Discount */
+            discount: string;
+            /** Delivery Charge */
+            delivery_charge: string;
+            /**
+             * Delivery Reason
+             * @enum {string}
+             */
+            delivery_reason: "zone_rate" | "product_rate" | "free";
+            /** Total */
+            total: string;
+            /** Items */
+            items: components["schemas"]["OrderCreateItemResponse"][];
+            /** Duplicate Warnings */
+            duplicate_warnings?: components["schemas"]["DuplicateOrderWarning"][];
         };
         /**
          * ProductAutocompleteResponse
@@ -3627,6 +4296,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CartValidateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_order_api_v1_orders_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCreateResponse"];
                 };
             };
             /** @description Validation Error */
@@ -5594,6 +6298,394 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_orders_api_v1_admin_orders_get: {
+        parameters: {
+            query?: {
+                status?: ("Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake") | null;
+                search?: string | null;
+                product_id?: number | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_orders_api_v1_admin_orders_export_get: {
+        parameters: {
+            query?: {
+                status?: ("Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake") | null;
+                search?: string | null;
+                product_id?: number | null;
+                ids?: number[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_custom_order_api_v1_admin_orders_custom_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderCustomCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_order_detail_api_v1_admin_orders__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_order_api_v1_admin_orders__order_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_order_api_v1_admin_orders__order_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderEditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_order_status_api_v1_admin_orders__order_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderStatusUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_order_note_api_v1_admin_orders__order_id__notes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderNoteCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_order_return_api_v1_admin_orders__order_id__returns_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderReturnCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_order_return_api_v1_admin_orders__order_id__returns__return_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+                return_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderReturnUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_return_restock_api_v1_admin_orders__order_id__returns__return_id__approve_restock_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+                return_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
                 };
             };
             /** @description Validation Error */

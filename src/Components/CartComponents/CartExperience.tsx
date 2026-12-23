@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Button } from "@/Components/ui/button";
+import { Button, buttonVariants } from "@/Components/ui/button";
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
 import { en } from "@/lib/i18n/en";
 import { useCartStore } from "@/lib/store/cartStore";
+import { cn } from "@/lib/utils";
 import {
   createCartValidationPayload,
   getCartValidationSignature,
@@ -329,6 +331,14 @@ function CartDrawer() {
                   </div>
                 </section>
               ) : null}
+
+              <Link
+                href="/checkout"
+                onClick={close}
+                className={cn(buttonVariants({ size: "lg" }), "min-h-12 w-full")}
+              >
+                {en.cart.proceedToCheckout}
+              </Link>
             </div>
           </>
         )}
