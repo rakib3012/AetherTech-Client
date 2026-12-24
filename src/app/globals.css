@@ -7,9 +7,15 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
   --font-heading: var(--font-sans);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -18,15 +24,18 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+
   --color-kpi-sage: var(--kpi-sage);
   --color-kpi-peach: var(--kpi-peach);
   --color-kpi-rose: var(--kpi-rose);
   --color-kpi-sky: var(--kpi-sky);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
+
   --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -44,6 +53,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -53,101 +63,152 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ========================================
+   LIGHT THEME
+======================================== */
+
 :root {
   color-scheme: light;
-  --background: #f2ebda;
-  --foreground: #382418;
-  --card: #fbf8f1;
-  --card-foreground: #382418;
-  --popover: #fbf8f1;
-  --popover-foreground: #382418;
-  --primary: #382418;
-  --primary-foreground: #fbf8f1;
-  --secondary: #e5ebdd;
-  --secondary-foreground: #344333;
-  --muted: #eae3d5;
-  --muted-foreground: #786d61;
-  --accent: #8ec5ff;
-  --accent-foreground: #1d3044;
-  --destructive: #b94c43;
-  --destructive-foreground: #fff9f5;
-  --border: #d9cfbe;
-  --input: #d9cfbe;
-  --ring: #6eadeb;
+
+  --background: #f8fafc;
+  --foreground: #0f172a;
+
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+
+  --accent: #eaf1ff;
+  --accent-foreground: #1d4ed8;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #3b82f6;
+
   --radius: 0.75rem;
 
-  --sidebar: #dce4d3;
-  --sidebar-foreground: #382418;
-  --sidebar-primary: #382418;
-  --sidebar-primary-foreground: #fbf8f1;
-  --sidebar-accent: #c9d6be;
-  --sidebar-accent-foreground: #382418;
-  --sidebar-border: #c8d2be;
-  --sidebar-ring: #6eadeb;
+  /* Sidebar */
 
-  --kpi-sage: #e5ebdd;
-  --kpi-peach: #f3dfd0;
-  --kpi-rose: #f3d4d0;
-  --kpi-sky: #dceeff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #334155;
 
-  --chart-1: #6eadeb;
-  --chart-2: #7f9a74;
-  --chart-3: #d99572;
-  --chart-4: #d49aa8;
-  --chart-5: #a995c8;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #eff6ff;
+  --sidebar-accent-foreground: #1d4ed8;
+
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #3b82f6;
+
+  /* KPI Cards */
+
+  --kpi-sage: #ecfdf5;
+  --kpi-peach: #fff7ed;
+  --kpi-rose: #fef2f2;
+  --kpi-sky: #eff6ff;
+
+  /* Charts */
+
+  --chart-1: #3b82f6;
+  --chart-2: #10b981;
+  --chart-3: #f59e0b;
+  --chart-4: #8b5cf6;
+  --chart-5: #ec4899;
 }
+
+/* ========================================
+   DARK THEME
+======================================== */
 
 .dark {
   color-scheme: dark;
-  --background: #1b1613;
-  --foreground: #f3ebdd;
-  --card: #241e1a;
-  --card-foreground: #f3ebdd;
-  --popover: #29221d;
-  --popover-foreground: #f3ebdd;
-  --primary: #8ec5ff;
-  --primary-foreground: #182b3e;
-  --secondary: #2c352a;
-  --secondary-foreground: #e7ebdd;
-  --muted: #2e2621;
-  --muted-foreground: #c0b3a4;
-  --accent: #274463;
-  --accent-foreground: #d9ecff;
-  --destructive: #e17b70;
-  --destructive-foreground: #271512;
-  --border: #3d332c;
-  --input: #3d332c;
-  --ring: #8ec5ff;
 
-  --sidebar: #22261f;
-  --sidebar-foreground: #f3ebdd;
-  --sidebar-primary: #8ec5ff;
-  --sidebar-primary-foreground: #182b3e;
-  --sidebar-accent: #313a2e;
-  --sidebar-accent-foreground: #f3ebdd;
-  --sidebar-border: #383e33;
-  --sidebar-ring: #8ec5ff;
+  --background: #0b1220;
+  --foreground: #e2e8f0;
 
-  --kpi-sage: #253024;
-  --kpi-peach: #382920;
-  --kpi-rose: #382428;
-  --kpi-sky: #1e2d3d;
+  --card: #111c2e;
+  --card-foreground: #e2e8f0;
 
-  --chart-1: #8ec5ff;
-  --chart-2: #afc69f;
-  --chart-3: #e6a98b;
-  --chart-4: #ddaeba;
-  --chart-5: #c5b4d9;
+  --popover: #162238;
+  --popover-foreground: #e2e8f0;
+
+  --primary: #60a5fa;
+  --primary-foreground: #0b1220;
+
+  --secondary: #1e293b;
+  --secondary-foreground: #cbd5e1;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+
+  --accent: #1e3a5f;
+  --accent-foreground: #bfdbfe;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #263449;
+  --input: #334155;
+  --ring: #60a5fa;
+
+  /* Sidebar */
+
+  --sidebar: #101a2b;
+  --sidebar-foreground: #cbd5e1;
+
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #0b1220;
+
+  --sidebar-accent: #1e293b;
+  --sidebar-accent-foreground: #bfdbfe;
+
+  --sidebar-border: #263449;
+  --sidebar-ring: #60a5fa;
+
+  /* KPI Cards */
+
+  --kpi-sage: #142e2a;
+  --kpi-peach: #352719;
+  --kpi-rose: #351f27;
+  --kpi-sky: #172c47;
+
+  /* Charts */
+
+  --chart-1: #60a5fa;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
 }
+
+/* ========================================
+   BASE STYLES
+======================================== */
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
+
   html {
     @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground;
   }
 }
