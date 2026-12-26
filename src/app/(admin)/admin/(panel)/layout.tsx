@@ -3,6 +3,7 @@ import {
   ClipboardListIcon,
   DashboardSquare01Icon,
   Folder01Icon,
+  Settings01Icon,
   Shield01Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
@@ -136,6 +137,16 @@ export default async function AdminPanelLayout({
             >
               <HugeiconsIcon icon={Folder01Icon} size={18} />
               <span>{en.nav.adminCms}</span>
+            </Link>
+          ) : null}
+
+          {admin.permissions.includes("settings:manage") ? (
+            <Link
+              href="/admin/settings"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={Settings01Icon} size={18} />
+              <span>{en.nav.adminSettings}</span>
             </Link>
           ) : null}
 

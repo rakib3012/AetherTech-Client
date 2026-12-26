@@ -3,11 +3,30 @@ import type { ReactNode } from "react";
 import { CartExperience } from "@/Components/CartComponents/CartExperience";
 import { FooterComponent } from "@/Components/FooterComponents/FooterComponent";
 import { NavbarComponent } from "@/Components/HeaderComponents/NavbarComponent";
+import { getPublicSettings } from "@/lib/api/server/settings";
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default async function PublicLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const publicSettings = await getPublicSettings();
+  const announcementText = publicSettings?.announcement_bar_enabled
+    ? publicSettings.announcement_bar_text.trim()
+    : "";
+
   return (
     <div className="flex min-h-screen flex-col">
       <header>
+        {announcementText ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="bg-primary px-4 py-2 text-center text-xs font-medium text-primary-foreground sm:text-sm"
+          >
+            <div className="mx-auto max-w-7xl">{announcementText}</div>
+          </div>
+        ) : null}
         <NavbarComponent />
       </header>
       <CartExperience />

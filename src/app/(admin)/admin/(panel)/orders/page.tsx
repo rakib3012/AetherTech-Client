@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 
 import { AdminOrdersComponent } from "@/Components/Admin-Orders/AdminOrdersComponent";
 import { getServerAdminSession } from "@/lib/api/server/adminAuth";
+import { ORDER_STATUSES } from "@/lib/orders/adminOrderState";
+import type { AdminOrderStatus } from "@/lib/types/adminOrderTypes";
 
 export const metadata: Metadata = {
   title: "Orders",
@@ -21,7 +23,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AdminOrdersPage() {
+interface AdminOrdersPageProps {
+  searchParams: Promise<{ status?: string | string[] }>;
+}
+
+export default async function AdminOrdersPage({
+  searchParams,
+}: AdminOrdersPageProps) {
   const session = await getServerAdminSession();
 
   if (session.status === "unauthenticated") {
@@ -36,5 +44,16 @@ export default async function AdminOrdersPage() {
     );
   }
 
-  return <AdminOrdersComponent permissions={session.admin.permissions} />;
+  const { status } = await searchParams;
+  const rawStatus = Array.isArray(status) ? status[0] : status;
+  const validStatus = ORDER_STATUSES.find(
+    (entry): entry is AdminOrderStatus => entry === rawStatus,
+  );
+
+  return (
+    <AdminOrdersComponent
+      permissions={session.admin.permissions}
+      initialStatus={validStatus ?? "all"}
+    />
+  );
 }

@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  adminSettingsFormSchema,
+  type AdminSettingsFormValues,
+} from "@/lib/validation/settingsSchema";
+
+const VALID_INPUT: AdminSettingsFormValues = {
+  announcement_bar_enabled: true,
+  announcement_bar_text: "Free delivery on orders over ৳5,000!",
+  contact_phone: "01712345678",
+  contact_whatsapp: "8801712345678",
+  contact_email: "support@aethertech.com.bd",
+  whatsapp_order_template: "Hi, I want to confirm my order #{order_number}.",
+  whatsapp_support_template: "Hi AetherTech support, I need help.",
+  delivery_rate_dhaka: "70.00",
+  delivery_rate_outside_dhaka: "130.00",
+  free_delivery_threshold: "5000.00",
+  soft_lock_reserve_window_minutes: 30,
+  soft_lock_low_stock_threshold: 5,
+  duplicate_order_window_hours: 24,
+};
+
+describe("adminSettingsFormSchema", () => {
+  it("accepts a valid settings payload", () => {
+    const result = adminSettingsFormSchema.safeParse(VALID_INPUT);
+    expect(result.success).toBe(true);
+  });
+
+  it("allows blank optional contact email and blank delivery rates", () => {
+    const result = adminSettingsFormSchema.safeParse({
+      ...VALID_INPUT,
+      contact_email: "",
+      delivery_rate_dhaka: "",
+      delivery_rate_outside_dhaka: "",
+      free_delivery_threshold: "0",
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects invalid contact email", () => {
+    const result = adminSettingsFormSchema.safeParse({
+      ...VALID_INPUT,
+      contact_email: "not-an-email",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects negative or non-decimal delivery rates and free delivery threshold", () => {
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        delivery_rate_dhaka: "-10",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        delivery_rate_outside_dhaka: "12.345",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        free_delivery_threshold: "",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("enforces numeric ranges for soft lock and duplicate window", () => {
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        soft_lock_reserve_window_minutes: 0,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        soft_lock_reserve_window_minutes: 1441,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        soft_lock_low_stock_threshold: -1,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        soft_lock_low_stock_threshold: 1001,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        duplicate_order_window_hours: 0,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        duplicate_order_window_hours: 721,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("enforces max length on announcement text", () => {
+    const result = adminSettingsFormSchema.safeParse({
+      ...VALID_INPUT,
+      announcement_bar_text: "a".repeat(301),
+    });
+    expect(result.success).toBe(false);
+  });
+});

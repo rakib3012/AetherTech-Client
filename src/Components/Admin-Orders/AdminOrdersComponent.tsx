@@ -32,19 +32,25 @@ import type {
   AdminOrderStatus,
 } from "@/lib/types/adminOrderTypes";
 
+type StatusTab = AdminOrderStatus | "all";
+
 interface AdminOrdersComponentProps {
   permissions: string[];
+  initialStatus?: StatusTab;
 }
-
-type StatusTab = AdminOrderStatus | "all";
 
 const copy = en.adminOrders;
 const PAGE_SIZE = 20;
 
-export function AdminOrdersComponent({ permissions }: AdminOrdersComponentProps) {
+export function AdminOrdersComponent({
+  permissions,
+  initialStatus,
+}: AdminOrdersComponentProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [activeStatus, setActiveStatus] = useState<StatusTab>("all");
+  const [activeStatus, setActiveStatus] = useState<StatusTab>(
+    initialStatus ?? "all",
+  );
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [productIdInput, setProductIdInput] = useState("");

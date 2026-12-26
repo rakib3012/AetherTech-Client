@@ -656,6 +656,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Settings
+         * @description Return safe public storefront settings (announcement bar, contact, WhatsApp, delivery).
+         */
+        get: operations["get_public_settings_api_v1_settings_public_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/csrf": {
         parameters: {
             query?: never;
@@ -1924,6 +1944,50 @@ export interface paths {
         patch: operations["update_review_api_v1_admin_cms_reviews__review_id__patch"];
         trace?: never;
     };
+    "/api/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Admin Dashboard
+         * @description Return dashboard status counts and cash cards (Operator gets limited today-only counts).
+         */
+        get: operations["get_admin_dashboard_api_v1_admin_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Admin Settings
+         * @description Return all M1 shop settings (Super Admin only).
+         */
+        get: operations["get_admin_settings_api_v1_admin_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Admin Settings
+         * @description Partially update M1 shop settings with audit log and cache invalidation.
+         */
+        patch: operations["update_admin_settings_api_v1_admin_settings_patch"];
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2449,6 +2513,70 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /**
+         * AdminSettingsResponse
+         * @description Full M1 shop settings returned to Super Admin.
+         */
+        AdminSettingsResponse: {
+            /** Announcement Bar Enabled */
+            announcement_bar_enabled: boolean;
+            /** Announcement Bar Text */
+            announcement_bar_text: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /** Contact Whatsapp */
+            contact_whatsapp: string;
+            /** Contact Email */
+            contact_email: string;
+            /** Whatsapp Order Template */
+            whatsapp_order_template: string;
+            /** Whatsapp Support Template */
+            whatsapp_support_template: string;
+            /** Delivery Rate Dhaka */
+            delivery_rate_dhaka: string | null;
+            /** Delivery Rate Outside Dhaka */
+            delivery_rate_outside_dhaka: string | null;
+            /** Free Delivery Threshold */
+            free_delivery_threshold: string;
+            /** Soft Lock Reserve Window Minutes */
+            soft_lock_reserve_window_minutes: number;
+            /** Soft Lock Low Stock Threshold */
+            soft_lock_low_stock_threshold: number;
+            /** Duplicate Order Window Hours */
+            duplicate_order_window_hours: number;
+        };
+        /**
+         * AdminSettingsUpdateRequest
+         * @description Partial update payload for M1 shop settings (Super Admin only).
+         */
+        AdminSettingsUpdateRequest: {
+            /** Announcement Bar Enabled */
+            announcement_bar_enabled?: boolean | null;
+            /** Announcement Bar Text */
+            announcement_bar_text?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /** Contact Whatsapp */
+            contact_whatsapp?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Whatsapp Order Template */
+            whatsapp_order_template?: string | null;
+            /** Whatsapp Support Template */
+            whatsapp_support_template?: string | null;
+            /** Delivery Rate Dhaka */
+            delivery_rate_dhaka?: number | string | null;
+            /** Delivery Rate Outside Dhaka */
+            delivery_rate_outside_dhaka?: number | string | null;
+            /** Free Delivery Threshold */
+            free_delivery_threshold?: number | string | null;
+            /** Soft Lock Reserve Window Minutes */
+            soft_lock_reserve_window_minutes?: number | null;
+            /** Soft Lock Low Stock Threshold */
+            soft_lock_low_stock_threshold?: number | null;
+            /** Duplicate Order Window Hours */
+            duplicate_order_window_hours?: number | null;
         };
         /**
          * AdminUserCreateRequest
@@ -3687,6 +3815,46 @@ export interface components {
             created_at: string;
         };
         /**
+         * DashboardCashSummary
+         * @description BDT cash flow cards for Admin / Super Admin (redacted for Operator).
+         */
+        DashboardCashSummary: {
+            /** Revenue */
+            revenue: string;
+            /** Courier Cash */
+            courier_cash: string;
+            /** Advance */
+            advance: string;
+            /** Realized */
+            realized: string;
+            /** Lost */
+            lost: string;
+        };
+        /**
+         * DashboardResponse
+         * @description Admin dashboard order counts by status and optional cash summary.
+         */
+        DashboardResponse: {
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "all" | "today" | "yesterday" | "7d" | "month" | "custom";
+            /** Start Date */
+            start_date: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** Is Limited View */
+            is_limited_view: boolean;
+            /** Total Orders */
+            total_orders: number;
+            /** Counts By Status */
+            counts_by_status: {
+                [key: string]: number;
+            };
+            cash: components["schemas"]["DashboardCashSummary"] | null;
+        };
+        /**
          * DuplicateOrderWarning
          * @description Earlier order used to explain an allowed duplicate override.
          */
@@ -4686,6 +4854,32 @@ export interface components {
             total_reviews: number;
             /** Categories */
             categories?: components["schemas"]["PublicReviewCategorySummary"][];
+        };
+        /**
+         * PublicSettingsResponse
+         * @description Safe public subset of shop settings exposed to the storefront.
+         */
+        PublicSettingsResponse: {
+            /** Announcement Bar Enabled */
+            announcement_bar_enabled: boolean;
+            /** Announcement Bar Text */
+            announcement_bar_text: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /** Contact Whatsapp */
+            contact_whatsapp: string;
+            /** Contact Email */
+            contact_email: string;
+            /** Whatsapp Order Template */
+            whatsapp_order_template: string;
+            /** Whatsapp Support Template */
+            whatsapp_support_template: string;
+            /** Delivery Rate Dhaka */
+            delivery_rate_dhaka: string | null;
+            /** Delivery Rate Outside Dhaka */
+            delivery_rate_outside_dhaka: string | null;
+            /** Free Delivery Threshold */
+            free_delivery_threshold: string;
         };
         /**
          * ReviewCreateRequest
@@ -6013,6 +6207,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_settings_api_v1_settings_public_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSettingsResponse"];
                 };
             };
         };
@@ -9047,6 +9261,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminReviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_dashboard_api_v1_admin_dashboard_get: {
+        parameters: {
+            query?: {
+                range?: "all" | "today" | "yesterday" | "7d" | "month" | "custom";
+                start_date?: string | null;
+                end_date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_settings_api_v1_admin_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSettingsResponse"];
+                };
+            };
+        };
+    };
+    update_admin_settings_api_v1_admin_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSettingsUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSettingsResponse"];
                 };
             };
             /** @description Validation Error */

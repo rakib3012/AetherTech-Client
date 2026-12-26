@@ -1,0 +1,69 @@
+import { z } from "zod";
+
+const BASIC_EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const NON_NEGATIVE_DECIMAL_RE = /^\d{1,10}(\.\d{1,2})?$/;
+
+const optionalNonNegativeDecimal = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || NON_NEGATIVE_DECIMAL_RE.test(value), {
+    message: "Enter a non-negative amount with up to 2 decimal places.",
+  });
+
+const requiredNonNegativeDecimal = z
+  .string()
+  .trim()
+  .refine((value) => NON_NEGATIVE_DECIMAL_RE.test(value), {
+    message: "Enter a non-negative amount with up to 2 decimal places.",
+  });
+
+export const adminSettingsFormSchema = z.object({
+  announcement_bar_enabled: z.boolean(),
+  announcement_bar_text: z
+    .string()
+    .trim()
+    .max(300, "Announcement text must be 300 characters or fewer."),
+  contact_phone: z
+    .string()
+    .trim()
+    .max(40, "Contact phone must be 40 characters or fewer."),
+  contact_whatsapp: z
+    .string()
+    .trim()
+    .max(40, "WhatsApp number must be 40 characters or fewer."),
+  contact_email: z
+    .string()
+    .trim()
+    .max(160, "Contact email must be 160 characters or fewer.")
+    .refine((value) => value === "" || BASIC_EMAIL_RE.test(value), {
+      message: "Enter a valid email address or leave blank.",
+    }),
+  whatsapp_order_template: z
+    .string()
+    .trim()
+    .max(1000, "Order template must be 1000 characters or fewer."),
+  whatsapp_support_template: z
+    .string()
+    .trim()
+    .max(1000, "Support template must be 1000 characters or fewer."),
+  delivery_rate_dhaka: optionalNonNegativeDecimal,
+  delivery_rate_outside_dhaka: optionalNonNegativeDecimal,
+  free_delivery_threshold: requiredNonNegativeDecimal,
+  soft_lock_reserve_window_minutes: z
+    .number({ message: "Enter a whole number between 1 and 1440." })
+    .int("Must be a whole number.")
+    .min(1, "Must be at least 1 minute.")
+    .max(1440, "Must be 1440 minutes or fewer."),
+  soft_lock_low_stock_threshold: z
+    .number({ message: "Enter a whole number between 0 and 1000." })
+    .int("Must be a whole number.")
+    .min(0, "Must be 0 or greater.")
+    .max(1000, "Must be 1000 or fewer."),
+  duplicate_order_window_hours: z
+    .number({ message: "Enter a whole number between 1 and 720." })
+    .int("Must be a whole number.")
+    .min(1, "Must be at least 1 hour.")
+    .max(720, "Must be 720 hours or fewer."),
+});
+
+export type AdminSettingsFormValues = z.infer<typeof adminSettingsFormSchema>;
