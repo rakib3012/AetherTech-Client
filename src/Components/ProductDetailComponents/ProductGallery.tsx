@@ -43,7 +43,11 @@ export function ProductGallery({
         />
       </div>
       {images.length > 1 ? (
-        <div className="flex gap-3 overflow-x-auto pb-1" aria-label={en.productDetail.productDescription}>
+        <div
+          role="group"
+          className="flex gap-3 overflow-x-auto pb-1"
+          aria-label={productName}
+        >
           {images.map((image, index) => (
             <button
               key={`${image.url}-${image.position}`}
