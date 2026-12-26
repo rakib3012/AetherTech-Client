@@ -101,6 +101,118 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /**
+         * Update Me
+         * @description Update the authenticated customer's name and optional email (phone immutable).
+         */
+        patch: operations["update_me_api_v1_auth_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Addresses
+         * @description List saved delivery addresses for the logged-in customer.
+         */
+        get: operations["list_my_addresses_api_v1_me_addresses_get"];
+        put?: never;
+        /**
+         * Create My Address
+         * @description Create a saved delivery address for the logged-in customer.
+         */
+        post: operations["create_my_address_api_v1_me_addresses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/addresses/{address_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete My Address
+         * @description Delete a saved delivery address owned by the logged-in customer.
+         */
+        delete: operations["delete_my_address_api_v1_me_addresses__address_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update My Address
+         * @description Update a saved delivery address owned by the logged-in customer.
+         */
+        patch: operations["update_my_address_api_v1_me_addresses__address_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/me/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Orders
+         * @description List paginated orders placed while logged into this customer account.
+         */
+        get: operations["list_my_orders_api_v1_me_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/orders/{order_number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Order Detail
+         * @description Return customer-safe order detail and timeline for a logged-in customer's order.
+         */
+        get: operations["get_my_order_detail_api_v1_me_orders__order_number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/orders/{order_number}/cancel-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request My Order Cancel
+         * @description Submit a cancellation request for a Pending or Confirmed order.
+         */
+        post: operations["request_my_order_cancel_api_v1_me_orders__order_number__cancel_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -435,7 +547,7 @@ export interface paths {
         put?: never;
         /**
          * Create Order
-         * @description Create a guest COD order with server-owned totals and idempotent replay.
+         * @description Create a COD order with server-owned totals and idempotent replay.
          */
         post: operations["create_order_api_v1_orders_post"];
         delete?: never;
@@ -1494,6 +1606,63 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AddressCreateRequest
+         * @description Payload for saving a new delivery address on a customer account.
+         */
+        AddressCreateRequest: {
+            /** District */
+            district: string;
+            /** Thana */
+            thana: string;
+            /** Address */
+            address: string;
+            /**
+             * Is Default
+             * @default false
+             */
+            is_default: boolean;
+        };
+        /**
+         * AddressResponse
+         * @description Customer-owned saved delivery address representation.
+         */
+        AddressResponse: {
+            /** Id */
+            id: number;
+            /** District */
+            district: string;
+            /** Thana */
+            thana: string;
+            /** Address */
+            address: string;
+            /** Is Default */
+            is_default: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * AddressUpdateRequest
+         * @description Payload for partially updating an existing saved delivery address.
+         */
+        AddressUpdateRequest: {
+            /** District */
+            district?: string | null;
+            /** Thana */
+            thana?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Is Default */
+            is_default?: boolean | null;
+        };
+        /**
          * AdminAuthResponse
          * @description Admin login response.
          */
@@ -1633,6 +1802,13 @@ export interface components {
             returns: components["schemas"]["AdminOrderReturnResponse"][];
             /** Allowed Transitions */
             allowed_transitions: ("Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake")[];
+            /**
+             * Cancel Requested
+             * @default false
+             */
+            cancel_requested: boolean;
+            /** Cancel Request Note */
+            cancel_request_note?: string | null;
         };
         /**
          * AdminOrderEditRequest
@@ -1704,6 +1880,11 @@ export interface components {
             payment_method: string;
             /** Item Count */
             item_count: number;
+            /**
+             * Cancel Requested
+             * @default false
+             */
+            cancel_requested: boolean;
             /**
              * Created At
              * Format: date-time
@@ -2638,6 +2819,28 @@ export interface components {
             csrf_token: string;
         };
         /**
+         * CustomerCancelRequestPayload
+         * @description Optional customer-supplied reason when requesting order cancellation.
+         */
+        CustomerCancelRequestPayload: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * CustomerCancelRequestResponse
+         * @description Confirmation that a cancellation request was recorded for admin review.
+         */
+        CustomerCancelRequestResponse: {
+            /** Order Number */
+            order_number: string;
+            /** Status */
+            status: string;
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            /** Message */
+            message: string;
+        };
+        /**
          * CustomerLoginRequest
          * @description Customer login payload supporting phone or email plus password.
          */
@@ -2646,6 +2849,157 @@ export interface components {
             identifier: string;
             /** Password */
             password: string;
+        };
+        /**
+         * CustomerOrderDetailResponse
+         * @description Customer-safe detail view of an order placed while logged in.
+         */
+        CustomerOrderDetailResponse: {
+            /** Id */
+            id: number;
+            /** Order Number */
+            order_number: string;
+            /** Status */
+            status: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** District */
+            district: string;
+            /** Thana */
+            thana: string;
+            /** Address */
+            address: string;
+            /** Note */
+            note: string | null;
+            /** Subtotal */
+            subtotal: string;
+            /** Discount */
+            discount: string;
+            /** Delivery Charge */
+            delivery_charge: string;
+            /**
+             * Delivery Reason
+             * @enum {string}
+             */
+            delivery_reason: "zone_rate" | "product_rate" | "free";
+            /** Total */
+            total: string;
+            /** Payment Method */
+            payment_method: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Items */
+            items: components["schemas"]["CustomerOrderItemResponse"][];
+            /** Timeline */
+            timeline: components["schemas"]["CustomerOrderTimelineEntry"][];
+            /** Can Request Cancel */
+            can_request_cancel: boolean;
+            /** Cancel Requested */
+            cancel_requested: boolean;
+        };
+        /**
+         * CustomerOrderItemResponse
+         * @description Immutable item snapshot shown on customer order detail.
+         */
+        CustomerOrderItemResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Sku */
+            sku: string;
+            /** Attributes */
+            attributes: {
+                [key: string]: string;
+            };
+            /** Price */
+            price: string;
+            /** Qty */
+            qty: number;
+            /** Line Total */
+            line_total: string;
+        };
+        /**
+         * CustomerOrderListResponse
+         * @description Paginated list of orders placed by the logged-in customer.
+         */
+        CustomerOrderListResponse: {
+            /** Items */
+            items: components["schemas"]["CustomerOrderSummaryItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * CustomerOrderSummaryItem
+         * @description Compact summary row for a logged-in customer's own order list.
+         */
+        CustomerOrderSummaryItem: {
+            /** Id */
+            id: number;
+            /** Order Number */
+            order_number: string;
+            /** Status */
+            status: string;
+            /** Item Count */
+            item_count: number;
+            /** Subtotal */
+            subtotal: string;
+            /** Discount */
+            discount: string;
+            /** Delivery Charge */
+            delivery_charge: string;
+            /** Total */
+            total: string;
+            /** Payment Method */
+            payment_method: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * CustomerOrderTimelineEntry
+         * @description Customer-safe timeline entry (excludes internal admin identity and notes).
+         */
+        CustomerOrderTimelineEntry: {
+            /** Id */
+            id: number;
+            /** From Status */
+            from_status: string | null;
+            /** To Status */
+            to_status: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * CustomerProfileUpdateRequest
+         * @description Customer profile update payload (phone is immutable).
+         */
+        CustomerProfileUpdateRequest: {
+            /** Name */
+            name: string;
+            /** Email */
+            email?: string | null;
         };
         /**
          * CustomerRegisterRequest
@@ -3782,6 +4136,266 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerResponse"];
+                };
+            };
+        };
+    };
+    update_me_api_v1_auth_me_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerProfileUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_addresses_api_v1_me_addresses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressResponse"][];
+                };
+            };
+        };
+    };
+    create_my_address_api_v1_me_addresses_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_address_api_v1_me_addresses__address_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                address_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_my_address_api_v1_me_addresses__address_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                address_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_orders_api_v1_me_orders_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOrderListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_order_detail_api_v1_me_orders__order_number__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_my_order_cancel_api_v1_me_orders__order_number__cancel_request_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerCancelRequestPayload"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerCancelRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

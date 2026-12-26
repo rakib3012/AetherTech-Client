@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AdminOrderCustomForm } from "@/Components/Admin-Orders/AdminOrderCustomForm";
 import { AdminOrdersSkeleton } from "@/Components/Admin-Orders/AdminOrdersSkeleton";
 import { AdminOrderStatusBadge } from "@/Components/Admin-Orders/AdminOrderStatusBadge";
+import { Badge } from "@/Components/ui/badge";
 import { Button, buttonVariants } from "@/Components/ui/button";
 import { Card, CardContent, CardHeader } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
@@ -430,7 +431,14 @@ export function AdminOrdersComponent({ permissions }: AdminOrdersComponentProps)
                           <td className="px-3 py-4">{item.item_count}</td>
                           <td className="px-3 py-4 font-medium">{formatBdt(item.total)}</td>
                           <td className="px-3 py-4">
-                            <AdminOrderStatusBadge status={item.status} />
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <AdminOrderStatusBadge status={item.status} />
+                              {item.cancel_requested &&
+                              item.status !== "Cancelled" &&
+                              item.status !== "Fake" ? (
+                                <Badge variant="destructive">{copy.cancelRequested}</Badge>
+                              ) : null}
+                            </div>
                             {transitions.length > 0 ? (
                               <select
                                 aria-label={`${copy.changeStatus} ${item.order_number}`}

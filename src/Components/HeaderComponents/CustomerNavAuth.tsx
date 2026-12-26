@@ -16,10 +16,13 @@ export function CustomerNavAuth() {
   if (customer) {
     return (
       <div className="flex items-center gap-2">
-        <span className="hidden items-center gap-2 text-sm font-medium text-foreground sm:inline-flex">
+        <Link
+          href="/account"
+          className="hidden items-center gap-2 rounded-full px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+        >
           <UserIcon size={16} aria-hidden="true" />
           <span className="max-w-24 truncate">{customer.name}</span>
-        </span>
+        </Link>
         <CustomerLogoutButton />
       </div>
     );

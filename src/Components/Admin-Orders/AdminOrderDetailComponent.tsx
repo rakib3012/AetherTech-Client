@@ -193,6 +193,22 @@ export function AdminOrderDetailComponent({
         </p>
       ) : null}
 
+      {order.cancel_requested &&
+      order.status !== "Cancelled" &&
+      order.status !== "Fake" ? (
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive print:hidden"
+        >
+          <p className="font-medium">{detailCopy.cancelRequestBannerTitle}</p>
+          {order.cancel_request_note ? (
+            <p className="mt-1 whitespace-pre-wrap text-foreground">
+              {order.cancel_request_note}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {order.duplicate_of_order_number ? (
         <p
           role="status"

@@ -88,7 +88,23 @@ export function MobileNav() {
               })}
             </nav>
 
-            {customer ? null : (
+            {customer ? (
+              <div className="mt-2 flex flex-col gap-1 border-t border-border/70 pt-2">
+                <Link
+                  href="/account"
+                  aria-current={isNavLinkActive(pathname, "/account") ? "page" : undefined}
+                  onClick={close}
+                  className={cn(
+                    "inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors",
+                    isNavLinkActive(pathname, "/account")
+                      ? "bg-secondary text-secondary-foreground"
+                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                  )}
+                >
+                  {en.nav.account}
+                </Link>
+              </div>
+            ) : (
               <div className="mt-2 flex flex-col gap-2 border-t border-border/70 pt-2 sm:hidden">
                 <Link
                   href="/login"
