@@ -4,6 +4,7 @@ import {
   formatBdt,
   formatDhakaDateTime,
 } from "@/lib/orders/adminOrderState";
+import { getDiscountBreakdown } from "@/lib/store/cartValidation";
 import type { AdminOrderDetail } from "@/lib/types/adminOrderTypes";
 
 const copy = en.adminOrders.detail;
@@ -19,6 +20,8 @@ function attributesToOptions(attributes: Record<string, unknown>): Record<string
 }
 
 export function AdminOrderInvoice({ order }: { order: AdminOrderDetail }) {
+  const breakdown = getDiscountBreakdown(order.discount, order.coupon_discount);
+
   return (
     <section
       aria-label={copy.invoiceHeading}
@@ -126,10 +129,28 @@ export function AdminOrderInvoice({ order }: { order: AdminOrderDetail }) {
             <dt className="text-muted-foreground">{copy.subtotal}</dt>
             <dd className="tabular-nums">{formatBdt(order.subtotal)}</dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">{copy.discount}</dt>
-            <dd className="tabular-nums">{formatBdt(order.discount)}</dd>
-          </div>
+          {breakdown.couponDiscountPaisa > 0 ? (
+            <>
+              {breakdown.offerDiscountPaisa > 0 ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{copy.offerDiscount}</dt>
+                  <dd className="tabular-nums">−{formatBdt(breakdown.offerDiscount)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between gap-4 text-emerald-700 dark:text-emerald-400 print:text-foreground">
+                <dt>
+                  {copy.couponDiscount}
+                  {order.coupon_code ? ` (${order.coupon_code})` : ""}
+                </dt>
+                <dd className="tabular-nums">−{formatBdt(breakdown.couponDiscount)}</dd>
+              </div>
+            </>
+          ) : (
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">{copy.discount}</dt>
+              <dd className="tabular-nums">{formatBdt(order.discount)}</dd>
+            </div>
+          )}
           <div className="flex justify-between gap-4">
             <dt className="text-muted-foreground">{copy.delivery}</dt>
             <dd className="tabular-nums">{formatBdt(order.delivery_charge)}</dd>

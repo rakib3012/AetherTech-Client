@@ -27,6 +27,7 @@ import {
   formatBdt,
   formatDhakaDateTime,
 } from "@/lib/orders/adminOrderState";
+import { getDiscountBreakdown } from "@/lib/store/cartValidation";
 import {
   orderCancelRequestSchema,
   type OrderCancelRequestFormValues,
@@ -153,6 +154,10 @@ export function AccountOrderDetailComponent({
   const deliveryReasonLabel =
     en.account.orderDetail.deliveryReasons[order.delivery_reason] ??
     order.delivery_reason;
+  const discountBreakdown = getDiscountBreakdown(
+    order.discount,
+    order.coupon_discount,
+  );
 
   const onSubmitCancel = async (values: OrderCancelRequestFormValues) => {
     setCancelError(null);
@@ -327,13 +332,33 @@ export function AccountOrderDetailComponent({
               </span>
               <span className="text-foreground">{formatBdt(order.subtotal)}</span>
             </div>
-            {Number(order.discount) > 0 ? (
+            {discountBreakdown.couponDiscountPaisa > 0 ? (
+              <>
+                {discountBreakdown.offerDiscountPaisa > 0 ? (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">
+                      {en.account.orderDetail.offerDiscount}
+                    </span>
+                    <span className="text-foreground">
+                      −{formatBdt(discountBreakdown.offerDiscount)}
+                    </span>
+                  </div>
+                ) : null}
+                <div className="flex justify-between gap-4 text-emerald-700 dark:text-emerald-400">
+                  <span>
+                    {en.account.orderDetail.couponDiscount}
+                    {order.coupon_code ? ` (${order.coupon_code})` : ""}
+                  </span>
+                  <span>−{formatBdt(discountBreakdown.couponDiscount)}</span>
+                </div>
+              </>
+            ) : Number(order.discount) > 0 ? (
               <div className="flex justify-between gap-4">
                 <span className="text-muted-foreground">
                   {en.account.orderDetail.discount}
                 </span>
                 <span className="text-foreground">
-                  -{formatBdt(order.discount)}
+                  −{formatBdt(order.discount)}
                 </span>
               </div>
             ) : null}

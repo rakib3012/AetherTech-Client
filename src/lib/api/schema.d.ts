@@ -556,6 +556,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Banners
+         * @description Return active storefront banners ordered by sort_order, id.
+         */
+        get: operations["list_public_banners_api_v1_banners_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Page
+         * @description Return an active static CMS page by slug.
+         */
+        get: operations["get_public_page_api_v1_pages__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/faqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Faqs
+         * @description Return active FAQs ordered by sort_order, id.
+         */
+        get: operations["list_public_faqs_api_v1_faqs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Reviews
+         * @description Return active product reviews with verified purchase badge and rating summary.
+         */
+        get: operations["list_public_reviews_api_v1_reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contact-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Contact Message
+         * @description Submit a public contact message with IP rate limit and honeypot protection.
+         */
+        post: operations["create_contact_message_api_v1_contact_messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/csrf": {
         parameters: {
             query?: never;
@@ -1584,6 +1684,246 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Coupons
+         * @description List coupons with server-side search, filtering, and pagination.
+         */
+        get: operations["list_coupons_api_v1_admin_coupons_get"];
+        put?: never;
+        /**
+         * Create Coupon
+         * @description Create a discount coupon.
+         */
+        post: operations["create_coupon_api_v1_admin_coupons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/coupons/{coupon_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Coupon
+         * @description Retrieve a single coupon by ID.
+         */
+        get: operations["get_coupon_api_v1_admin_coupons__coupon_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Coupon
+         * @description Delete a coupon that has no redemptions.
+         */
+        delete: operations["delete_coupon_api_v1_admin_coupons__coupon_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Coupon
+         * @description Update a discount coupon.
+         */
+        patch: operations["update_coupon_api_v1_admin_coupons__coupon_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/cms/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Banners
+         * @description List banners for admin CMS management.
+         */
+        get: operations["list_banners_api_v1_admin_cms_banners_get"];
+        put?: never;
+        /**
+         * Create Banner
+         * @description Create a storefront hero or promo banner.
+         */
+        post: operations["create_banner_api_v1_admin_cms_banners_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cms/banners/{banner_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Banner
+         * @description Delete a storefront banner.
+         */
+        delete: operations["delete_banner_api_v1_admin_cms_banners__banner_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Banner
+         * @description Update a storefront banner.
+         */
+        patch: operations["update_banner_api_v1_admin_cms_banners__banner_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/cms/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pages
+         * @description List static CMS pages.
+         */
+        get: operations["list_pages_api_v1_admin_cms_pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cms/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page
+         * @description Retrieve a static CMS page by slug.
+         */
+        get: operations["get_page_api_v1_admin_cms_pages__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Page
+         * @description Update or create a static CMS page by slug.
+         */
+        patch: operations["update_page_api_v1_admin_cms_pages__slug__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/cms/faqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Faqs
+         * @description List FAQ entries for admin CMS management.
+         */
+        get: operations["list_faqs_api_v1_admin_cms_faqs_get"];
+        put?: never;
+        /**
+         * Create Faq
+         * @description Create an FAQ entry.
+         */
+        post: operations["create_faq_api_v1_admin_cms_faqs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cms/faqs/{faq_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Faq
+         * @description Delete an FAQ entry.
+         */
+        delete: operations["delete_faq_api_v1_admin_cms_faqs__faq_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Faq
+         * @description Update an FAQ entry.
+         */
+        patch: operations["update_faq_api_v1_admin_cms_faqs__faq_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/cms/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reviews
+         * @description List admin-curated reviews with computed verified purchase status.
+         */
+        get: operations["list_reviews_api_v1_admin_cms_reviews_get"];
+        put?: never;
+        /**
+         * Create Review
+         * @description Add a product review (verified badge only when linked to a Delivered order).
+         */
+        post: operations["create_review_api_v1_admin_cms_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cms/reviews/{review_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Review
+         * @description Delete a product review.
+         */
+        delete: operations["delete_review_api_v1_admin_cms_reviews__review_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Review
+         * @description Update a product review.
+         */
+        patch: operations["update_review_api_v1_admin_cms_reviews__review_id__patch"];
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1763,6 +2103,13 @@ export interface components {
             subtotal: string;
             /** Discount */
             discount: string;
+            /** Coupon Code */
+            coupon_code?: string | null;
+            /**
+             * Coupon Discount
+             * @default 0.00
+             */
+            coupon_discount: string;
             /** Delivery Charge */
             delivery_charge: string;
             /**
@@ -2052,6 +2399,58 @@ export interface components {
             new_password: string;
         };
         /**
+         * AdminReviewListResponse
+         * @description Paginated admin reviews list.
+         */
+        AdminReviewListResponse: {
+            /** Items */
+            items: components["schemas"]["AdminReviewResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * AdminReviewResponse
+         * @description Admin review representation including computed verified purchase badge.
+         */
+        AdminReviewResponse: {
+            /** Id */
+            id: number;
+            /** Product Id */
+            product_id: number;
+            /** Product Name */
+            product_name: string;
+            /** Product Slug */
+            product_slug: string;
+            /** Category Id */
+            category_id: number;
+            /** Name */
+            name: string;
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+            /** Order Id */
+            order_id: number | null;
+            /** Is Verified Purchase */
+            is_verified_purchase: boolean;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
          * AdminUserCreateRequest
          * @description Create staff user payload (PRD AD-02).
          */
@@ -2287,6 +2686,105 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /**
+         * BannerCreateRequest
+         * @description Payload for creating a storefront banner.
+         */
+        BannerCreateRequest: {
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle?: string | null;
+            /** Image Url */
+            image_url: string;
+            /** Link Url */
+            link_url?: string | null;
+            /**
+             * Placement
+             * @default hero
+             * @enum {string}
+             */
+            placement: "hero" | "promo";
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
+        /**
+         * BannerListResponse
+         * @description Paginated banner list response.
+         */
+        BannerListResponse: {
+            /** Items */
+            items: components["schemas"]["BannerResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * BannerResponse
+         * @description Serialized banner representation.
+         */
+        BannerResponse: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle: string | null;
+            /** Image Url */
+            image_url: string;
+            /** Link Url */
+            link_url: string | null;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "hero" | "promo";
+            /** Sort Order */
+            sort_order: number;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * BannerUpdateRequest
+         * @description Payload for partially updating a storefront banner.
+         */
+        BannerUpdateRequest: {
+            /** Title */
+            title?: string | null;
+            /** Subtitle */
+            subtitle?: string | null;
+            /** Image Url */
+            image_url?: string | null;
+            /** Link Url */
+            link_url?: string | null;
+            /** Placement */
+            placement?: ("hero" | "promo") | null;
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
         /** Body_upload_product_image_api_v1_admin_products__product_id__images_post */
         Body_upload_product_image_api_v1_admin_products__product_id__images_post: {
             /** File */
@@ -2418,6 +2916,8 @@ export interface components {
             delivery_zone: "dhaka" | "outside_dhaka";
             /** Items */
             items: components["schemas"]["CartValidationItem"][];
+            /** Coupon Code */
+            coupon_code?: string | null;
         };
         /**
          * CartValidateResponse
@@ -2430,6 +2930,13 @@ export interface components {
             subtotal: string;
             /** Discount */
             discount: string;
+            /** Coupon Code */
+            coupon_code?: string | null;
+            /**
+             * Coupon Discount
+             * @default 0.00
+             */
+            coupon_discount: string;
             /** Delivery Charge */
             delivery_charge: string;
             /**
@@ -2802,6 +3309,140 @@ export interface components {
             seo?: components["schemas"]["CollectionSeoSchema"] | null;
         };
         /**
+         * ContactMessageCreateRequest
+         * @description Public contact form payload with hidden honeypot field.
+         */
+        ContactMessageCreateRequest: {
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Message */
+            message: string;
+            /** Website */
+            website?: string | null;
+        };
+        /**
+         * ContactMessageCreateResponse
+         * @description Neutral confirmation returned for public contact submissions.
+         */
+        ContactMessageCreateResponse: {
+            /** Message */
+            message: string;
+        };
+        /**
+         * CouponCreateRequest
+         * @description Payload for creating a discount coupon.
+         */
+        CouponCreateRequest: {
+            /** Name */
+            name: string;
+            /** Code */
+            code: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "fixed" | "percent";
+            /** Value */
+            value: number | string;
+            /** Max Discount */
+            max_discount?: number | string | null;
+            /**
+             * Min Order
+             * @default 0.00
+             */
+            min_order: number | string;
+            /** Usage Limit */
+            usage_limit?: number | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
+        /**
+         * CouponListResponse
+         * @description Paginated coupon list response.
+         */
+        CouponListResponse: {
+            /** Items */
+            items: components["schemas"]["CouponResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * CouponResponse
+         * @description Serialized coupon representation.
+         */
+        CouponResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Code */
+            code: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "fixed" | "percent";
+            /** Value */
+            value: string;
+            /** Max Discount */
+            max_discount: string | null;
+            /** Min Order */
+            min_order: string;
+            /** Usage Limit */
+            usage_limit: number | null;
+            /** Usage Count */
+            usage_count: number;
+            /** Expires At */
+            expires_at: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CouponUpdateRequest
+         * @description Payload for partially updating a discount coupon.
+         */
+        CouponUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Type */
+            type?: ("fixed" | "percent") | null;
+            /** Value */
+            value?: number | string | null;
+            /** Max Discount */
+            max_discount?: number | string | null;
+            /** Min Order */
+            min_order?: number | string | null;
+            /** Usage Limit */
+            usage_limit?: number | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
+        /**
          * CsrfResponse
          * @description CSRF token response paired with the CSRF cookie.
          */
@@ -2877,6 +3518,13 @@ export interface components {
             subtotal: string;
             /** Discount */
             discount: string;
+            /** Coupon Code */
+            coupon_code?: string | null;
+            /**
+             * Coupon Discount
+             * @default 0.00
+             */
+            coupon_discount: string;
             /** Delivery Charge */
             delivery_charge: string;
             /**
@@ -3049,6 +3697,86 @@ export interface components {
             order_number: string;
             /** Status */
             status: string;
+        };
+        /**
+         * FaqCreateRequest
+         * @description Payload for creating an FAQ entry.
+         */
+        FaqCreateRequest: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /** Category */
+            category?: string | null;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
+        /**
+         * FaqListResponse
+         * @description Paginated FAQ list response.
+         */
+        FaqListResponse: {
+            /** Items */
+            items: components["schemas"]["FaqResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * FaqResponse
+         * @description Serialized FAQ entry.
+         */
+        FaqResponse: {
+            /** Id */
+            id: number;
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /** Category */
+            category: string | null;
+            /** Sort Order */
+            sort_order: number;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * FaqUpdateRequest
+         * @description Payload for partially updating an FAQ entry.
+         */
+        FaqUpdateRequest: {
+            /** Question */
+            question?: string | null;
+            /** Answer */
+            answer?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -3259,6 +3987,8 @@ export interface components {
              * @default false
              */
             duplicate_override: boolean;
+            /** Coupon Code */
+            coupon_code?: string | null;
             /** Subtotal */
             subtotal?: unknown;
             /** Discount */
@@ -3284,6 +4014,13 @@ export interface components {
             subtotal: string;
             /** Discount */
             discount: string;
+            /** Coupon Code */
+            coupon_code?: string | null;
+            /**
+             * Coupon Discount
+             * @default 0.00
+             */
+            coupon_discount: string;
             /** Delivery Charge */
             delivery_charge: string;
             /**
@@ -3297,6 +4034,66 @@ export interface components {
             items: components["schemas"]["OrderCreateItemResponse"][];
             /** Duplicate Warnings */
             duplicate_warnings?: components["schemas"]["DuplicateOrderWarning"][];
+        };
+        /**
+         * PageListResponse
+         * @description Paginated static page list response.
+         */
+        PageListResponse: {
+            /** Items */
+            items: components["schemas"]["PageResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * PageResponse
+         * @description Serialized static page representation.
+         */
+        PageResponse: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Content */
+            content: string;
+            /** Seo */
+            seo: {
+                [key: string]: unknown;
+            } | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * PageUpdateRequest
+         * @description Payload for updating (or upserting) a static CMS page.
+         */
+        PageUpdateRequest: {
+            /** Title */
+            title?: string | null;
+            /** Content */
+            content?: string | null;
+            /** Seo */
+            seo?: {
+                [key: string]: unknown;
+            } | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /**
          * ProductAutocompleteResponse
@@ -3826,6 +4623,108 @@ export interface components {
             price: string;
             /** Available Stock */
             available_stock: number | null;
+        };
+        /**
+         * PublicReviewCategorySummary
+         * @description Review count grouped by product category.
+         */
+        PublicReviewCategorySummary: {
+            /** Category Id */
+            category_id: number;
+            /** Category Name */
+            category_name: string;
+            /** Category Slug */
+            category_slug: string;
+            /** Review Count */
+            review_count: number;
+        };
+        /**
+         * PublicReviewItem
+         * @description Public storefront review item.
+         */
+        PublicReviewItem: {
+            /** Id */
+            id: number;
+            /** Product Id */
+            product_id: number;
+            /** Product Name */
+            product_name: string;
+            /** Product Slug */
+            product_slug: string;
+            /** Category Id */
+            category_id: number;
+            /** Name */
+            name: string;
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+            /** Is Verified Purchase */
+            is_verified_purchase: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * PublicReviewListResponse
+         * @description Paginated public reviews with rating summary and category breakdown.
+         */
+        PublicReviewListResponse: {
+            /** Items */
+            items: components["schemas"]["PublicReviewItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Average Rating */
+            average_rating: number;
+            /** Total Reviews */
+            total_reviews: number;
+            /** Categories */
+            categories?: components["schemas"]["PublicReviewCategorySummary"][];
+        };
+        /**
+         * ReviewCreateRequest
+         * @description Payload for an admin-added product review.
+         */
+        ReviewCreateRequest: {
+            /** Product Id */
+            product_id: number;
+            /** Name */
+            name: string;
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+            /** Order Id */
+            order_id?: number | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
+        /**
+         * ReviewUpdateRequest
+         * @description Payload for partially updating an admin-added review.
+         */
+        ReviewUpdateRequest: {
+            /** Product Id */
+            product_id?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /** Text */
+            text?: string | null;
+            /** Order Id */
+            order_id?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /**
          * SkuConsistencyIssue
@@ -4945,6 +5844,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderCreateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_banners_api_v1_banners_get: {
+        parameters: {
+            query?: {
+                placement?: ("hero" | "promo") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_page_api_v1_pages__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_faqs_api_v1_faqs_get: {
+        parameters: {
+            query?: {
+                category?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaqResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_reviews_api_v1_reviews_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                category_id?: number | null;
+                product_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReviewListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_contact_message_api_v1_contact_messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactMessageCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactMessageCreateResponse"];
                 };
             };
             /** @description Validation Error */
@@ -7300,6 +8359,694 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_coupons_api_v1_admin_coupons_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+                is_active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_coupon_api_v1_admin_coupons_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_coupon_api_v1_admin_coupons__coupon_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                coupon_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_coupon_api_v1_admin_coupons__coupon_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                coupon_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_coupon_api_v1_admin_coupons__coupon_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                coupon_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_banners_api_v1_admin_cms_banners_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                placement?: ("hero" | "promo") | null;
+                is_active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_banner_api_v1_admin_cms_banners_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BannerCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_banner_api_v1_admin_cms_banners__banner_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                banner_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_banner_api_v1_admin_cms_banners__banner_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                banner_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BannerUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pages_api_v1_admin_cms_pages_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                is_active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_page_api_v1_admin_cms_pages__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_page_api_v1_admin_cms_pages__slug__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_faqs_api_v1_admin_cms_faqs_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                category?: string | null;
+                is_active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaqListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_faq_api_v1_admin_cms_faqs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaqCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaqResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_faq_api_v1_admin_cms_faqs__faq_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                faq_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_faq_api_v1_admin_cms_faqs__faq_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                faq_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaqUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaqResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reviews_api_v1_admin_cms_reviews_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                product_id?: number | null;
+                is_active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_review_api_v1_admin_cms_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_review_api_v1_admin_cms_reviews__review_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_review_api_v1_admin_cms_reviews__review_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewResponse"];
                 };
             };
             /** @description Validation Error */

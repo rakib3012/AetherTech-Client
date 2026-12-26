@@ -115,7 +115,27 @@ export default async function AdminPanelLayout({
               className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             >
               <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>Inventory</span>
+              <span>{en.nav.adminInventory}</span>
+            </Link>
+          ) : null}
+
+          {admin.permissions.includes("coupon:manage") ? (
+            <Link
+              href="/admin/coupons"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={ClipboardListIcon} size={18} />
+              <span>{en.nav.adminCoupons}</span>
+            </Link>
+          ) : null}
+
+          {admin.permissions.includes("cms:manage") ? (
+            <Link
+              href="/admin/cms"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={Folder01Icon} size={18} />
+              <span>{en.nav.adminCms}</span>
             </Link>
           ) : null}
 

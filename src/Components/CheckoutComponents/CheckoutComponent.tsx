@@ -28,6 +28,7 @@ import { useCartStore } from "@/lib/store/cartStore";
 import {
   createCartValidationPayload,
   getCartValidationSignature,
+  getDiscountBreakdown,
 } from "@/lib/store/cartValidation";
 import type { OrderCreatePayload } from "@/lib/types/orderTypes";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,10 @@ export function CheckoutComponent() {
 
   const [formError, setFormError] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<DuplicateWarning | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
 
   const {
     register,
@@ -90,8 +95,11 @@ export function CheckoutComponent() {
   const thanaOptions = getThanasForDistrict(districtValue);
 
   const validationPayload = useMemo(
-    () => (items.length > 0 ? createCartValidationPayload(items, zone) : null),
-    [items, zone],
+    () =>
+      items.length > 0
+        ? createCartValidationPayload(items, zone, appliedCoupon)
+        : null,
+    [appliedCoupon, items, zone],
   );
   const signature = useMemo(
     () => (validationPayload ? getCartValidationSignature(validationPayload) : null),
@@ -111,7 +119,38 @@ export function CheckoutComponent() {
     mutationMatches && validateCart.isSuccess ? validateCart.data : undefined;
   const validationPending = mutationMatches && validateCart.isPending;
   const validationFailed = mutationMatches && validateCart.isError;
+  const discountBreakdown = validatedCart
+    ? getDiscountBreakdown(validatedCart.discount, validatedCart.coupon_discount)
+    : null;
   const submitting = createOrder.isPending;
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code || items.length === 0) return;
+    setCouponError(null);
+    setApplyingCoupon(true);
+    try {
+      const nextPayload = createCartValidationPayload(items, zone, code);
+      await validateCart.mutateAsync(nextPayload);
+      setAppliedCoupon(code);
+    } catch (error) {
+      setAppliedCoupon(null);
+      setCouponError(
+        error instanceof ApiError && error.detail
+          ? error.detail
+          : en.cart.couponError,
+      );
+      validate(createCartValidationPayload(items, zone, null));
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
+  };
 
   const submitOrder = async (payload: OrderCreatePayload, key: string) => {
     setFormError(null);
@@ -177,6 +216,7 @@ export function CheckoutComponent() {
       offers_opt_in: values.offersOptIn,
       payment_method: "cod",
       duplicate_override: false,
+      coupon_code: appliedCoupon,
     };
 
     setDuplicateWarning(null);
@@ -452,17 +492,31 @@ export function CheckoutComponent() {
 
           {validationFailed ? (
             <div role="alert" className="space-y-2">
-              <p className="text-sm text-destructive">{en.checkout.validationError}</p>
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11"
-                onClick={() => {
-                  if (signature && validationPayload) validate(validationPayload);
-                }}
-              >
-                {en.checkout.retry}
-              </Button>
+              <p className="text-sm text-destructive">
+                {validateCart.error?.detail || en.checkout.validationError}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => {
+                    if (signature && validationPayload) validate(validationPayload);
+                  }}
+                >
+                  {en.checkout.retry}
+                </Button>
+                {appliedCoupon ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="min-h-11"
+                    onClick={handleRemoveCoupon}
+                  >
+                    {en.cart.removeCoupon}
+                  </Button>
+                ) : null}
+              </div>
             </div>
           ) : null}
 
@@ -487,10 +541,23 @@ export function CheckoutComponent() {
                   <span>{en.cart.subtotal}</span>
                   <span>{formatMoney(validatedCart.subtotal)}</span>
                 </div>
-                <div className="flex justify-between gap-4">
-                  <span>{en.cart.discount}</span>
-                  <span>−{formatMoney(validatedCart.discount)}</span>
-                </div>
+                {discountBreakdown && discountBreakdown.offerDiscountPaisa > 0 ? (
+                  <div className="flex justify-between gap-4">
+                    <span>{en.cart.offerDiscount}</span>
+                    <span>−{formatMoney(discountBreakdown.offerDiscount)}</span>
+                  </div>
+                ) : null}
+                {discountBreakdown && discountBreakdown.couponDiscountPaisa > 0 ? (
+                  <div className="flex justify-between gap-4 text-emerald-700 dark:text-emerald-400">
+                    <span>
+                      {en.cart.couponDiscount}
+                      {validatedCart.coupon_code
+                        ? ` (${validatedCart.coupon_code})`
+                        : ""}
+                    </span>
+                    <span>−{formatMoney(discountBreakdown.couponDiscount)}</span>
+                  </div>
+                ) : null}
                 <div className="flex justify-between gap-4">
                   <span>
                     {en.cart.delivery}{" "}
@@ -508,16 +575,55 @@ export function CheckoutComponent() {
             </>
           ) : null}
 
-          <div className="space-y-1.5 border-t border-border pt-4">
+          <div className="space-y-2 border-t border-border pt-4">
             <Label htmlFor="checkout-coupon" className="text-sm font-medium">
               {en.cart.coupon}
             </Label>
-            <Input
-              id="checkout-coupon"
-              disabled
-              placeholder={en.cart.couponUnavailable}
-            />
-            <p className="text-xs text-muted-foreground">{en.cart.couponUnavailable}</p>
+            <div className="flex gap-2">
+              <Input
+                id="checkout-coupon"
+                type="text"
+                value={couponInput}
+                onChange={(event) => {
+                  setCouponInput(event.target.value);
+                  if (couponError) setCouponError(null);
+                }}
+                placeholder={en.cart.couponPlaceholder}
+                disabled={applyingCoupon || submitting}
+                className="min-h-11"
+              />
+              {appliedCoupon ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 shrink-0"
+                  disabled={submitting}
+                  onClick={handleRemoveCoupon}
+                >
+                  {en.cart.removeCoupon}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 shrink-0"
+                  disabled={applyingCoupon || submitting || couponInput.trim() === ""}
+                  onClick={handleApplyCoupon}
+                >
+                  {applyingCoupon ? en.cart.applyingCoupon : en.cart.applyCoupon}
+                </Button>
+              )}
+            </div>
+            {appliedCoupon && validatedCart?.coupon_code ? (
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                {en.cart.couponApplied(validatedCart.coupon_code)}
+              </p>
+            ) : null}
+            {couponError ? (
+              <p role="alert" className="text-xs text-destructive">
+                {couponError}
+              </p>
+            ) : null}
           </div>
         </aside>
       </div>

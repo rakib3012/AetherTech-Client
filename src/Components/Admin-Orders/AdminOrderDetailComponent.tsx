@@ -23,6 +23,7 @@ import {
   formatBdt,
   formatDhakaDateTime,
 } from "@/lib/orders/adminOrderState";
+import { getDiscountBreakdown } from "@/lib/store/cartValidation";
 
 const copy = en.adminOrders;
 const detailCopy = copy.detail;
@@ -294,22 +295,56 @@ export function AdminOrderDetailComponent({
             </CardHeader>
             <CardContent>
               <dl className="ml-auto max-w-sm space-y-2 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{detailCopy.subtotal}</dt>
-                  <dd className="tabular-nums">{formatBdt(order.subtotal)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{detailCopy.discount}</dt>
-                  <dd className="tabular-nums">{formatBdt(order.discount)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{detailCopy.delivery}</dt>
-                  <dd className="tabular-nums">{formatBdt(order.delivery_charge)}</dd>
-                </div>
-                <div className="flex justify-between gap-4 border-t border-border pt-2 text-base font-semibold">
-                  <dt>{detailCopy.total}</dt>
-                  <dd className="tabular-nums">{formatBdt(order.total)}</dd>
-                </div>
+                {(() => {
+                  const breakdown = getDiscountBreakdown(
+                    order.discount,
+                    order.coupon_discount,
+                  );
+                  return (
+                    <>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">{detailCopy.subtotal}</dt>
+                        <dd className="tabular-nums">{formatBdt(order.subtotal)}</dd>
+                      </div>
+                      {breakdown.couponDiscountPaisa > 0 ? (
+                        <>
+                          {breakdown.offerDiscountPaisa > 0 ? (
+                            <div className="flex justify-between gap-4">
+                              <dt className="text-muted-foreground">
+                                {detailCopy.offerDiscount}
+                              </dt>
+                              <dd className="tabular-nums">
+                                −{formatBdt(breakdown.offerDiscount)}
+                              </dd>
+                            </div>
+                          ) : null}
+                          <div className="flex justify-between gap-4 text-emerald-700 dark:text-emerald-400">
+                            <dt>
+                              {detailCopy.couponDiscount}
+                              {order.coupon_code ? ` (${order.coupon_code})` : ""}
+                            </dt>
+                            <dd className="tabular-nums">
+                              −{formatBdt(breakdown.couponDiscount)}
+                            </dd>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex justify-between gap-4">
+                          <dt className="text-muted-foreground">{detailCopy.discount}</dt>
+                          <dd className="tabular-nums">{formatBdt(order.discount)}</dd>
+                        </div>
+                      )}
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">{detailCopy.delivery}</dt>
+                        <dd className="tabular-nums">{formatBdt(order.delivery_charge)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4 border-t border-border pt-2 text-base font-semibold">
+                        <dt>{detailCopy.total}</dt>
+                        <dd className="tabular-nums">{formatBdt(order.total)}</dd>
+                      </div>
+                    </>
+                  );
+                })()}
               </dl>
               <dl className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
                 <TextRow label={detailCopy.paymentMethod}>{detailCopy.cod}</TextRow>
