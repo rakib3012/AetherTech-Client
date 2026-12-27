@@ -18,7 +18,6 @@ import { Skeleton } from "@/Components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { useGetAdminSettings } from "@/lib/hooks/api/settings/getAdminSettings";
 import { useUpdateAdminSettings } from "@/lib/hooks/api/settings/updateAdminSettings";
-import { en } from "@/lib/i18n/en";
 import type {
   AdminSettings,
   AdminSettingsUpdatePayload,
@@ -91,7 +90,7 @@ function AdminSettingsForm({
 
     try {
       await updateSettings.mutateAsync(payload);
-      toast.success(en.adminSettings.saveSuccess);
+      toast.success("Shop settings updated.");
     } catch (error) {
       if (error instanceof ApiError) {
         const knownFields = new Set<keyof AdminSettingsFormValues>([
@@ -117,9 +116,9 @@ function AdminSettingsForm({
             });
           }
         }
-        toast.error(error.detail || en.adminSettings.saveError);
+        toast.error(error.detail || "Could not save shop settings. Please try again.");
       } else {
-        toast.error(en.adminSettings.saveError);
+        toast.error("Could not save shop settings. Please try again.");
       }
     }
   };
@@ -131,10 +130,10 @@ function AdminSettingsForm({
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
-            <h2>{en.adminSettings.sections.announcementTitle}</h2>
+            <h2>Announcement Bar</h2>
           </CardTitle>
           <CardDescription>
-            {en.adminSettings.sections.announcementDescription}
+            Show a promotional banner at the top of the storefront.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -146,17 +145,17 @@ function AdminSettingsForm({
               {...register("announcement_bar_enabled")}
             />
             <Label htmlFor="announcement_bar_enabled">
-              {en.adminSettings.fields.announcementEnabled}
+              Enable storefront announcement bar
             </Label>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="announcement_bar_text">
-              {en.adminSettings.fields.announcementText}
+              Announcement text
             </Label>
             <Input
               id="announcement_bar_text"
-              placeholder={en.adminSettings.fields.announcementTextPlaceholder}
+              placeholder="Free delivery on orders over ৳5,000!"
               aria-invalid={Boolean(errors.announcement_bar_text)}
               {...register("announcement_bar_text")}
             />
@@ -172,21 +171,21 @@ function AdminSettingsForm({
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
-            <h2>{en.adminSettings.sections.contactTitle}</h2>
+            <h2>Contact & WhatsApp Templates</h2>
           </CardTitle>
           <CardDescription>
-            {en.adminSettings.sections.contactDescription}
+            Public contact details and default WhatsApp message templates.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="contact_phone">
-                {en.adminSettings.fields.contactPhone}
+                Contact phone
               </Label>
               <Input
                 id="contact_phone"
-                placeholder={en.adminSettings.fields.contactPhonePlaceholder}
+                placeholder="01712345678"
                 aria-invalid={Boolean(errors.contact_phone)}
                 {...register("contact_phone")}
               />
@@ -199,11 +198,11 @@ function AdminSettingsForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="contact_whatsapp">
-                {en.adminSettings.fields.contactWhatsapp}
+                Contact WhatsApp number
               </Label>
               <Input
                 id="contact_whatsapp"
-                placeholder={en.adminSettings.fields.contactWhatsappPlaceholder}
+                placeholder="8801712345678"
                 aria-invalid={Boolean(errors.contact_whatsapp)}
                 {...register("contact_whatsapp")}
               />
@@ -216,12 +215,12 @@ function AdminSettingsForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="contact_email">
-                {en.adminSettings.fields.contactEmail}
+                Contact email
               </Label>
               <Input
                 id="contact_email"
                 type="email"
-                placeholder={en.adminSettings.fields.contactEmailPlaceholder}
+                placeholder="support@aethertech.com.bd"
                 aria-invalid={Boolean(errors.contact_email)}
                 {...register("contact_email")}
               />
@@ -236,14 +235,12 @@ function AdminSettingsForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="whatsapp_order_template">
-                {en.adminSettings.fields.whatsappOrderTemplate}
+                WhatsApp order template
               </Label>
               <textarea
                 id="whatsapp_order_template"
                 className={TEXTAREA_CLASSES}
-                placeholder={
-                  en.adminSettings.fields.whatsappOrderTemplatePlaceholder
-                }
+                placeholder="Hello, I would like to confirm my order."
                 aria-invalid={Boolean(errors.whatsapp_order_template)}
                 {...register("whatsapp_order_template")}
               />
@@ -256,14 +253,12 @@ function AdminSettingsForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="whatsapp_support_template">
-                {en.adminSettings.fields.whatsappSupportTemplate}
+                WhatsApp support template
               </Label>
               <textarea
                 id="whatsapp_support_template"
                 className={TEXTAREA_CLASSES}
-                placeholder={
-                  en.adminSettings.fields.whatsappSupportTemplatePlaceholder
-                }
+                placeholder="Hello AetherTech support, I need help with a product."
                 aria-invalid={Boolean(errors.whatsapp_support_template)}
                 {...register("whatsapp_support_template")}
               />
@@ -280,21 +275,21 @@ function AdminSettingsForm({
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
-            <h2>{en.adminSettings.sections.deliveryTitle}</h2>
+            <h2>Delivery & Discounts</h2>
           </CardTitle>
           <CardDescription>
-            {en.adminSettings.sections.deliveryDescription}
+            Zone delivery charges (BDT) and free-delivery order threshold.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="delivery_rate_dhaka">
-              {en.adminSettings.fields.deliveryRateDhaka}
+              Dhaka delivery rate (BDT)
             </Label>
             <Input
               id="delivery_rate_dhaka"
               inputMode="decimal"
-              placeholder={en.adminSettings.fields.deliveryRateDhakaPlaceholder}
+              placeholder="70.00"
               aria-invalid={Boolean(errors.delivery_rate_dhaka)}
               {...register("delivery_rate_dhaka")}
             />
@@ -307,14 +302,12 @@ function AdminSettingsForm({
 
           <div className="space-y-1.5">
             <Label htmlFor="delivery_rate_outside_dhaka">
-              {en.adminSettings.fields.deliveryRateOutsideDhaka}
+              Outside Dhaka delivery rate (BDT)
             </Label>
             <Input
               id="delivery_rate_outside_dhaka"
               inputMode="decimal"
-              placeholder={
-                en.adminSettings.fields.deliveryRateOutsideDhakaPlaceholder
-              }
+              placeholder="130.00"
               aria-invalid={Boolean(errors.delivery_rate_outside_dhaka)}
               {...register("delivery_rate_outside_dhaka")}
             />
@@ -327,19 +320,17 @@ function AdminSettingsForm({
 
           <div className="space-y-1.5">
             <Label htmlFor="free_delivery_threshold">
-              {en.adminSettings.fields.freeDeliveryThreshold}
+              Free delivery threshold (BDT)
             </Label>
             <Input
               id="free_delivery_threshold"
               inputMode="decimal"
-              placeholder={
-                en.adminSettings.fields.freeDeliveryThresholdPlaceholder
-              }
+              placeholder="5000.00"
               aria-invalid={Boolean(errors.free_delivery_threshold)}
               {...register("free_delivery_threshold")}
             />
             <p className="text-xs text-muted-foreground">
-              {en.adminSettings.fields.freeDeliveryHint}
+              Qualifying subtotals at or above this amount receive free delivery (0 makes all qualifying orders free).
             </p>
             {errors.free_delivery_threshold ? (
               <p className="text-xs text-destructive">
@@ -353,16 +344,16 @@ function AdminSettingsForm({
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
-            <h2>{en.adminSettings.sections.operationsTitle}</h2>
+            <h2>Soft Stock Lock & Duplicate Window</h2>
           </CardTitle>
           <CardDescription>
-            {en.adminSettings.sections.operationsDescription}
+            Control stock reservation windows and duplicate order detection.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="soft_lock_reserve_window_minutes">
-              {en.adminSettings.fields.softLockReserveWindow}
+              Soft lock reserve window (minutes)
             </Label>
             <Input
               id="soft_lock_reserve_window_minutes"
@@ -375,7 +366,7 @@ function AdminSettingsForm({
               })}
             />
             <p className="text-xs text-muted-foreground">
-              {en.adminSettings.fields.softLockReserveWindowHint}
+              Allowed range: 1 to 1440 minutes.
             </p>
             {errors.soft_lock_reserve_window_minutes ? (
               <p className="text-xs text-destructive">
@@ -386,7 +377,7 @@ function AdminSettingsForm({
 
           <div className="space-y-1.5">
             <Label htmlFor="soft_lock_low_stock_threshold">
-              {en.adminSettings.fields.softLockLowStockThreshold}
+              Soft stock reserve threshold
             </Label>
             <Input
               id="soft_lock_low_stock_threshold"
@@ -399,7 +390,7 @@ function AdminSettingsForm({
               })}
             />
             <p className="text-xs text-muted-foreground">
-              {en.adminSettings.fields.softLockLowStockThresholdHint}
+              Allowed range: 0 to 1000 units.
             </p>
             {errors.soft_lock_low_stock_threshold ? (
               <p className="text-xs text-destructive">
@@ -410,7 +401,7 @@ function AdminSettingsForm({
 
           <div className="space-y-1.5">
             <Label htmlFor="duplicate_order_window_hours">
-              {en.adminSettings.fields.duplicateOrderWindow}
+              Duplicate order window (hours)
             </Label>
             <Input
               id="duplicate_order_window_hours"
@@ -423,7 +414,7 @@ function AdminSettingsForm({
               })}
             />
             <p className="text-xs text-muted-foreground">
-              {en.adminSettings.fields.duplicateOrderWindowHint}
+              Allowed range: 1 to 720 hours.
             </p>
             {errors.duplicate_order_window_hours ? (
               <p className="text-xs text-destructive">
@@ -436,9 +427,7 @@ function AdminSettingsForm({
 
       <div className="flex justify-end">
         <Button type="submit" disabled={saving}>
-          {saving
-            ? en.adminSettings.savingButton
-            : en.adminSettings.saveButton}
+          {saving ? "Saving..." : "Save settings"}
         </Button>
       </div>
     </form>
@@ -458,9 +447,11 @@ export function AdminSettingsComponent({
       <Card>
         <CardHeader>
           <CardTitle>
-            <h1>{en.adminAuth.forbiddenTitle}</h1>
+            <h1>Access denied</h1>
           </CardTitle>
-          <CardDescription>{en.adminAuth.forbiddenDescription}</CardDescription>
+          <CardDescription>
+            Your current role does not have permission to view this admin section.
+          </CardDescription>
         </CardHeader>
       </Card>
     );
@@ -470,10 +461,10 @@ export function AdminSettingsComponent({
     <section className="space-y-6">
       <div className="space-y-1.5">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          {en.adminSettings.title}
+          Shop Settings
         </h1>
         <p className="text-sm text-muted-foreground">
-          {en.adminSettings.subtitle}
+          Configure announcement bar, contact details, WhatsApp templates, delivery rates, and stock locks.
         </p>
       </div>
 
@@ -486,8 +477,10 @@ export function AdminSettingsComponent({
       ) : settingsQuery.isError || !settingsQuery.data ? (
         <Card role="alert">
           <CardHeader>
-            <CardTitle>{en.common.somethingWentWrong}</CardTitle>
-            <CardDescription>{en.adminSettings.loadError}</CardDescription>
+            <CardTitle>Something went wrong</CardTitle>
+            <CardDescription>
+              Could not load shop settings. Please try again.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Button
@@ -496,7 +489,7 @@ export function AdminSettingsComponent({
                 void settingsQuery.refetch();
               }}
             >
-              {en.common.retry}
+              Try again
             </Button>
           </CardContent>
         </Card>

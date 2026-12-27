@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { AdminInventoryStockInComponent } from "@/Components/Admin-Inventory/AdminInventoryStockInComponent";
 import { buttonVariants } from "@/Components/ui/button";
 import { getServerAdminSession } from "@/lib/api/server/adminAuth";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
   title: "Stock In",
@@ -42,8 +41,10 @@ export default async function AdminInventoryStockInPage() {
     return (
       <section role="alert" className="space-y-4 rounded-lg border border-border bg-card p-6">
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold">{en.adminAuth.forbiddenTitle}</h1>
-          <p className="text-sm text-muted-foreground">{en.adminAuth.forbiddenDescription}</p>
+          <h1 className="text-xl font-semibold">Access denied</h1>
+          <p className="text-sm text-muted-foreground">
+            Your current role does not have permission to view this admin section.
+          </p>
         </div>
         <Link href="/admin/inventory" className={buttonVariants({ variant: "outline" })}>
           Back to overview

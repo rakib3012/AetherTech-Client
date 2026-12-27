@@ -17,7 +17,6 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useGetAdminDashboard } from "@/lib/hooks/api/dashboard/getDashboard";
-import { en } from "@/lib/i18n/en";
 import { formatBdt, ORDER_STATUSES } from "@/lib/orders/adminOrderState";
 import type { AdminUser } from "@/lib/types/adminAuthTypes";
 import type { DashboardRange } from "@/lib/types/dashboardTypes";
@@ -34,6 +33,15 @@ const DATE_RANGES: readonly DashboardRange[] = [
   "month",
   "custom",
 ];
+
+const DATE_RANGE_LABELS: Record<DashboardRange, string> = {
+  all: "All",
+  today: "Today",
+  yesterday: "Yesterday",
+  "7d": "7 days",
+  month: "This month",
+  custom: "Custom",
+};
 
 export function AdminDashboardComponent({
   admin,
@@ -65,17 +73,17 @@ export function AdminDashboardComponent({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              {en.adminDashboard.title}
+              Admin Overview
             </h1>
             <Badge variant="secondary">{admin.role}</Badge>
             {isLimitedView ? (
               <Badge variant="outline">
-                {en.adminDashboard.operatorViewBadge}
+                Today&apos;s summary (Operator view)
               </Badge>
             ) : null}
           </div>
           <p className="text-sm text-muted-foreground">
-            {admin.name} · {en.adminDashboard.subtitle}
+            {admin.name} · Order counts by status and cash flow summary.
           </p>
         </div>
 
@@ -83,7 +91,7 @@ export function AdminDashboardComponent({
           <div
             className="flex flex-wrap items-center gap-1.5"
             role="group"
-            aria-label={en.adminDashboard.dateRangeLabel}
+            aria-label="Date range"
           >
             {DATE_RANGES.map((option) => (
               <Button
@@ -94,7 +102,7 @@ export function AdminDashboardComponent({
                 aria-pressed={range === option}
                 onClick={() => setRange(option)}
               >
-                {en.adminDashboard.ranges[option]}
+                {DATE_RANGE_LABELS[option]}
               </Button>
             ))}
           </div>
@@ -105,9 +113,7 @@ export function AdminDashboardComponent({
         <Card>
           <CardContent className="flex flex-wrap items-end gap-4 pt-6">
             <div className="space-y-1.5">
-              <Label htmlFor="dashboard-start-date">
-                {en.adminDashboard.startDateLabel}
-              </Label>
+              <Label htmlFor="dashboard-start-date">Start date</Label>
               <Input
                 id="dashboard-start-date"
                 type="date"
@@ -116,9 +122,7 @@ export function AdminDashboardComponent({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="dashboard-end-date">
-                {en.adminDashboard.endDateLabel}
-              </Label>
+              <Label htmlFor="dashboard-end-date">End date</Label>
               <Input
                 id="dashboard-end-date"
                 type="date"
@@ -128,7 +132,7 @@ export function AdminDashboardComponent({
             </div>
             {isCustomIncomplete ? (
               <p className="text-sm text-muted-foreground">
-                {en.adminDashboard.customDateHint}
+                Select both start and end dates to load custom metrics.
               </p>
             ) : null}
           </CardContent>
@@ -138,12 +142,12 @@ export function AdminDashboardComponent({
       {dashboardQuery.isError ? (
         <Card role="alert">
           <CardHeader>
-            <CardTitle>{en.common.somethingWentWrong}</CardTitle>
+            <CardTitle>Something went wrong</CardTitle>
             <CardDescription>
               {dashboardQuery.error instanceof ApiError &&
               dashboardQuery.error.detail
                 ? dashboardQuery.error.detail
-                : en.adminDashboard.loadError}
+                : "Could not load dashboard metrics. Please try again."}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -153,7 +157,7 @@ export function AdminDashboardComponent({
                 void dashboardQuery.refetch();
               }}
             >
-              {en.common.retry}
+              Try again
             </Button>
           </CardContent>
         </Card>
@@ -161,86 +165,74 @@ export function AdminDashboardComponent({
 
       {data && data.cash !== null ? (
         <div className="space-y-3">
-          <h2 className="text-base font-semibold text-foreground">
-            {en.adminDashboard.cashHeading}
-          </h2>
+          <h2 className="text-base font-semibold text-foreground">Cash flow</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>
-                  {en.adminDashboard.cashCards.revenue}
-                </CardDescription>
+                <CardDescription>Revenue</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-bold tracking-tight text-foreground">
                   {formatBdt(data.cash.revenue)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {en.adminDashboard.cashCards.revenueHint}
+                  All orders excluding Cancelled &amp; Fake
                 </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>
-                  {en.adminDashboard.cashCards.courierCash}
-                </CardDescription>
+                <CardDescription>Courier cash</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-bold tracking-tight text-foreground">
                   {formatBdt(data.cash.courier_cash)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {en.adminDashboard.cashCards.courierCashHint}
+                  Sent to courier &amp; Shipped
                 </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>
-                  {en.adminDashboard.cashCards.advance}
-                </CardDescription>
+                <CardDescription>Advance</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-bold tracking-tight text-foreground">
                   {formatBdt(data.cash.advance)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {en.adminDashboard.cashCards.advanceHint}
+                  Not used in COD v1
                 </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>
-                  {en.adminDashboard.cashCards.realized}
-                </CardDescription>
+                <CardDescription>Realized</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-bold tracking-tight text-foreground">
                   {formatBdt(data.cash.realized)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {en.adminDashboard.cashCards.realizedHint}
+                  Collected from delivered orders
                 </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>
-                  {en.adminDashboard.cashCards.lost}
-                </CardDescription>
+                <CardDescription>Lost</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-bold tracking-tight text-foreground">
                   {formatBdt(data.cash.lost)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {en.adminDashboard.cashCards.lostHint}
+                  Returned, Cancelled &amp; Fake orders
                 </p>
               </CardContent>
             </Card>
@@ -252,13 +244,13 @@ export function AdminDashboardComponent({
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-foreground">
-              {en.adminDashboard.ordersHeading}
+              Orders by status
             </h2>
             <Link
               href="/admin/orders"
               className="text-sm font-medium text-primary hover:underline"
             >
-              {en.adminDashboard.viewOrders}
+              View orders
             </Link>
           </div>
 
@@ -269,9 +261,7 @@ export function AdminDashboardComponent({
             >
               <Card className="h-full transition-colors hover:border-primary/50">
                 <CardHeader className="pb-2">
-                  <CardDescription>
-                    {en.adminDashboard.totalOrders}
-                  </CardDescription>
+                  <CardDescription>Total orders</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <p className="text-2xl font-bold tracking-tight text-foreground">
@@ -289,9 +279,7 @@ export function AdminDashboardComponent({
               >
                 <Card className="h-full transition-colors hover:border-primary/50">
                   <CardHeader className="pb-2">
-                    <CardDescription>
-                      {en.adminOrders.statusLabels[status]}
-                    </CardDescription>
+                    <CardDescription>{status}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <p className="text-2xl font-bold tracking-tight text-foreground">

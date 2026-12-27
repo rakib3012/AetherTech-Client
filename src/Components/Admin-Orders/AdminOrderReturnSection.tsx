@@ -20,7 +20,6 @@ import {
   useCreateAdminOrderReturn,
   useUpdateAdminOrderReturn,
 } from "@/lib/hooks/api/adminOrders";
-import { en } from "@/lib/i18n/en";
 import { formatDhakaDateTime } from "@/lib/orders/adminOrderState";
 import type {
   AdminOrderDetail,
@@ -29,7 +28,19 @@ import type {
   AdminOrderReturnReason,
 } from "@/lib/types/adminOrderTypes";
 
-const copy = en.adminOrders.detail;
+const RMA_REASON_LABELS: Record<AdminOrderReturnReason, string> = {
+  doa: "Dead on arrival",
+  wrong_item: "Wrong item",
+  changed_mind: "Changed mind",
+  warranty_claim: "Warranty claim",
+  other: "Other",
+};
+const RMA_OUTCOME_LABELS: Record<AdminOrderReturnOutcome, string> = {
+  replaced: "Replaced",
+  refunded: "Refunded",
+  rejected: "Rejected",
+  pending: "Pending",
+};
 const REASONS: readonly AdminOrderReturnReason[] = [
   "doa",
   "wrong_item",
@@ -90,7 +101,7 @@ export function AdminOrderReturnSection({
     setError(null);
     const parsedItemId = Number(itemId);
     if (!Number.isInteger(parsedItemId) || parsedItemId < 1) {
-      setError(copy.rmaChooseItem);
+      setError("Select an item");
       return;
     }
     try {
@@ -108,7 +119,7 @@ export function AdminOrderReturnSection({
       setOutcome("pending");
       setNote("");
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.detail : copy.rmaError);
+      setError(caught instanceof ApiError ? caught.detail : "Could not save the RMA record.");
     }
   };
 
@@ -127,7 +138,7 @@ export function AdminOrderReturnSection({
       });
       setEditingId(null);
     } catch (caught) {
-      setEditError(caught instanceof ApiError ? caught.detail : copy.rmaError);
+      setEditError(caught instanceof ApiError ? caught.detail : "Could not save the RMA record.");
     }
   };
 
@@ -137,7 +148,11 @@ export function AdminOrderReturnSection({
     try {
       await approveRestock.mutateAsync({ orderId: order.id, returnId });
     } catch (caught) {
-      setRestockError(caught instanceof ApiError ? caught.detail : copy.rmaRestockError);
+      setRestockError(
+        caught instanceof ApiError
+          ? caught.detail
+          : "Restock is allowed only when the order is Returned and you have restock approval permission.",
+      );
     } finally {
       setApprovingId(null);
     }
@@ -147,13 +162,15 @@ export function AdminOrderReturnSection({
     <Card className="print:hidden">
       <CardHeader>
         <CardTitle className="text-lg">
-          <h2>{copy.rmaHeading}</h2>
+          <h2>RMA records</h2>
         </CardTitle>
-        <CardDescription>{copy.rmaHint}</CardDescription>
+        <CardDescription>
+          RMA records are notes for returns only and never change the order status. Restocking is a separate inspection approval.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         {order.returns.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{copy.rmaEmpty}</p>
+          <p className="text-sm text-muted-foreground">No RMA records for this order.</p>
         ) : (
           <ul className="space-y-3">
             {order.returns.map((record) => {
@@ -171,11 +188,11 @@ export function AdminOrderReturnSection({
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5">
                           <Label htmlFor={`rma-edit-reason-${record.id}`}>
-                            {copy.rmaReasonLabel}
+                            Return reason
                           </Label>
                           <Select
                             value={editReason}
-                            items={copy.rmaReasons}
+                            items={RMA_REASON_LABELS}
                             onValueChange={(value) => {
                               if (value) {
                                 setEditReason(value as AdminOrderReturnReason);
@@ -188,7 +205,7 @@ export function AdminOrderReturnSection({
                             <SelectContent>
                               {REASONS.map((value) => (
                                 <SelectItem key={value} value={value}>
-                                  {copy.rmaReasons[value]}
+                                  {RMA_REASON_LABELS[value]}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -196,11 +213,11 @@ export function AdminOrderReturnSection({
                         </div>
                         <div className="space-y-1.5">
                           <Label htmlFor={`rma-edit-outcome-${record.id}`}>
-                            {copy.rmaOutcomeLabel}
+                            Outcome
                           </Label>
                           <Select
                             value={editOutcome}
-                            items={copy.rmaOutcomes}
+                            items={RMA_OUTCOME_LABELS}
                             onValueChange={(value) => {
                               if (value) {
                                 setEditOutcome(value as AdminOrderReturnOutcome);
@@ -213,7 +230,7 @@ export function AdminOrderReturnSection({
                             <SelectContent>
                               {OUTCOMES.map((value) => (
                                 <SelectItem key={value} value={value}>
-                                  {copy.rmaOutcomes[value]}
+                                  {RMA_OUTCOME_LABELS[value]}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -221,7 +238,7 @@ export function AdminOrderReturnSection({
                         </div>
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor={`rma-edit-note-${record.id}`}>{copy.rmaNoteLabel}</Label>
+                        <Label htmlFor={`rma-edit-note-${record.id}`}>RMA note (optional)</Label>
                         <Input
                           id={`rma-edit-note-${record.id}`}
                           value={editNote}
@@ -235,7 +252,7 @@ export function AdminOrderReturnSection({
                       ) : null}
                       <div className="flex flex-wrap gap-2">
                         <Button type="submit" size="sm" disabled={updateReturn.isPending}>
-                          {updateReturn.isPending ? copy.rmaUpdating : copy.rmaSaveEdit}
+                          {updateReturn.isPending ? "Updating..." : "Save"}
                         </Button>
                         <Button
                           type="button"
@@ -243,7 +260,7 @@ export function AdminOrderReturnSection({
                           variant="outline"
                           onClick={() => setEditingId(null)}
                         >
-                          {copy.rmaCancelEdit}
+                          Cancel
                         </Button>
                       </div>
                     </form>
@@ -258,18 +275,18 @@ export function AdminOrderReturnSection({
                             </span>
                           </p>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {copy.rmaReasons[record.reason]} · {copy.rmaOutcomes[record.outcome]}
+                            {RMA_REASON_LABELS[record.reason]} · {RMA_OUTCOME_LABELS[record.outcome]}
                           </p>
                         </div>
                         {record.restocked ? (
-                          <Badge variant="default">{copy.rmaRestocked}</Badge>
+                          <Badge variant="default">Restocked</Badge>
                         ) : null}
                       </div>
                       {record.note ? (
                         <p className="mt-2 whitespace-pre-wrap">{record.note}</p>
                       ) : null}
                       <p className="mt-2 text-xs text-muted-foreground">
-                        {copy.rmaCreatedBy(record.created_by_name)} ·{" "}
+                        Recorded by {record.created_by_name} ·{" "}
                         {formatDhakaDateTime(record.created_at)}
                       </p>
                       {canRecordReturn || canRestock ? (
@@ -281,7 +298,7 @@ export function AdminOrderReturnSection({
                               variant="outline"
                               onClick={() => startEdit(record)}
                             >
-                              {copy.rmaEdit}
+                              Edit
                             </Button>
                           ) : null}
                           {canRestock ? (
@@ -292,8 +309,8 @@ export function AdminOrderReturnSection({
                               onClick={() => void handleApproveRestock(record.id)}
                             >
                               {approveRestock.isPending && approvingId === record.id
-                                ? copy.rmaApproving
-                                : copy.rmaApproveRestock}
+                                ? "Approving..."
+                                : "Approve restock"}
                             </Button>
                           ) : null}
                         </div>
@@ -320,14 +337,14 @@ export function AdminOrderReturnSection({
           >
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label htmlFor="rma-item">{copy.rmaItemLabel}</Label>
+                <Label htmlFor="rma-item">Affected item</Label>
                 <Select
                   value={itemId || null}
                   items={orderItemOptions}
                   onValueChange={(value) => setItemId(value ?? "")}
                 >
                   <SelectTrigger id="rma-item">
-                    <SelectValue placeholder={copy.rmaChooseItem} />
+                    <SelectValue placeholder="Select an item" />
                   </SelectTrigger>
                   <SelectContent>
                     {orderItemOptions.map((item) => (
@@ -339,10 +356,10 @@ export function AdminOrderReturnSection({
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="rma-reason">{copy.rmaReasonLabel}</Label>
+                <Label htmlFor="rma-reason">Return reason</Label>
                 <Select
                   value={reason}
-                  items={copy.rmaReasons}
+                  items={RMA_REASON_LABELS}
                   onValueChange={(value) => {
                     if (value) {
                       setReason(value as AdminOrderReturnReason);
@@ -355,17 +372,17 @@ export function AdminOrderReturnSection({
                   <SelectContent>
                     {REASONS.map((value) => (
                       <SelectItem key={value} value={value}>
-                        {copy.rmaReasons[value]}
+                        {RMA_REASON_LABELS[value]}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="rma-outcome">{copy.rmaOutcomeLabel}</Label>
+                <Label htmlFor="rma-outcome">Outcome</Label>
                 <Select
                   value={outcome}
-                  items={copy.rmaOutcomes}
+                  items={RMA_OUTCOME_LABELS}
                   onValueChange={(value) => {
                     if (value) {
                       setOutcome(value as AdminOrderReturnOutcome);
@@ -378,7 +395,7 @@ export function AdminOrderReturnSection({
                   <SelectContent>
                     {OUTCOMES.map((value) => (
                       <SelectItem key={value} value={value}>
-                        {copy.rmaOutcomes[value]}
+                        {RMA_OUTCOME_LABELS[value]}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -386,7 +403,7 @@ export function AdminOrderReturnSection({
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="rma-note">{copy.rmaNoteLabel}</Label>
+              <Label htmlFor="rma-note">RMA note (optional)</Label>
               <Input
                 id="rma-note"
                 value={note}
@@ -399,7 +416,7 @@ export function AdminOrderReturnSection({
               </p>
             ) : null}
             <Button type="submit" size="sm" disabled={createReturn.isPending}>
-              {createReturn.isPending ? copy.rmaAdding : copy.rmaAdd}
+              {createReturn.isPending ? "Adding RMA..." : "Add RMA record"}
             </Button>
           </form>
         ) : null}

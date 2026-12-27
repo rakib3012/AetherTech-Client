@@ -8,15 +8,12 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useEditAdminOrder } from "@/lib/hooks/api/adminOrders";
-import { en } from "@/lib/i18n/en";
 import { canEditCustomerFields } from "@/lib/orders/adminOrderState";
 import type { AdminOrderDetail, AdminOrderEditPayload } from "@/lib/types/adminOrderTypes";
 import {
   getBdPhoneValidationError,
   sanitizeBdPhoneInput,
 } from "@/lib/validation/authSchemas";
-
-const copy = en.adminOrders.detail;
 
 interface AdminOrderEditFormProps {
   order: AdminOrderDetail;
@@ -73,7 +70,7 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
       await editOrder.mutateAsync({ orderId: order.id, payload });
       setSaved(true);
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.detail : copy.editError);
+      setError(caught instanceof ApiError ? caught.detail : "Could not update the order.");
     }
   };
 
@@ -81,17 +78,19 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
     <Card className="print:hidden">
       <CardHeader>
         <CardTitle className="text-lg">
-          <h2>{copy.editHeading}</h2>
+          <h2>Edit order</h2>
         </CardTitle>
         <CardDescription>
-          {canEditCustomer ? copy.editHintAdmin : copy.editHintOperator}
+          {canEditCustomer
+            ? "Name, phone, district, thana, address and note can be edited."
+            : "Operators can edit only the delivery address and note."}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="edit-name">{en.adminOrders.customOrder.nameLabel}</Label>
+              <Label htmlFor="edit-name">Customer name</Label>
               <Input
                 id="edit-name"
                 value={name}
@@ -100,7 +99,7 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-phone">{en.adminOrders.customOrder.phoneLabel}</Label>
+              <Label htmlFor="edit-phone">Phone number</Label>
               <Input
                 id="edit-phone"
                 type="tel"
@@ -122,7 +121,7 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
               ) : null}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-district">{en.adminOrders.customOrder.districtLabel}</Label>
+              <Label htmlFor="edit-district">District</Label>
               <Input
                 id="edit-district"
                 value={district}
@@ -131,7 +130,7 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-thana">{en.adminOrders.customOrder.thanaLabel}</Label>
+              <Label htmlFor="edit-thana">Thana / Upazila</Label>
               <Input
                 id="edit-thana"
                 value={thana}
@@ -140,7 +139,7 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="edit-address">{en.adminOrders.customOrder.addressLabel}</Label>
+              <Label htmlFor="edit-address">Full address</Label>
               <Input
                 id="edit-address"
                 value={address}
@@ -148,7 +147,7 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="edit-note">{en.adminOrders.customOrder.noteLabel}</Label>
+              <Label htmlFor="edit-note">Delivery note (optional)</Label>
               <Input
                 id="edit-note"
                 value={note}
@@ -163,11 +162,11 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
           ) : null}
           {saved ? (
             <p role="status" className="text-sm text-muted-foreground">
-              {copy.editSaved}
+              Order updated.
             </p>
           ) : null}
           <Button type="submit" disabled={editOrder.isPending}>
-            {editOrder.isPending ? copy.saving : copy.saveChanges}
+            {editOrder.isPending ? "Saving..." : "Save changes"}
           </Button>
         </form>
       </CardContent>

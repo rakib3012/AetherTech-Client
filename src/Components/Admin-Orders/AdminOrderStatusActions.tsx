@@ -8,10 +8,7 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useUpdateAdminOrderStatus } from "@/lib/hooks/api/adminOrders";
-import { en } from "@/lib/i18n/en";
 import type { AdminOrderDetail, AdminOrderStatus } from "@/lib/types/adminOrderTypes";
-
-const copy = en.adminOrders.detail;
 
 const DESTRUCTIVE_TARGETS: readonly AdminOrderStatus[] = ["Cancelled", "Fake"];
 
@@ -34,12 +31,14 @@ export function AdminOrderStatusActions({ order }: { order: AdminOrderDetail }) 
         const transitionNote = updated.timeline[updated.timeline.length - 1]?.note;
         setNotice(
           transitionNote
-            ? `${copy.stockHoldNotice} ${transitionNote}`
-            : copy.stockHoldNotice,
+            ? `Stock was not available, so the order stayed in Hold. ${transitionNote}`
+            : "Stock was not available, so the order stayed in Hold.",
         );
       }
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.detail : copy.statusUpdateError);
+      setError(
+        caught instanceof ApiError ? caught.detail : "Could not change the order status.",
+      );
     }
   };
 
@@ -47,21 +46,23 @@ export function AdminOrderStatusActions({ order }: { order: AdminOrderDetail }) 
     <Card className="print:hidden">
       <CardHeader>
         <CardTitle className="text-lg">
-          <h2>{copy.statusActions}</h2>
+          <h2>Order status</h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {order.allowed_transitions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{copy.noTransitions}</p>
+          <p className="text-sm text-muted-foreground">
+            No further status changes are allowed for your role.
+          </p>
         ) : (
           <>
             <div className="space-y-2">
-              <Label htmlFor="transition-note">{copy.transitionNoteLabel}</Label>
+              <Label htmlFor="transition-note">Transition note (optional)</Label>
               <Input
                 id="transition-note"
                 value={note}
                 onChange={(event) => setNote(event.currentTarget.value)}
-                placeholder={copy.transitionNotePlaceholder}
+                placeholder="Add context for this status change"
               />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -73,14 +74,14 @@ export function AdminOrderStatusActions({ order }: { order: AdminOrderDetail }) 
                   disabled={updateStatus.isPending}
                   onClick={() => void handleTransition(target)}
                 >
-                  {en.adminOrders.statusLabels[target]}
+                  {target}
                 </Button>
               ))}
             </div>
           </>
         )}
         {updateStatus.isPending ? (
-          <p className="text-sm text-muted-foreground">{en.adminOrders.updating}</p>
+          <p className="text-sm text-muted-foreground">Updating...</p>
         ) : null}
         {error ? (
           <p role="alert" className="text-sm text-destructive">

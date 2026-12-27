@@ -3,11 +3,10 @@ import { redirect } from "next/navigation";
 
 import { AdminDashboardComponent } from "@/Components/AdminDashboardComponents/AdminDashboardComponent";
 import { getServerAdminSession } from "@/lib/api/server/adminAuth";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
-  title: en.adminDashboard.title,
-  description: en.adminDashboard.subtitle,
+  title: "Admin Overview",
+  description: "Order counts by status and cash flow summary.",
   robots: {
     index: false,
     follow: false,

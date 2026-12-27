@@ -8,11 +8,8 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useAddAdminOrderNote } from "@/lib/hooks/api/adminOrders";
-import { en } from "@/lib/i18n/en";
 import { formatDhakaDateTime } from "@/lib/orders/adminOrderState";
 import type { AdminOrderDetail } from "@/lib/types/adminOrderTypes";
-
-const copy = en.adminOrders.detail;
 
 interface AdminOrderNotesSectionProps {
   order: AdminOrderDetail;
@@ -29,14 +26,18 @@ export function AdminOrderNotesSection({ order, canAddNote }: AdminOrderNotesSec
     setError(null);
     const trimmed = note.trim();
     if (!trimmed) {
-      setError(copy.noteError);
+      setError("Could not add the note. Enter a note and try again.");
       return;
     }
     try {
       await addNote.mutateAsync({ orderId: order.id, payload: { note: trimmed } });
       setNote("");
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.detail : copy.noteError);
+      setError(
+        caught instanceof ApiError
+          ? caught.detail
+          : "Could not add the note. Enter a note and try again.",
+      );
     }
   };
 
@@ -44,12 +45,12 @@ export function AdminOrderNotesSection({ order, canAddNote }: AdminOrderNotesSec
     <Card className="print:hidden">
       <CardHeader>
         <CardTitle className="text-lg">
-          <h2>{copy.notesHeading}</h2>
+          <h2>Internal notes</h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {order.notes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{copy.notesEmpty}</p>
+          <p className="text-sm text-muted-foreground">No internal notes yet.</p>
         ) : (
           <ul className="space-y-3">
             {order.notes.map((entry) => (
@@ -65,17 +66,17 @@ export function AdminOrderNotesSection({ order, canAddNote }: AdminOrderNotesSec
 
         {canAddNote ? (
           <form onSubmit={handleSubmit} className="space-y-2" noValidate>
-            <Label htmlFor="order-note">{copy.noteLabel}</Label>
+            <Label htmlFor="order-note">Add internal note</Label>
             <div className="flex flex-wrap gap-2">
               <Input
                 id="order-note"
                 className="min-w-48 flex-1"
                 value={note}
                 onChange={(event) => setNote(event.currentTarget.value)}
-                placeholder={copy.notePlaceholder}
+                placeholder="Visible to staff only"
               />
               <Button type="submit" disabled={addNote.isPending}>
-                {addNote.isPending ? copy.addingNote : copy.addNote}
+                {addNote.isPending ? "Adding note..." : "Add note"}
               </Button>
             </div>
             {error ? (

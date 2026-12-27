@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/Components/ui/button";
-import { en } from "@/lib/i18n/en";
 
 export default function AdminNewProductError({
   reset,
@@ -14,12 +13,12 @@ export default function AdminNewProductError({
       role="alert"
       className="mx-auto max-w-lg space-y-4 rounded-lg border border-border bg-card p-6"
     >
-      <h1 className="text-xl font-semibold">{en.common.somethingWentWrong}</h1>
+      <h1 className="text-xl font-semibold">Something went wrong</h1>
       <p className="text-sm text-muted-foreground">
         Unable to load the new product form. Try again.
       </p>
       <Button type="button" onClick={reset}>
-        {en.common.retry}
+        Try again
       </Button>
     </section>
   );

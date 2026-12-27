@@ -31,7 +31,6 @@ import { useCreateCoupon } from "@/lib/hooks/api/coupons/createCoupon";
 import { useDeleteCoupon } from "@/lib/hooks/api/coupons/deleteCoupon";
 import { useGetCoupons } from "@/lib/hooks/api/coupons/getCoupons";
 import { useUpdateCoupon } from "@/lib/hooks/api/coupons/updateCoupon";
-import { en } from "@/lib/i18n/en";
 import type { Coupon, CouponCreatePayload } from "@/lib/types/couponTypes";
 import {
   couponFormSchema,
@@ -39,14 +38,14 @@ import {
 } from "@/lib/validation/cmsCouponSchemas";
 
 const COUPON_TYPE_ITEMS: Record<CouponFormValues["type"], string> = {
-  fixed: en.adminCoupons.typeFixed,
-  percent: en.adminCoupons.typePercent,
+  fixed: "Fixed amount (BDT)",
+  percent: "Percentage (%)",
 };
 
 const STATUS_FILTER_ITEMS: Record<"all" | "active" | "inactive", string> = {
-  all: en.adminCoupons.allStatuses,
-  active: en.adminCoupons.activeOnly,
-  inactive: en.adminCoupons.inactiveOnly,
+  all: "All",
+  active: "Active",
+  inactive: "Inactive",
 };
 
 const DEFAULT_VALUES: CouponFormValues = {
@@ -76,7 +75,7 @@ const DHAKA_DATETIME_FORMATTER = new Intl.DateTimeFormat("en-GB", {
 });
 
 function formatExpiry(iso: string | null): string {
-  if (!iso) return en.adminCoupons.noExpiry;
+  if (!iso) return "No expiry";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return DHAKA_DATETIME_FORMATTER.format(date);
@@ -131,9 +130,11 @@ export function AdminCouponsComponent({
       <Card>
         <CardHeader>
           <CardTitle>
-            <h1>{en.adminAuth.forbiddenTitle}</h1>
+            <h1>Access denied</h1>
           </CardTitle>
-          <CardDescription>{en.adminAuth.forbiddenDescription}</CardDescription>
+          <CardDescription>
+            Your current role does not have permission to view this admin section.
+          </CardDescription>
         </CardHeader>
       </Card>
     );
@@ -195,17 +196,17 @@ export function AdminCouponsComponent({
           couponId: editingCoupon.id,
           payload,
         });
-        toast.success(en.adminCoupons.updateSuccess);
+        toast.success("Coupon updated.");
       } else {
         await createCoupon.mutateAsync(payload);
-        toast.success(en.adminCoupons.createSuccess);
+        toast.success("Coupon created.");
       }
       closeForm();
     } catch (error) {
       toast.error(
         error instanceof ApiError && error.detail
           ? error.detail
-          : en.adminCoupons.saveError,
+          : "Could not save coupon.",
       );
     }
   };
@@ -216,12 +217,12 @@ export function AdminCouponsComponent({
         couponId: coupon.id,
         payload: { is_active: !coupon.is_active },
       });
-      toast.success(en.adminCoupons.updateSuccess);
+      toast.success("Coupon updated.");
     } catch (error) {
       toast.error(
         error instanceof ApiError && error.detail
           ? error.detail
-          : en.adminCoupons.saveError,
+          : "Could not save coupon.",
       );
     }
   };
@@ -230,12 +231,12 @@ export function AdminCouponsComponent({
     try {
       await deleteCoupon.mutateAsync(couponId);
       setConfirmDeleteId(null);
-      toast.success(en.adminCoupons.deleteSuccess);
+      toast.success("Coupon deleted.");
     } catch (error) {
       toast.error(
         error instanceof ApiError && error.detail
           ? error.detail
-          : en.adminCoupons.deleteError,
+          : "Could not delete coupon.",
       );
     }
   };
@@ -248,28 +249,28 @@ export function AdminCouponsComponent({
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{en.adminCoupons.title}</h1>
-          <p className="text-sm text-muted-foreground">{en.adminCoupons.subtitle}</p>
+          <h1 className="text-2xl font-bold tracking-tight">Coupons</h1>
+          <p className="text-sm text-muted-foreground">
+            Create and manage fixed or percentage discount coupons.
+          </p>
         </div>
         <Button type="button" onClick={openCreate}>
-          {en.adminCoupons.createButton}
+          New coupon
         </Button>
       </div>
 
       <AdminModal
         open={formOpen}
         onClose={closeForm}
-        title={
-          editingCoupon ? en.adminCoupons.editTitle : en.adminCoupons.createTitle
-        }
+        title={editingCoupon ? "Edit coupon" : "Create coupon"}
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="coupon-name">{en.adminCoupons.nameLabel}</Label>
+              <Label htmlFor="coupon-name">Coupon name</Label>
               <Input
                 id="coupon-name"
-                placeholder={en.adminCoupons.namePlaceholder}
+                placeholder="Eid Tech Sale"
                 disabled={saving}
                 {...register("name")}
               />
@@ -279,10 +280,10 @@ export function AdminCouponsComponent({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="coupon-code">{en.adminCoupons.codeLabel}</Label>
+              <Label htmlFor="coupon-code">Coupon code</Label>
               <Input
                 id="coupon-code"
-                placeholder={en.adminCoupons.codePlaceholder}
+                placeholder="EID2026"
                 disabled={saving}
                 {...register("code")}
               />
@@ -292,7 +293,7 @@ export function AdminCouponsComponent({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="coupon-type">{en.adminCoupons.typeLabel}</Label>
+              <Label htmlFor="coupon-type">Discount type</Label>
               <Controller
                 control={control}
                 name="type"
@@ -312,10 +313,10 @@ export function AdminCouponsComponent({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="fixed">
-                        {en.adminCoupons.typeFixed}
+                        Fixed amount (BDT)
                       </SelectItem>
                       <SelectItem value="percent">
-                        {en.adminCoupons.typePercent}
+                        Percentage (%)
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -326,18 +327,14 @@ export function AdminCouponsComponent({
             <div className="space-y-1.5">
               <Label htmlFor="coupon-value">
                 {selectedType === "percent"
-                  ? en.adminCoupons.valuePercentLabel
-                  : en.adminCoupons.valueFixedLabel}
+                  ? "Discount percentage (%)"
+                  : "Discount amount (BDT)"}
               </Label>
               <Input
                 id="coupon-value"
                 type="text"
                 inputMode="decimal"
-                placeholder={
-                  selectedType === "percent"
-                    ? en.adminCoupons.valuePercentPlaceholder
-                    : en.adminCoupons.valueFixedPlaceholder
-                }
+                placeholder={selectedType === "percent" ? "15" : "500.00"}
                 disabled={saving}
                 {...register("value")}
               />
@@ -349,7 +346,7 @@ export function AdminCouponsComponent({
             {selectedType === "percent" ? (
               <div className="space-y-1.5">
                 <Label htmlFor="coupon-max-discount">
-                  {en.adminCoupons.maxDiscountLabel}
+                  Max discount (BDT, optional)
                 </Label>
                 <Input
                   id="coupon-max-discount"
@@ -359,7 +356,7 @@ export function AdminCouponsComponent({
                   {...register("max_discount")}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {en.adminCoupons.maxDiscountHint}
+                  Optional cap for percentage discounts (leave blank for no cap).
                 </p>
                 {errors.max_discount?.message ? (
                   <p className="text-xs text-destructive">
@@ -370,17 +367,17 @@ export function AdminCouponsComponent({
             ) : null}
 
             <div className="space-y-1.5">
-              <Label htmlFor="coupon-min-order">{en.adminCoupons.minOrderLabel}</Label>
+              <Label htmlFor="coupon-min-order">Minimum order (BDT, optional)</Label>
               <Input
                 id="coupon-min-order"
                 type="text"
                 inputMode="decimal"
-                placeholder={en.adminCoupons.minOrderPlaceholder}
+                placeholder="No minimum (e.g. 3000.00)"
                 disabled={saving}
                 {...register("min_order")}
               />
               <p className="text-xs text-muted-foreground">
-                {en.adminCoupons.minOrderHint}
+                Leave blank for no minimum order; otherwise cart total after product offers must reach this amount.
               </p>
               {errors.min_order?.message ? (
                 <p className="text-xs text-destructive">{errors.min_order.message}</p>
@@ -389,7 +386,7 @@ export function AdminCouponsComponent({
 
             <div className="space-y-1.5">
               <Label htmlFor="coupon-usage-limit">
-                {en.adminCoupons.usageLimitLabel}
+                Usage limit (optional)
               </Label>
               <Input
                 id="coupon-usage-limit"
@@ -407,7 +404,7 @@ export function AdminCouponsComponent({
 
             <div className="space-y-1.5">
               <Label htmlFor="coupon-expires-at">
-                {en.adminCoupons.expiresAtLabel}
+                Expires at (optional)
               </Label>
               <Input
                 id="coupon-expires-at"
@@ -426,15 +423,15 @@ export function AdminCouponsComponent({
               disabled={saving}
               {...register("is_active")}
             />
-            <Label htmlFor="coupon-is-active">{en.adminCoupons.isActiveLabel}</Label>
+            <Label htmlFor="coupon-is-active">Active</Label>
           </div>
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={saving}>
-              {saving ? en.adminCoupons.savingButton : en.adminCoupons.saveButton}
+              {saving ? "Saving..." : "Save coupon"}
             </Button>
             <Button type="button" variant="outline" onClick={closeForm}>
-              {en.adminCoupons.cancelButton}
+              Cancel
             </Button>
           </div>
         </form>
@@ -451,18 +448,18 @@ export function AdminCouponsComponent({
             }}
           >
             <div className="min-w-52 flex-1 space-y-1.5">
-              <Label htmlFor="coupon-search">{en.adminCoupons.searchLabel}</Label>
+              <Label htmlFor="coupon-search">Search coupons</Label>
               <Input
                 id="coupon-search"
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
-                placeholder={en.adminCoupons.searchPlaceholder}
+                placeholder="Search by name or code"
               />
             </div>
 
             <div className="w-40 space-y-1.5">
               <Label htmlFor="coupon-status-filter">
-                {en.adminCoupons.statusFilterLabel}
+                Status
               </Label>
               <Select
                 value={activeFilter}
@@ -478,17 +475,17 @@ export function AdminCouponsComponent({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">{en.adminCoupons.allStatuses}</SelectItem>
-                  <SelectItem value="active">{en.adminCoupons.activeOnly}</SelectItem>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="inactive">
-                    {en.adminCoupons.inactiveOnly}
+                    Inactive
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <Button type="submit" variant="outline">
-              {en.adminOrders.applyFilter}
+              Apply
             </Button>
           </form>
 
@@ -500,20 +497,22 @@ export function AdminCouponsComponent({
             </div>
           ) : couponsQuery.isError ? (
             <div role="alert" className="space-y-2 py-4">
-              <p className="text-sm text-destructive">{en.adminCoupons.loadError}</p>
+              <p className="text-sm text-destructive">
+                Could not load coupons. Please try again.
+              </p>
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => couponsQuery.refetch()}
               >
-                {en.common.retry}
+                Try again
               </Button>
             </div>
           ) : !data || data.items.length === 0 ? (
             <div className="py-8 text-center">
-              <p className="font-medium">{en.adminCoupons.emptyTitle}</p>
+              <p className="font-medium">No coupons found</p>
               <p className="text-sm text-muted-foreground">
-                {en.adminCoupons.emptyDescription}
+                Create your first coupon or adjust your search filters.
               </p>
             </div>
           ) : (
@@ -549,26 +548,23 @@ export function AdminCouponsComponent({
                       </td>
                       <td className="py-3 pr-4">{formatMoney(coupon.min_order)}</td>
                       <td className="py-3 pr-4">
-                        {en.adminCoupons.usageCountLabel(
-                          coupon.usage_count,
-                          coupon.usage_limit,
-                        )}
+                        {coupon.usage_limit !== null
+                          ? `${coupon.usage_count} / ${coupon.usage_limit}`
+                          : `${coupon.usage_count} used`}
                       </td>
                       <td className="py-3 pr-4 text-xs">
                         {formatExpiry(coupon.expires_at)}
                       </td>
                       <td className="py-3 pr-4">
                         <Badge variant={coupon.is_active ? "default" : "secondary"}>
-                          {coupon.is_active
-                            ? en.adminCoupons.activeBadge
-                            : en.adminCoupons.inactiveBadge}
+                          {coupon.is_active ? "Active" : "Inactive"}
                         </Badge>
                       </td>
                       <td className="py-3 text-right">
                         {confirmDeleteId === coupon.id ? (
                           <div className="flex items-center justify-end gap-2">
                             <span className="text-xs text-destructive">
-                              {en.adminCoupons.confirmDeletePrompt}
+                              Delete this coupon?
                             </span>
                             <Button
                               type="button"
@@ -577,7 +573,7 @@ export function AdminCouponsComponent({
                               disabled={deleteCoupon.isPending}
                               onClick={() => handleDelete(coupon.id)}
                             >
-                              {en.adminCoupons.confirmDeleteButton}
+                              Confirm delete
                             </Button>
                             <Button
                               type="button"
@@ -585,7 +581,7 @@ export function AdminCouponsComponent({
                               variant="ghost"
                               onClick={() => setConfirmDeleteId(null)}
                             >
-                              {en.adminCoupons.cancelDeleteButton}
+                              Cancel
                             </Button>
                           </div>
                         ) : (
@@ -596,7 +592,7 @@ export function AdminCouponsComponent({
                               variant="outline"
                               onClick={() => openEdit(coupon)}
                             >
-                              {en.adminCoupons.editButton}
+                              Edit
                             </Button>
                             <Button
                               type="button"
@@ -605,9 +601,7 @@ export function AdminCouponsComponent({
                               disabled={updateCoupon.isPending}
                               onClick={() => handleToggleActive(coupon)}
                             >
-                              {coupon.is_active
-                                ? en.adminCoupons.deactivateButton
-                                : en.adminCoupons.activateButton}
+                              {coupon.is_active ? "Deactivate" : "Activate"}
                             </Button>
                             <Button
                               type="button"
@@ -615,7 +609,7 @@ export function AdminCouponsComponent({
                               variant="ghost"
                               onClick={() => setConfirmDeleteId(coupon.id)}
                             >
-                              {en.adminCoupons.deleteButton}
+                              Delete
                             </Button>
                           </div>
                         )}
@@ -630,7 +624,7 @@ export function AdminCouponsComponent({
           {data && totalPages > 1 ? (
             <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
               <span className="text-muted-foreground">
-                {en.adminCoupons.pageOf(page, totalPages)}
+                Page {page} of {totalPages}
               </span>
               <div className="flex gap-2">
                 <Button
@@ -640,7 +634,7 @@ export function AdminCouponsComponent({
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
-                  {en.adminCoupons.previous}
+                  Previous
                 </Button>
                 <Button
                   type="button"
@@ -649,7 +643,7 @@ export function AdminCouponsComponent({
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 >
-                  {en.adminCoupons.next}
+                  Next
                 </Button>
               </div>
             </div>

@@ -20,7 +20,6 @@ import {
   useCreateAdminOrderCustom,
 } from "@/lib/hooks/api/adminOrders";
 import { useGetProductAutocomplete } from "@/lib/hooks/api/product/getProductAutocomplete";
-import { en } from "@/lib/i18n/en";
 import { buildVariantLabel, formatBdt } from "@/lib/orders/adminOrderState";
 import type {
   AdminOrderCustomCreatePayload,
@@ -44,7 +43,8 @@ interface AdminOrderCustomFormProps {
   onCreated: (orderId: number) => void;
 }
 
-const copy = en.adminOrders.customOrder;
+const formatVariantStock = (stock: number | null) =>
+  stock === null ? "Stock not tracked" : `${stock} available`;
 
 export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFormProps) {
   const [name, setName] = useState("");
@@ -82,11 +82,11 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
   const productVariants = productDetail.data?.variants ?? [];
   const variantItems = productVariants.map((variant) => ({
     value: String(variant.id),
-    label: `${buildVariantLabel(variant.options, variant.sku)} — ${formatBdt(variant.price)} — ${copy.variantStock(variant.available_stock)}`,
+    label: `${buildVariantLabel(variant.options, variant.sku)} — ${formatBdt(variant.price)} — ${formatVariantStock(variant.available_stock)}`,
   }));
   const deliveryZoneItems: Record<AdminOrderDeliveryZone, string> = {
-    dhaka: copy.dhaka,
-    outside_dhaka: copy.outsideDhaka,
+    dhaka: "Dhaka",
+    outside_dhaka: "Outside Dhaka",
   };
   const selectedVariant = productVariants.find(
     (variant) => String(variant.id) === selectedVariantId,
@@ -95,16 +95,18 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
   const handleAddItem = () => {
     setItemError(null);
     if (!productDetail.data || !selectedVariant) {
-      setItemError(copy.variantUnavailable);
+      setItemError("Choose an available variant.");
       return;
     }
     const parsedQuantity = Number(quantity);
     if (!Number.isInteger(parsedQuantity) || parsedQuantity < 1 || parsedQuantity > 999) {
-      setItemError(copy.quantityLabel + " must be between 1 and 999.");
+      setItemError("Quantity must be between 1 and 999.");
       return;
     }
     if (lines.some((line) => line.variantId === selectedVariant.id)) {
-      setItemError(copy.duplicateItem);
+      setItemError(
+        "This variant is already in the order. Remove it before adding again.",
+      );
       return;
     }
     setLines((current) => [
@@ -131,7 +133,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
       return;
     }
     if (lines.length === 0) {
-      setFormError(copy.needItem);
+      setFormError("Add at least one item before creating the order.");
       return;
     }
     const payload: AdminOrderCustomCreatePayload = {
@@ -149,7 +151,9 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
       const created = await createOrder.mutateAsync(payload);
       onCreated(created.id);
     } catch (error) {
-      setFormError(error instanceof ApiError ? error.detail : copy.createError);
+      setFormError(
+        error instanceof ApiError ? error.detail : "Could not create the custom order.",
+      );
     }
   };
 
@@ -158,19 +162,21 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
       <CardHeader className="gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle className="text-lg">
-            <h2>{copy.title}</h2>
+            <h2>Create custom order</h2>
           </CardTitle>
-          <CardDescription className="mt-1">{copy.subtitle}</CardDescription>
+          <CardDescription className="mt-1">
+            Prices, delivery charge and stock holds are calculated by the server. The order starts as Pending.
+          </CardDescription>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={onCancel}>
-          {copy.cancel}
+          Cancel
         </Button>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="custom-order-name">{copy.nameLabel}</Label>
+              <Label htmlFor="custom-order-name">Customer name</Label>
               <Input
                 id="custom-order-name"
                 value={name}
@@ -180,7 +186,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="custom-order-phone">{copy.phoneLabel}</Label>
+              <Label htmlFor="custom-order-phone">Phone number</Label>
               <Input
                 id="custom-order-phone"
                 type="tel"
@@ -203,7 +209,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
               ) : null}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="custom-order-district">{copy.districtLabel}</Label>
+              <Label htmlFor="custom-order-district">District</Label>
               <Select
                 value={district || null}
                 onValueChange={(value) => {
@@ -231,7 +237,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="custom-order-thana">{copy.thanaLabel}</Label>
+              <Label htmlFor="custom-order-thana">Thana / Upazila</Label>
               <Select
                 value={thana || null}
                 onValueChange={(value) => setThana(value ?? "")}
@@ -251,7 +257,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
               </Select>
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="custom-order-address">{copy.addressLabel}</Label>
+              <Label htmlFor="custom-order-address">Full address</Label>
               <Input
                 id="custom-order-address"
                 value={address}
@@ -261,7 +267,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="custom-order-note">{copy.noteLabel}</Label>
+              <Label htmlFor="custom-order-note">Delivery note (optional)</Label>
               <Input
                 id="custom-order-note"
                 value={note}
@@ -270,7 +276,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="custom-order-zone">{copy.deliveryZoneLabel}</Label>
+              <Label htmlFor="custom-order-zone">Delivery area</Label>
               <Select
                 value={deliveryZone}
                 items={deliveryZoneItems}
@@ -284,8 +290,8 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="dhaka">{copy.dhaka}</SelectItem>
-                  <SelectItem value="outside_dhaka">{copy.outsideDhaka}</SelectItem>
+                  <SelectItem value="dhaka">Dhaka</SelectItem>
+                  <SelectItem value="outside_dhaka">Outside Dhaka</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -296,29 +302,31 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                 onChange={(event) => setOffersOptIn(event.currentTarget.checked)}
                 className="size-4 rounded border-input"
               />
-              <span>{copy.offersOptInLabel}</span>
+              <span>Customer opted in for offers</span>
             </label>
           </div>
 
           <div className="space-y-4 rounded-lg border border-border p-4">
             <div>
-              <h3 className="text-base font-semibold">{copy.itemsHeading}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{copy.searchHint}</p>
+              <h3 className="text-base font-semibold">Order items</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Search the active catalog, open a product, then choose a variant.
+              </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="custom-order-product-search">{copy.productSearchLabel}</Label>
+              <Label htmlFor="custom-order-product-search">Find products</Label>
               <Input
                 id="custom-order-product-search"
                 value={productSearch}
                 onChange={(event) => setProductSearch(event.currentTarget.value)}
-                placeholder={copy.productSearchPlaceholder}
+                placeholder="Search active products by name"
                 autoComplete="off"
               />
             </div>
 
             {productSearch.trim() && autocomplete.isPending ? (
-              <p className="text-sm text-muted-foreground">{copy.searching}</p>
+              <p className="text-sm text-muted-foreground">Searching...</p>
             ) : null}
             {autocomplete.isError ? (
               <p role="alert" className="text-sm text-destructive">
@@ -353,20 +361,20 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
             {autocomplete.data &&
             autocomplete.data.items.length === 0 &&
             productSearch.trim() ? (
-              <p className="text-sm text-muted-foreground">{copy.noProductResults}</p>
+              <p className="text-sm text-muted-foreground">No matching active products found.</p>
             ) : null}
             {!productSearch.trim() && !selectedSlug ? (
-              <p className="text-sm text-muted-foreground">{copy.selectProduct}</p>
+              <p className="text-sm text-muted-foreground">Select product to load variants</p>
             ) : null}
 
             {selectedSlug ? (
               <div className="space-y-3 rounded-md bg-muted/40 p-3">
                 {productDetail.isPending ? (
-                  <p className="text-sm text-muted-foreground">{copy.loadingVariants}</p>
+                  <p className="text-sm text-muted-foreground">Loading variants...</p>
                 ) : null}
                 {productDetail.isError ? (
                   <p role="alert" className="text-sm text-destructive">
-                    {copy.variantsUnavailable}
+                    Could not load variants for this product.
                   </p>
                 ) : null}
                 {productDetail.data ? (
@@ -374,14 +382,14 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                     <p className="text-sm font-medium">{productDetail.data.name}</p>
                     <div className="grid gap-3 sm:grid-cols-[1fr_120px_auto] sm:items-end">
                       <div className="space-y-2">
-                        <Label htmlFor="custom-order-variant">{copy.variantLabel}</Label>
+                        <Label htmlFor="custom-order-variant">Variant</Label>
                         <Select
                           value={selectedVariantId || null}
                           items={variantItems}
                           onValueChange={(value) => setSelectedVariantId(value ?? "")}
                         >
                           <SelectTrigger id="custom-order-variant">
-                            <SelectValue placeholder={copy.chooseVariant} />
+                            <SelectValue placeholder="Choose a variant" />
                           </SelectTrigger>
                           <SelectContent>
                             {variantItems.map((item) => (
@@ -393,7 +401,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="custom-order-quantity">{copy.quantityLabel}</Label>
+                        <Label htmlFor="custom-order-quantity">Quantity</Label>
                         <Input
                           id="custom-order-quantity"
                           type="number"
@@ -409,12 +417,12 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                         disabled={!selectedVariant}
                         onClick={handleAddItem}
                       >
-                        {copy.addItem}
+                        Add item
                       </Button>
                     </div>
                     {selectedVariant ? (
                       <p className="text-xs text-muted-foreground">
-                        {copy.unitPrice}: {formatBdt(selectedVariant.price)}
+                        Unit price: {formatBdt(selectedVariant.price)}
                       </p>
                     ) : null}
                   </>
@@ -430,7 +438,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
 
             {lines.length === 0 ? (
               <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-                {copy.emptyItems}
+                Add at least one variant to the order.
               </p>
             ) : (
               <ul className="divide-y divide-border rounded-md border border-border">
@@ -455,7 +463,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                         )
                       }
                     >
-                      {copy.removeItem}
+                      Remove
                     </Button>
                   </li>
                 ))}
@@ -471,10 +479,10 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={createOrder.isPending}>
-              {createOrder.isPending ? copy.submitting : copy.submit}
+              {createOrder.isPending ? "Creating order..." : "Create order"}
             </Button>
             <Button type="button" variant="outline" onClick={onCancel}>
-              {copy.cancel}
+              Cancel
             </Button>
           </div>
         </form>

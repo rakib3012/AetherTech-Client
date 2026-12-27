@@ -3,11 +3,10 @@ import { redirect } from "next/navigation";
 
 import { AdminLoginComponent } from "@/Components/AdminAuthComponents/AdminLoginComponent";
 import { getServerAdminSession } from "@/lib/api/server/adminAuth";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
-  title: en.adminAuth.loginTitle,
-  description: en.adminAuth.loginSubtitle,
+  title: "Admin sign in",
+  description: "Authorized AetherTech staff only.",
   robots: {
     index: false,
     follow: false,

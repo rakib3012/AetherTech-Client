@@ -34,7 +34,6 @@ import {
   useGetCatalogBrands,
   useGetCatalogCategories,
 } from "@/lib/hooks/api/adminProducts";
-import { en } from "@/lib/i18n/en";
 
 const PRODUCT_ACTIVE_FILTER_ITEMS: Record<
   "all" | "active" | "inactive",
@@ -165,9 +164,12 @@ export function AdminProductsListComponent({
       <Card>
         <CardHeader>
           <CardTitle>
-            <h1>{en.adminAuth.forbiddenTitle}</h1>
+            <h1>Access denied</h1>
           </CardTitle>
-          <CardDescription>{en.adminAuth.forbiddenDescription}</CardDescription>
+          <CardDescription>
+            Your current role does not have permission to view this admin
+            section.
+          </CardDescription>
         </CardHeader>
       </Card>
     );

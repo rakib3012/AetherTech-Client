@@ -14,7 +14,6 @@ import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useAdminLogin } from "@/lib/hooks/api/adminAuth/login";
 import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
-import { en } from "@/lib/i18n/en";
 import {
   adminLoginSchema,
   getSafeAdminRedirect,
@@ -54,7 +53,7 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
         email: values.email.trim(),
         password: values.password,
       });
-      toast.success(en.adminAuth.loginSuccess);
+      toast.success("Welcome back to AetherTech Admin.");
       router.replace(getSafeAdminRedirect(nextPath));
       router.refresh();
     } catch (error) {
@@ -65,10 +64,12 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
         if (error.fieldErrors.password) {
           setError("password", { message: error.fieldErrors.password });
         }
-        setFormError(error.detail || en.errors.unexpected);
+        setFormError(
+          error.detail || "An unexpected error occurred. Please try again.",
+        );
         return;
       }
-      setFormError(en.errors.unexpected);
+      setFormError("An unexpected error occurred. Please try again.");
     }
   };
 
@@ -88,7 +89,9 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
             size={18}
             className="mt-0.5 shrink-0"
           />
-          <span>{en.adminAuth.expiredBanner}</span>
+          <span>
+            Your admin session expired or was signed out. Please sign in again.
+          </span>
         </div>
       ) : null}
 
@@ -107,12 +110,12 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="admin-email">{en.adminAuth.emailLabel}</Label>
+        <Label htmlFor="admin-email">Work email</Label>
         <Input
           id="admin-email"
           type="email"
           autoComplete="email"
-          placeholder={en.adminAuth.emailPlaceholder}
+          placeholder="admin@aethertech.local"
           aria-invalid={Boolean(errors.email)}
           disabled={isPending}
           {...register("email")}
@@ -123,12 +126,12 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="admin-password">{en.adminAuth.passwordLabel}</Label>
+        <Label htmlFor="admin-password">Password</Label>
         <Input
           id="admin-password"
           type="password"
           autoComplete="current-password"
-          placeholder={en.adminAuth.passwordPlaceholder}
+          placeholder="Enter your password"
           aria-invalid={Boolean(errors.password)}
           disabled={isPending}
           {...register("password")}
@@ -144,7 +147,7 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
         disabled={!isHydrated || isPending}
         className="mt-1 w-full"
       >
-        {isPending ? en.adminAuth.loggingInButton : en.adminAuth.loginButton}
+        {isPending ? "Signing in..." : "Sign in to admin"}
       </Button>
     </form>
   );

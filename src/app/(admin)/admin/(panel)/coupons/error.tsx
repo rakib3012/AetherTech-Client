@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/Components/ui/button";
-import { en } from "@/lib/i18n/en";
 
 export default function AdminCouponsError({
   reset,
@@ -14,10 +13,10 @@ export default function AdminCouponsError({
       role="alert"
       className="mx-auto max-w-lg space-y-4 rounded-lg border border-border bg-card p-6"
     >
-      <h1 className="text-xl font-semibold">{en.common.somethingWentWrong}</h1>
-      <p className="text-sm text-muted-foreground">{en.adminCoupons.loadError}</p>
+      <h1 className="text-xl font-semibold">Something went wrong</h1>
+      <p className="text-sm text-muted-foreground">Could not load coupons. Please try again.</p>
       <Button type="button" onClick={reset}>
-        {en.common.retry}
+        Try again
       </Button>
     </section>
   );

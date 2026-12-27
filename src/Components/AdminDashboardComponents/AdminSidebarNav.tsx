@@ -14,7 +14,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { en } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
 
 interface AdminSidebarNavProps {
@@ -76,19 +75,19 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
   const primaryItems: SidebarNavItem[] = [
     {
       href: "/admin",
-      label: en.nav.adminDashboard,
+      label: "Overview",
       icon: DashboardSquare01Icon,
       visible: true,
     },
     {
       href: "/admin/orders",
-      label: en.nav.adminOrders,
+      label: "Orders",
       icon: ClipboardListIcon,
       visible: permissions.includes("order:view"),
     },
     {
       href: "/admin/products",
-      label: en.nav.adminProducts,
+      label: "Products",
       icon: Folder01Icon,
       visible: canViewProducts,
     },
@@ -118,49 +117,49 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
   const secondaryItems: SidebarNavItem[] = [
     {
       href: "/admin/categories",
-      label: en.nav.adminCategories,
+      label: "Categories",
       icon: Folder01Icon,
       visible: canManageCatalog,
     },
     {
       href: "/admin/brands",
-      label: en.nav.adminBrands,
+      label: "Brands",
       icon: Folder01Icon,
       visible: canManageCatalog,
     },
     {
       href: "/admin/attributes",
-      label: en.nav.adminAttributes,
+      label: "Attributes",
       icon: Folder01Icon,
       visible: canManageCatalog,
     },
     {
       href: "/admin/collections",
-      label: en.nav.adminCollections,
+      label: "Collections",
       icon: Folder01Icon,
       visible: canManageCatalog,
     },
     {
       href: "/admin/coupons",
-      label: en.nav.adminCoupons,
+      label: "Coupons",
       icon: ClipboardListIcon,
       visible: permissions.includes("coupon:manage"),
     },
     {
       href: "/admin/cms",
-      label: en.nav.adminCms,
+      label: "CMS",
       icon: Folder01Icon,
       visible: permissions.includes("cms:manage"),
     },
     {
       href: "/admin/users",
-      label: en.nav.adminUsers,
+      label: "Staff Users",
       icon: UserGroupIcon,
       visible: canAccessUsers,
     },
     {
       href: "/admin/settings",
-      label: en.nav.adminSettings,
+      label: "Settings",
       icon: Settings01Icon,
       visible: permissions.includes("settings:manage"),
     },
@@ -215,7 +214,7 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
           >
             <span className="flex items-center gap-3">
               <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>{en.nav.adminInventory}</span>
+              <span>Inventory</span>
             </span>
             <ChevronDown
               aria-hidden="true"
@@ -260,7 +259,7 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
         className="flex shrink-0 cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
       >
         <HugeiconsIcon icon={Audit01Icon} size={18} />
-        <span>{en.nav.adminAuditLogs}</span>
+        <span>Audit Logs</span>
       </span>
     </nav>
   );

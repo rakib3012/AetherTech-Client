@@ -26,7 +26,6 @@ import {
   useAdminOrdersCsvExport,
   useUpdateAdminOrderStatus,
 } from "@/lib/hooks/api/adminOrders";
-import { en } from "@/lib/i18n/en";
 import {
   formatBdt,
   formatDhakaDateTime,
@@ -46,7 +45,18 @@ interface AdminOrdersComponentProps {
   initialStatus?: StatusTab;
 }
 
-const copy = en.adminOrders;
+const STATUS_LABELS: Record<AdminOrderStatus, string> = {
+  Pending: "Pending",
+  Confirmed: "Confirmed",
+  Hold: "Hold",
+  "Sent to courier": "Sent to courier",
+  Shipped: "Shipped",
+  Delivered: "Delivered",
+  Returned: "Returned",
+  Cancelled: "Cancelled",
+  Fake: "Fake",
+};
+
 const PAGE_SIZE = 20;
 
 export function AdminOrdersComponent({
@@ -97,7 +107,7 @@ export function AdminOrdersComponent({
   if (!canView) {
     return (
       <section role="alert" className="rounded-lg border border-border bg-card p-6">
-        <h1 className="text-xl font-semibold">{copy.title}</h1>
+        <h1 className="text-xl font-semibold">Orders</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           You do not have permission to view orders.
         </p>
@@ -112,13 +122,15 @@ export function AdminOrdersComponent({
   if (orders.isError || !orders.data) {
     return (
       <section role="alert" className="space-y-4 rounded-lg border border-destructive/30 p-6">
-        <h1 className="text-xl font-semibold">{copy.loadError}</h1>
-        <p className="text-sm text-muted-foreground">{copy.loadErrorDescription}</p>
+        <h1 className="text-xl font-semibold">
+          Orders could not be loaded. Please try again.
+        </h1>
+        <p className="text-sm text-muted-foreground">Please try again.</p>
         <Button
           variant="outline"
           onClick={() => void queryClient.invalidateQueries({ queryKey: ["admin-orders"] })}
         >
-          {copy.retry}
+          Try again
         </Button>
       </section>
     );
@@ -172,7 +184,7 @@ export function AdminOrdersComponent({
     try {
       triggerDownload(await exportCsv.mutateAsync(params));
     } catch (error) {
-      setActionError(error instanceof ApiError ? error.detail : copy.exportError);
+      setActionError(error instanceof ApiError ? error.detail : "Could not export orders.");
     }
   };
 
@@ -188,10 +200,16 @@ export function AdminOrdersComponent({
       });
       if (target === "Confirmed" && updated.status === "Hold") {
         const note = updated.timeline[updated.timeline.length - 1]?.note;
-        setStatusNotice(note ? `${copy.detail.stockHoldNotice} ${note}` : copy.detail.stockHoldNotice);
+        setStatusNotice(
+          note
+            ? `Stock was not available, so the order stayed in Hold. ${note}`
+            : "Stock was not available, so the order stayed in Hold.",
+        );
       }
     } catch (error) {
-      setActionError(error instanceof ApiError ? error.detail : copy.statusUpdateError);
+      setActionError(
+        error instanceof ApiError ? error.detail : "Could not change the order status.",
+      );
     } finally {
       setUpdatingOrderId(null);
     }
@@ -225,8 +243,10 @@ export function AdminOrdersComponent({
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{copy.title}</h1>
-          <p className="text-sm text-muted-foreground">{copy.subtitle}</p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Orders</h1>
+          <p className="text-sm text-muted-foreground">
+            View, confirm, hold, cancel, export and print orders by store rules.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canCreateCustom ? (
@@ -234,7 +254,7 @@ export function AdminOrdersComponent({
               variant={showCustomForm ? "secondary" : "default"}
               onClick={() => setShowCustomForm((current) => !current)}
             >
-              {showCustomForm ? copy.closeCustomOrder : copy.customOrderToggle}
+              {showCustomForm ? "Close" : "Custom order"}
             </Button>
           ) : null}
           {canExport ? (
@@ -244,10 +264,10 @@ export function AdminOrdersComponent({
               onClick={() => void handleExport()}
             >
               {exportCsv.isPending
-                ? copy.exportingCsv
+                ? "Preparing CSV..."
                 : selectedIds.size > 0
-                  ? `${copy.exportSelected} (${selectedIds.size})`
-                  : copy.exportCsv}
+                  ? `Export selected (${selectedIds.size})`
+                  : "Export CSV"}
             </Button>
           ) : null}
         </div>
@@ -262,7 +282,7 @@ export function AdminOrdersComponent({
         />
       ) : null}
 
-      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={copy.statusesLabel}>
+      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Order status">
         {(["all", ...ORDER_STATUSES] as const).map((status) => {
           const isActive = activeStatus === status;
           return (
@@ -283,7 +303,7 @@ export function AdminOrdersComponent({
                   : "border-border bg-card text-foreground hover:bg-muted"
               }`}
             >
-              {status === "all" ? copy.allStatuses : copy.statusLabels[status]}
+              {status === "all" ? "All" : STATUS_LABELS[status]}
             </button>
           );
         })}
@@ -304,17 +324,17 @@ export function AdminOrdersComponent({
         <CardHeader className="gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-wrap items-end gap-4">
             <div className="w-full sm:w-72">
-              <Label htmlFor="orders-search">{copy.searchLabel}</Label>
+              <Label htmlFor="orders-search">Search orders</Label>
               <Input
                 id="orders-search"
                 className="mt-1"
                 value={search}
                 onChange={(event) => setSearch(event.currentTarget.value)}
-                placeholder={copy.searchPlaceholder}
+                placeholder="Order number, name or phone"
               />
             </div>
             <div className="w-full sm:w-44">
-              <Label htmlFor="orders-product-filter">{copy.productFilterLabel}</Label>
+              <Label htmlFor="orders-product-filter">Product filter</Label>
               <div className="mt-1 flex gap-2">
                 <Input
                   id="orders-product-filter"
@@ -328,10 +348,10 @@ export function AdminOrdersComponent({
                       handleApplyProductFilter();
                     }
                   }}
-                  placeholder={copy.productFilterPlaceholder}
+                  placeholder="Product ID"
                 />
                 <Button type="button" variant="outline" onClick={handleApplyProductFilter}>
-                  {copy.applyFilter}
+                  Apply
                 </Button>
               </div>
             </div>
@@ -339,7 +359,7 @@ export function AdminOrdersComponent({
           <div className="flex flex-wrap items-center gap-2">
             {selectedIds.size > 0 ? (
               <span className="text-sm text-muted-foreground">
-                {copy.selectedCount(selectedIds.size)}
+                {selectedIds.size} selected
               </span>
             ) : null}
             {appliedProductId !== undefined || debouncedSearch ? (
@@ -354,16 +374,16 @@ export function AdminOrdersComponent({
                   clearSelectionAndResetPage();
                 }}
               >
-                {copy.clearFilters}
+                Clear filters
               </Button>
             ) : null}
-            <span className="text-sm text-muted-foreground">{copy.totalOrders(data.total)}</span>
+            <span className="text-sm text-muted-foreground">{data.total} orders</span>
           </div>
         </CardHeader>
         <CardContent>
           {data.items.length === 0 ? (
             <p className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              {copy.empty}
+              No orders match the current filters.
             </p>
           ) : (
             <>
@@ -374,32 +394,32 @@ export function AdminOrdersComponent({
                       <th scope="col" className="w-10 px-3 py-3">
                         <input
                           type="checkbox"
-                          aria-label={copy.selectAll}
+                          aria-label="Select all orders on this page"
                           checked={allPageSelected}
                           onChange={toggleSelectAllPage}
                           className="size-4 rounded border-input"
                         />
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
-                        {copy.orderNumber}
+                        Order
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
-                        {copy.customer}
+                        Customer
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
-                        {copy.location}
+                        District / Thana
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
-                        {copy.items}
+                        Items
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
-                        {copy.total}
+                        Total
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
-                        {copy.status}
+                        Status
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
-                        {copy.actions}
+                        Actions
                       </th>
                     </tr>
                   </thead>
@@ -416,7 +436,7 @@ export function AdminOrdersComponent({
                           <td className="px-3 py-4">
                             <input
                               type="checkbox"
-                              aria-label={copy.selectOrder(item.order_number)}
+                              aria-label={`Select order ${item.order_number}`}
                               checked={selectedIds.has(item.id)}
                               onChange={() => toggleSelected(item.id)}
                               className="size-4 rounded border-input"
@@ -449,13 +469,13 @@ export function AdminOrdersComponent({
                               {item.cancel_requested &&
                               item.status !== "Cancelled" &&
                               item.status !== "Fake" ? (
-                                <Badge variant="destructive">{copy.cancelRequested}</Badge>
+                                <Badge variant="destructive">Cancel requested</Badge>
                               ) : null}
                             </div>
                             {transitions.length > 0 ? (
                               <Select
                                 value={null}
-                                items={copy.statusLabels}
+                                items={STATUS_LABELS}
                                 disabled={isUpdating}
                                 onValueChange={(value) => {
                                   if (value) {
@@ -467,19 +487,19 @@ export function AdminOrdersComponent({
                                 }}
                               >
                                 <SelectTrigger
-                                  aria-label={`${copy.changeStatus} ${item.order_number}`}
+                                  aria-label={`Change status ${item.order_number}`}
                                   className="mt-2 h-8 min-w-36 px-2 text-xs"
                                 >
                                   <SelectValue
                                     placeholder={
-                                      isUpdating ? copy.updating : copy.statusPlaceholder
+                                      isUpdating ? "Updating..." : "Change status"
                                     }
                                   />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {transitions.map((target) => (
                                     <SelectItem key={target} value={target}>
-                                      {copy.statusLabels[target]}
+                                      {STATUS_LABELS[target]}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -491,7 +511,7 @@ export function AdminOrdersComponent({
                               href={`/admin/orders/${item.id}`}
                               className={buttonVariants({ variant: "outline", size: "sm" })}
                             >
-                              {copy.view}
+                              View
                             </Link>
                           </td>
                         </tr>
@@ -502,7 +522,7 @@ export function AdminOrdersComponent({
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-muted-foreground">
-                  {copy.pageOf(data.page, totalPages)}
+                  Page {data.page} of {totalPages}
                 </p>
                 <div className="flex gap-2">
                   <Button
@@ -515,7 +535,7 @@ export function AdminOrdersComponent({
                       setSelectedIds(new Set());
                     }}
                   >
-                    {copy.previous}
+                    Previous
                   </Button>
                   <Button
                     type="button"
@@ -527,7 +547,7 @@ export function AdminOrdersComponent({
                       setSelectedIds(new Set());
                     }}
                   >
-                    {copy.next}
+                    Next
                   </Button>
                 </div>
               </div>

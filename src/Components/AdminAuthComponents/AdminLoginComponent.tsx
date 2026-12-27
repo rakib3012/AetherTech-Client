@@ -10,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/Components/ui/card";
-import { en } from "@/lib/i18n/en";
 
 interface AdminLoginComponentProps {
   reason?: string;
@@ -26,16 +25,16 @@ export function AdminLoginComponent({ reason, nextPath }: AdminLoginComponentPro
             <HugeiconsIcon icon={LockPasswordIcon} size={24} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            {en.brand.adminTitle}
+            AetherTech Admin
           </h1>
         </div>
 
         <Card className="p-2 shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-xl">
-              <h2>{en.adminAuth.loginTitle}</h2>
+              <h2>Admin sign in</h2>
             </CardTitle>
-            <CardDescription>{en.adminAuth.loginSubtitle}</CardDescription>
+            <CardDescription>Authorized AetherTech staff only.</CardDescription>
           </CardHeader>
           <CardContent className="pt-2">
             <AdminLoginForm reason={reason} nextPath={nextPath} />
@@ -47,7 +46,7 @@ export function AdminLoginComponent({ reason, nextPath }: AdminLoginComponentPro
             href="/"
             className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
-            {en.common.backHome}
+            Back to shop
           </Link>
         </div>
       </div>

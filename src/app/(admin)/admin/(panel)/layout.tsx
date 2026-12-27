@@ -17,12 +17,11 @@ import {
   CardTitle,
 } from "@/Components/ui/card";
 import { getServerAdminSession } from "@/lib/api/server/adminAuth";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
   title: {
-    default: en.brand.adminTitle,
-    template: `%s | ${en.brand.adminTitle}`,
+    default: "AetherTech Admin",
+    template: "%s | AetherTech Admin",
   },
   robots: {
     index: false,
@@ -47,22 +46,24 @@ export default async function AdminPanelLayout({
         <Card className="w-full max-w-md p-2">
           <CardHeader>
             <CardTitle>
-              <h1>{en.common.somethingWentWrong}</h1>
+              <h1>Something went wrong</h1>
             </CardTitle>
-            <CardDescription>{en.errors.network}</CardDescription>
+            <CardDescription>
+              Could not reach the server. Check your connection and try again.
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex items-center gap-3">
             <Link
               href="/admin"
               className={buttonVariants({ variant: "default" })}
             >
-              {en.common.retry}
+              Try again
             </Link>
             <Link
               href="/admin/login"
               className={buttonVariants({ variant: "outline" })}
             >
-              {en.common.goToLogin}
+              Go to login
             </Link>
           </CardContent>
         </Card>
@@ -80,7 +81,7 @@ export default async function AdminPanelLayout({
             <HugeiconsIcon icon={Shield01Icon} size={18} />
           </div>
           <span className="text-base font-semibold tracking-tight text-sidebar-foreground">
-            {en.brand.adminTitle}
+            AetherTech Admin
           </span>
         </div>
 

@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 import { ApiError } from "@/lib/api/client";
 import { useAdminLogout } from "@/lib/hooks/api/adminAuth/logout";
-import { en } from "@/lib/i18n/en";
 
 const THEME_STORAGE_KEY = "aethertech-theme";
 
@@ -45,19 +44,21 @@ export function AdminTopBarMenu({ name, role }: AdminTopBarMenuProps) {
   async function handleLogout() {
     try {
       await logoutAdmin();
-      toast.success(en.adminAuth.logoutSuccess);
+      toast.success("Signed out of admin panel.");
       router.push("/admin/login");
       router.refresh();
     } catch (error) {
       if (error instanceof ApiError) {
-        toast.error(error.detail || en.errors.unexpected);
+        toast.error(
+          error.detail || "An unexpected error occurred. Please try again.",
+        );
         if (error.status === 401) {
           router.push("/admin/login?reason=expired");
           router.refresh();
         }
         return;
       }
-      toast.error(en.errors.unexpected);
+      toast.error("An unexpected error occurred. Please try again.");
     }
   }
 
@@ -97,7 +98,7 @@ export function AdminTopBarMenu({ name, role }: AdminTopBarMenuProps) {
               className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-destructive outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-destructive/10 data-highlighted:text-destructive"
             >
               <LogOut className="size-4" aria-hidden="true" />
-              <span>{isPending ? en.common.signingOut : "Log out"}</span>
+              <span>{isPending ? "Signing out..." : "Log out"}</span>
             </Menu.Item>
           </Menu.Popup>
         </Menu.Positioner>

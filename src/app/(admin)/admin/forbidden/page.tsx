@@ -11,11 +11,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/Components/ui/card";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
-  title: en.adminAuth.forbiddenTitle,
-  description: en.adminAuth.forbiddenDescription,
+  title: "Access denied",
+  description:
+    "Your current role does not have permission to view this admin section.",
   robots: {
     index: false,
     follow: false,
@@ -31,16 +31,18 @@ export default function AdminForbiddenPage() {
             <HugeiconsIcon icon={Shield01Icon} size={24} />
           </div>
           <CardTitle className="text-xl">
-            <h1>{en.adminAuth.forbiddenTitle}</h1>
+            <h1>Access denied</h1>
           </CardTitle>
-          <CardDescription>{en.adminAuth.forbiddenDescription}</CardDescription>
+          <CardDescription>
+            Your current role does not have permission to view this admin section.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center gap-3 pt-2">
           <Link href="/admin" className={buttonVariants({ variant: "default" })}>
-            {en.common.backToAdmin}
+            Back to admin dashboard
           </Link>
           <Link href="/admin/login" className={buttonVariants({ variant: "outline" })}>
-            {en.common.goToLogin}
+            Go to login
           </Link>
         </CardContent>
       </Card>

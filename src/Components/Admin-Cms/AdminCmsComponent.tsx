@@ -39,7 +39,6 @@ import { useUpdateBanner } from "@/lib/hooks/api/cms/updateBanner";
 import { useUpdateFaq } from "@/lib/hooks/api/cms/updateFaq";
 import { useUpdatePage } from "@/lib/hooks/api/cms/updatePage";
 import { useUpdateReview } from "@/lib/hooks/api/cms/updateReview";
-import { en } from "@/lib/i18n/en";
 import type { AdminReview, Banner, CmsPage, Faq } from "@/lib/types/cmsTypes";
 import {
   adminReviewFormSchema,
@@ -77,29 +76,33 @@ export function AdminCmsComponent({ permissions }: { permissions: string[] }) {
       <Card>
         <CardHeader>
           <CardTitle>
-            <h1>{en.adminAuth.forbiddenTitle}</h1>
+            <h1>Access denied</h1>
           </CardTitle>
-          <CardDescription>{en.adminAuth.forbiddenDescription}</CardDescription>
+          <CardDescription>
+            Your current role does not have permission to view this admin section.
+          </CardDescription>
         </CardHeader>
       </Card>
     );
   }
 
   const tabs: { id: CmsTab; label: string }[] = [
-    { id: "banners", label: en.adminCms.tabs.banners },
-    { id: "pages", label: en.adminCms.tabs.pages },
-    { id: "faqs", label: en.adminCms.tabs.faqs },
-    { id: "reviews", label: en.adminCms.tabs.reviews },
+    { id: "banners", label: "Banners" },
+    { id: "pages", label: "Pages" },
+    { id: "faqs", label: "FAQs" },
+    { id: "reviews", label: "Reviews" },
   ];
 
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{en.adminCms.title}</h1>
-        <p className="text-sm text-muted-foreground">{en.adminCms.subtitle}</p>
+        <h1 className="text-2xl font-bold tracking-tight">CMS & Reviews</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage storefront banners, static pages, FAQs, and curated product reviews.
+        </p>
       </div>
 
-      <div role="tablist" aria-label={en.adminCms.title} className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="CMS & Reviews" className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
           <Button
             key={tab.id}
@@ -123,8 +126,8 @@ export function AdminCmsComponent({ permissions }: { permissions: string[] }) {
 }
 
 const BANNER_PLACEMENT_ITEMS: Record<BannerFormValues["placement"], string> = {
-  hero: en.adminCms.banners.placementHero,
-  promo: en.adminCms.banners.placementPromo,
+  hero: "Hero",
+  promo: "Promo",
 };
 
 function BannersTab() {
@@ -195,14 +198,14 @@ function BannersTab() {
     try {
       if (editing) {
         await updateBanner.mutateAsync({ bannerId: editing.id, payload });
-        toast.success(en.adminCms.banners.updateSuccess);
+        toast.success("Banner updated.");
       } else {
         await createBanner.mutateAsync(payload);
-        toast.success(en.adminCms.banners.createSuccess);
+        toast.success("Banner created.");
       }
       resetForm();
     } catch (error) {
-      toastApiError(error, en.adminCms.common.saveError);
+      toastApiError(error, "Could not save changes.");
     }
   };
 
@@ -210,9 +213,9 @@ function BannersTab() {
     try {
       await deleteBanner.mutateAsync(id);
       setConfirmDeleteId(null);
-      toast.success(en.adminCms.banners.deleteSuccess);
+      toast.success("Banner deleted.");
     } catch (error) {
-      toastApiError(error, en.adminCms.common.deleteError);
+      toastApiError(error, "Could not delete item.");
     }
   };
 
@@ -221,36 +224,36 @@ function BannersTab() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {editing ? en.adminCms.banners.editTitle : en.adminCms.banners.addTitle}
+            {editing ? "Edit banner" : "Add banner"}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="banner-title">{en.adminCms.banners.titleLabel}</Label>
+                <Label htmlFor="banner-title">Title</Label>
                 <Input id="banner-title" disabled={saving} {...register("title")} />
                 {errors.title?.message ? (
                   <p className="text-xs text-destructive">{errors.title.message}</p>
                 ) : null}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="banner-subtitle">{en.adminCms.banners.subtitleLabel}</Label>
+                <Label htmlFor="banner-subtitle">Subtitle (optional)</Label>
                 <Input id="banner-subtitle" disabled={saving} {...register("subtitle")} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="banner-image-url">{en.adminCms.banners.imageUrlLabel}</Label>
+                <Label htmlFor="banner-image-url">Image URL</Label>
                 <Input id="banner-image-url" disabled={saving} {...register("image_url")} />
                 {errors.image_url?.message ? (
                   <p className="text-xs text-destructive">{errors.image_url.message}</p>
                 ) : null}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="banner-link-url">{en.adminCms.banners.linkUrlLabel}</Label>
+                <Label htmlFor="banner-link-url">Link URL (optional)</Label>
                 <Input id="banner-link-url" disabled={saving} {...register("link_url")} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="banner-placement">{en.adminCms.banners.placementLabel}</Label>
+                <Label htmlFor="banner-placement">Placement</Label>
                 <Controller
                   control={control}
                   name="placement"
@@ -270,10 +273,10 @@ function BannersTab() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="hero">
-                          {en.adminCms.banners.placementHero}
+                          Hero
                         </SelectItem>
                         <SelectItem value="promo">
-                          {en.adminCms.banners.placementPromo}
+                          Promo
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -281,7 +284,7 @@ function BannersTab() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="banner-sort-order">{en.adminCms.banners.sortOrderLabel}</Label>
+                <Label htmlFor="banner-sort-order">Sort order</Label>
                 <Input
                   id="banner-sort-order"
                   type="number"
@@ -298,15 +301,15 @@ function BannersTab() {
                 disabled={saving}
                 {...register("is_active")}
               />
-              <Label htmlFor="banner-is-active">{en.adminCms.banners.isActiveLabel}</Label>
+              <Label htmlFor="banner-is-active">Active</Label>
             </div>
             <div className="flex gap-2">
               <Button type="submit" disabled={saving}>
-                {saving ? en.adminCms.common.saving : en.adminCms.common.save}
+                {saving ? "Saving..." : "Save"}
               </Button>
               {editing ? (
                 <Button type="button" variant="outline" onClick={resetForm}>
-                  {en.adminCms.common.cancel}
+                  Cancel
                 </Button>
               ) : null}
             </div>
@@ -320,10 +323,10 @@ function BannersTab() {
             <Skeleton className="h-28 w-full" />
           ) : bannersQuery.isError ? (
             <p role="alert" className="text-sm text-destructive">
-              {en.adminCms.common.loadError}
+              Could not load data. Please try again.
             </p>
           ) : !bannersQuery.data || bannersQuery.data.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{en.adminCms.banners.empty}</p>
+            <p className="text-sm text-muted-foreground">No banners yet.</p>
           ) : (
             <div className="divide-y divide-border">
               {bannersQuery.data.items.map((banner) => (
@@ -336,9 +339,7 @@ function BannersTab() {
                       <span className="font-medium">{banner.title}</span>
                       <Badge variant="outline">{banner.placement}</Badge>
                       <Badge variant={banner.is_active ? "default" : "secondary"}>
-                        {banner.is_active
-                          ? en.adminCms.common.active
-                          : en.adminCms.common.inactive}
+                        {banner.is_active ? "Active" : "Inactive"}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">{banner.image_url}</p>
@@ -347,7 +348,7 @@ function BannersTab() {
                     {confirmDeleteId === banner.id ? (
                       <>
                         <span className="text-xs text-destructive">
-                          {en.adminCms.banners.confirmDeletePrompt}
+                          Delete this banner?
                         </span>
                         <Button
                           type="button"
@@ -356,7 +357,7 @@ function BannersTab() {
                           disabled={deleteBanner.isPending}
                           onClick={() => handleDelete(banner.id)}
                         >
-                          {en.adminCms.common.confirmDelete}
+                          Confirm delete
                         </Button>
                         <Button
                           type="button"
@@ -364,7 +365,7 @@ function BannersTab() {
                           variant="ghost"
                           onClick={() => setConfirmDeleteId(null)}
                         >
-                          {en.adminCms.common.cancel}
+                          Cancel
                         </Button>
                       </>
                     ) : (
@@ -375,7 +376,7 @@ function BannersTab() {
                           variant="outline"
                           onClick={() => startEdit(banner)}
                         >
-                          {en.adminCms.common.edit}
+                          Edit
                         </Button>
                         <Button
                           type="button"
@@ -383,7 +384,7 @@ function BannersTab() {
                           variant="ghost"
                           onClick={() => setConfirmDeleteId(banner.id)}
                         >
-                          {en.adminCms.common.delete}
+                          Delete
                         </Button>
                       </>
                     )}
@@ -426,14 +427,14 @@ function PagesTab() {
       <Card>
         <CardContent className="space-y-3 pt-6">
           <p role="alert" className="text-sm text-destructive">
-            {en.adminCms.common.loadError}
+            Could not load data. Please try again.
           </p>
           <Button
             type="button"
             variant="outline"
             onClick={() => pagesQuery.refetch()}
           >
-            {en.common.retry}
+            Try again
           </Button>
         </CardContent>
       </Card>
@@ -444,8 +445,8 @@ function PagesTab() {
     <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
       <Card className="h-fit">
         <CardHeader>
-          <CardTitle className="text-base">{en.adminCms.tabs.pages}</CardTitle>
-          <CardDescription>{en.adminCms.pages.selectPrompt}</CardDescription>
+          <CardTitle className="text-base">Pages</CardTitle>
+          <CardDescription>Select a page below to edit its content.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-1.5">
           {slugs.map((slug) => {
@@ -510,9 +511,9 @@ function PageEditorForm({
           is_active: values.is_active,
         },
       });
-      toast.success(en.adminCms.pages.updateSuccess);
+      toast.success("Page saved.");
     } catch (error) {
-      toastApiError(error, en.adminCms.common.saveError);
+      toastApiError(error, "Could not save changes.");
     }
   };
 
@@ -520,13 +521,13 @@ function PageEditorForm({
     <Card>
       <CardHeader>
         <CardTitle>
-          {en.adminCms.pages.editTitle}: <span className="font-mono">/{slug}</span>
+          Edit static page: <span className="font-mono">/{slug}</span>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="cms-page-title">{en.adminCms.pages.titleLabel}</Label>
+            <Label htmlFor="cms-page-title">Page title</Label>
             <Input
               id="cms-page-title"
               disabled={updatePage.isPending}
@@ -538,7 +539,7 @@ function PageEditorForm({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="cms-page-content">{en.adminCms.pages.contentLabel}</Label>
+            <Label htmlFor="cms-page-content">Page content</Label>
             <textarea
               id="cms-page-content"
               rows={10}
@@ -559,11 +560,11 @@ function PageEditorForm({
               disabled={updatePage.isPending}
               {...register("is_active")}
             />
-            <Label htmlFor="cms-page-active">{en.adminCms.pages.isActiveLabel}</Label>
+            <Label htmlFor="cms-page-active">Published</Label>
           </div>
 
           <Button type="submit" disabled={updatePage.isPending}>
-            {updatePage.isPending ? en.adminCms.common.saving : en.adminCms.common.save}
+            {updatePage.isPending ? "Saving..." : "Save"}
           </Button>
         </form>
       </CardContent>
@@ -630,14 +631,14 @@ function FaqsTab() {
     try {
       if (editing) {
         await updateFaq.mutateAsync({ faqId: editing.id, payload });
-        toast.success(en.adminCms.faqs.updateSuccess);
+        toast.success("FAQ updated.");
       } else {
         await createFaq.mutateAsync(payload);
-        toast.success(en.adminCms.faqs.createSuccess);
+        toast.success("FAQ created.");
       }
       resetForm();
     } catch (error) {
-      toastApiError(error, en.adminCms.common.saveError);
+      toastApiError(error, "Could not save changes.");
     }
   };
 
@@ -645,9 +646,9 @@ function FaqsTab() {
     try {
       await deleteFaq.mutateAsync(id);
       setConfirmDeleteId(null);
-      toast.success(en.adminCms.faqs.deleteSuccess);
+      toast.success("FAQ deleted.");
     } catch (error) {
-      toastApiError(error, en.adminCms.common.deleteError);
+      toastApiError(error, "Could not delete item.");
     }
   };
 
@@ -656,13 +657,13 @@ function FaqsTab() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {editing ? en.adminCms.faqs.editTitle : en.adminCms.faqs.addTitle}
+            {editing ? "Edit FAQ" : "Add FAQ"}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor="faq-question">{en.adminCms.faqs.questionLabel}</Label>
+              <Label htmlFor="faq-question">Question</Label>
               <Input id="faq-question" disabled={saving} {...register("question")} />
               {errors.question?.message ? (
                 <p className="text-xs text-destructive">{errors.question.message}</p>
@@ -670,7 +671,7 @@ function FaqsTab() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="faq-answer">{en.adminCms.faqs.answerLabel}</Label>
+              <Label htmlFor="faq-answer">Answer</Label>
               <textarea
                 id="faq-answer"
                 rows={4}
@@ -685,11 +686,11 @@ function FaqsTab() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="faq-category">{en.adminCms.faqs.categoryLabel}</Label>
+                <Label htmlFor="faq-category">Category (optional)</Label>
                 <Input id="faq-category" disabled={saving} {...register("category")} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="faq-sort-order">{en.adminCms.faqs.sortOrderLabel}</Label>
+                <Label htmlFor="faq-sort-order">Sort order</Label>
                 <Input
                   id="faq-sort-order"
                   type="number"
@@ -707,16 +708,16 @@ function FaqsTab() {
                 disabled={saving}
                 {...register("is_active")}
               />
-              <Label htmlFor="faq-is-active">{en.adminCms.faqs.isActiveLabel}</Label>
+              <Label htmlFor="faq-is-active">Active</Label>
             </div>
 
             <div className="flex gap-2">
               <Button type="submit" disabled={saving}>
-                {saving ? en.adminCms.common.saving : en.adminCms.common.save}
+                {saving ? "Saving..." : "Save"}
               </Button>
               {editing ? (
                 <Button type="button" variant="outline" onClick={resetForm}>
-                  {en.adminCms.common.cancel}
+                  Cancel
                 </Button>
               ) : null}
             </div>
@@ -730,10 +731,10 @@ function FaqsTab() {
             <Skeleton className="h-28 w-full" />
           ) : faqsQuery.isError ? (
             <p role="alert" className="text-sm text-destructive">
-              {en.adminCms.common.loadError}
+              Could not load data. Please try again.
             </p>
           ) : !faqsQuery.data || faqsQuery.data.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{en.adminCms.faqs.empty}</p>
+            <p className="text-sm text-muted-foreground">No FAQs yet.</p>
           ) : (
             <div className="divide-y divide-border">
               {faqsQuery.data.items.map((faq) => (
@@ -746,9 +747,7 @@ function FaqsTab() {
                       <span className="font-medium">{faq.question}</span>
                       {faq.category ? <Badge variant="outline">{faq.category}</Badge> : null}
                       <Badge variant={faq.is_active ? "default" : "secondary"}>
-                        {faq.is_active
-                          ? en.adminCms.common.active
-                          : en.adminCms.common.inactive}
+                        {faq.is_active ? "Active" : "Inactive"}
                       </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">{faq.answer}</p>
@@ -757,7 +756,7 @@ function FaqsTab() {
                     {confirmDeleteId === faq.id ? (
                       <>
                         <span className="text-xs text-destructive">
-                          {en.adminCms.faqs.confirmDeletePrompt}
+                          Delete this FAQ?
                         </span>
                         <Button
                           type="button"
@@ -766,7 +765,7 @@ function FaqsTab() {
                           disabled={deleteFaq.isPending}
                           onClick={() => handleDelete(faq.id)}
                         >
-                          {en.adminCms.common.confirmDelete}
+                          Confirm delete
                         </Button>
                         <Button
                           type="button"
@@ -774,7 +773,7 @@ function FaqsTab() {
                           variant="ghost"
                           onClick={() => setConfirmDeleteId(null)}
                         >
-                          {en.adminCms.common.cancel}
+                          Cancel
                         </Button>
                       </>
                     ) : (
@@ -785,7 +784,7 @@ function FaqsTab() {
                           variant="outline"
                           onClick={() => startEdit(faq)}
                         >
-                          {en.adminCms.common.edit}
+                          Edit
                         </Button>
                         <Button
                           type="button"
@@ -793,7 +792,7 @@ function FaqsTab() {
                           variant="ghost"
                           onClick={() => setConfirmDeleteId(faq.id)}
                         >
-                          {en.adminCms.common.delete}
+                          Delete
                         </Button>
                       </>
                     )}
@@ -874,14 +873,14 @@ function ReviewsTab() {
     try {
       if (editing) {
         await updateReview.mutateAsync({ reviewId: editing.id, payload });
-        toast.success(en.adminCms.reviews.updateSuccess);
+        toast.success("Review updated.");
       } else {
         await createReview.mutateAsync(payload);
-        toast.success(en.adminCms.reviews.createSuccess);
+        toast.success("Review created.");
       }
       resetForm();
     } catch (error) {
-      toastApiError(error, en.adminCms.common.saveError);
+      toastApiError(error, "Could not save changes.");
     }
   };
 
@@ -889,9 +888,9 @@ function ReviewsTab() {
     try {
       await deleteReview.mutateAsync(id);
       setConfirmDeleteId(null);
-      toast.success(en.adminCms.reviews.deleteSuccess);
+      toast.success("Review deleted.");
     } catch (error) {
-      toastApiError(error, en.adminCms.common.deleteError);
+      toastApiError(error, "Could not delete item.");
     }
   };
 
@@ -900,7 +899,7 @@ function ReviewsTab() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {editing ? en.adminCms.reviews.editTitle : en.adminCms.reviews.addTitle}
+            {editing ? "Edit review" : "Add review"}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -908,7 +907,7 @@ function ReviewsTab() {
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="review-product-id">
-                  {en.adminCms.reviews.productIdLabel}
+                  Product ID
                 </Label>
                 <Input
                   id="review-product-id"
@@ -923,7 +922,7 @@ function ReviewsTab() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="review-name">{en.adminCms.reviews.nameLabel}</Label>
+                <Label htmlFor="review-name">Reviewer name</Label>
                 <Input id="review-name" disabled={saving} {...register("name")} />
                 {errors.name?.message ? (
                   <p className="text-xs text-destructive">{errors.name.message}</p>
@@ -931,7 +930,7 @@ function ReviewsTab() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="review-rating">{en.adminCms.reviews.ratingLabel}</Label>
+                <Label htmlFor="review-rating">Rating (1–5)</Label>
                 <Input
                   id="review-rating"
                   type="number"
@@ -947,7 +946,9 @@ function ReviewsTab() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="review-order-id">{en.adminCms.reviews.orderIdLabel}</Label>
+              <Label htmlFor="review-order-id">
+                Delivered Order ID (optional, for verified badge)
+              </Label>
               <Input
                 id="review-order-id"
                 type="text"
@@ -961,7 +962,7 @@ function ReviewsTab() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="review-text">{en.adminCms.reviews.textLabel}</Label>
+              <Label htmlFor="review-text">Review text</Label>
               <textarea
                 id="review-text"
                 rows={4}
@@ -982,16 +983,16 @@ function ReviewsTab() {
                 disabled={saving}
                 {...register("is_active")}
               />
-              <Label htmlFor="review-is-active">{en.adminCms.reviews.isActiveLabel}</Label>
+              <Label htmlFor="review-is-active">Active</Label>
             </div>
 
             <div className="flex gap-2">
               <Button type="submit" disabled={saving}>
-                {saving ? en.adminCms.common.saving : en.adminCms.common.save}
+                {saving ? "Saving..." : "Save"}
               </Button>
               {editing ? (
                 <Button type="button" variant="outline" onClick={resetForm}>
-                  {en.adminCms.common.cancel}
+                  Cancel
                 </Button>
               ) : null}
             </div>
@@ -1005,10 +1006,10 @@ function ReviewsTab() {
             <Skeleton className="h-28 w-full" />
           ) : reviewsQuery.isError ? (
             <p role="alert" className="text-sm text-destructive">
-              {en.adminCms.common.loadError}
+              Could not load data. Please try again.
             </p>
           ) : !reviewsQuery.data || reviewsQuery.data.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{en.adminCms.reviews.empty}</p>
+            <p className="text-sm text-muted-foreground">No reviews yet.</p>
           ) : (
             <div className="divide-y divide-border">
               {reviewsQuery.data.items.map((review) => (
@@ -1025,13 +1026,11 @@ function ReviewsTab() {
                       </span>
                       {review.is_verified_purchase ? (
                         <Badge variant="default">
-                          {en.adminCms.reviews.verifiedBadge}
+                          Verified purchase
                         </Badge>
                       ) : null}
                       <Badge variant={review.is_active ? "outline" : "secondary"}>
-                        {review.is_active
-                          ? en.adminCms.common.active
-                          : en.adminCms.common.inactive}
+                        {review.is_active ? "Active" : "Inactive"}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -1044,7 +1043,7 @@ function ReviewsTab() {
                     {confirmDeleteId === review.id ? (
                       <>
                         <span className="text-xs text-destructive">
-                          {en.adminCms.reviews.confirmDeletePrompt}
+                          Delete this review?
                         </span>
                         <Button
                           type="button"
@@ -1053,7 +1052,7 @@ function ReviewsTab() {
                           disabled={deleteReview.isPending}
                           onClick={() => handleDelete(review.id)}
                         >
-                          {en.adminCms.common.confirmDelete}
+                          Confirm delete
                         </Button>
                         <Button
                           type="button"
@@ -1061,7 +1060,7 @@ function ReviewsTab() {
                           variant="ghost"
                           onClick={() => setConfirmDeleteId(null)}
                         >
-                          {en.adminCms.common.cancel}
+                          Cancel
                         </Button>
                       </>
                     ) : (
@@ -1072,7 +1071,7 @@ function ReviewsTab() {
                           variant="outline"
                           onClick={() => startEdit(review)}
                         >
-                          {en.adminCms.common.edit}
+                          Edit
                         </Button>
                         <Button
                           type="button"
@@ -1080,7 +1079,7 @@ function ReviewsTab() {
                           variant="ghost"
                           onClick={() => setConfirmDeleteId(review.id)}
                         >
-                          {en.adminCms.common.delete}
+                          Delete
                         </Button>
                       </>
                     )}
