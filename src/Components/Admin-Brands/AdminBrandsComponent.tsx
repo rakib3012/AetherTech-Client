@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { AdminModal } from "@/Components/ui/admin-modal";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -85,96 +86,86 @@ function BrandFormCard({
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{editingBrand ? "Edit Brand" : "Create Brand"}</CardTitle>
-        <CardDescription>
-          Leave slug blank to auto-generate it from the brand name.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="brand-name">Name</Label>
-              <Input
-                id="brand-name"
-                placeholder="e.g. ASUS"
-                disabled={saving}
-                {...register("name")}
-              />
-              {errors.name?.message ? (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
-              ) : null}
-            </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="brand-name">Name</Label>
+          <Input
+            id="brand-name"
+            placeholder="e.g. ASUS"
+            disabled={saving}
+            {...register("name")}
+          />
+          {errors.name?.message ? (
+            <p className="text-xs text-destructive">{errors.name.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="brand-slug">Slug (optional)</Label>
-              <Input
-                id="brand-slug"
-                placeholder="asus"
-                disabled={saving}
-                {...register("slug")}
-              />
-              {errors.slug?.message ? (
-                <p className="text-xs text-destructive">{errors.slug.message}</p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="brand-slug">Slug (optional)</Label>
+          <Input
+            id="brand-slug"
+            placeholder="asus"
+            disabled={saving}
+            {...register("slug")}
+          />
+          {errors.slug?.message ? (
+            <p className="text-xs text-destructive">{errors.slug.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="brand-image-url">Logo URL (optional)</Label>
-              <Input
-                id="brand-image-url"
-                placeholder="https://cdn.example.com/brands/asus.png"
-                disabled={saving}
-                {...register("image_url")}
-              />
-              {errors.image_url?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.image_url.message}
-                </p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="brand-image-url">Logo URL (optional)</Label>
+          <Input
+            id="brand-image-url"
+            placeholder="https://cdn.example.com/brands/asus.png"
+            disabled={saving}
+            {...register("image_url")}
+          />
+          {errors.image_url?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.image_url.message}
+            </p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="brand-sort-order">Sort Order</Label>
-              <Input
-                id="brand-sort-order"
-                type="text"
-                inputMode="numeric"
-                disabled={saving}
-                {...register("sort_order")}
-              />
-              {errors.sort_order?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.sort_order.message}
-                </p>
-              ) : null}
-            </div>
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="brand-sort-order">Sort Order</Label>
+          <Input
+            id="brand-sort-order"
+            type="text"
+            inputMode="numeric"
+            disabled={saving}
+            {...register("sort_order")}
+          />
+          {errors.sort_order?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.sort_order.message}
+            </p>
+          ) : null}
+        </div>
+      </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              id="brand-is-active"
-              type="checkbox"
-              className="size-4 accent-primary"
-              disabled={saving}
-              {...register("is_active")}
-            />
-            <Label htmlFor="brand-is-active">Active in storefront</Label>
-          </div>
+      <div className="flex items-center gap-2">
+        <input
+          id="brand-is-active"
+          type="checkbox"
+          className="size-4 accent-primary"
+          disabled={saving}
+          {...register("is_active")}
+        />
+        <Label htmlFor="brand-is-active">Active in storefront</Label>
+      </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save Brand"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Save Brand"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -321,7 +312,12 @@ export function AdminBrandsComponent({
         </Button>
       </div>
 
-      {formOpen ? (
+      <AdminModal
+        open={formOpen}
+        onClose={closeForm}
+        title={editingBrand ? "Edit Brand" : "Create Brand"}
+        description="Leave slug blank to auto-generate it from the brand name."
+      >
         <BrandFormCard
           key={editingBrand ? `edit-${editingBrand.id}` : "create"}
           editingBrand={editingBrand}
@@ -329,7 +325,7 @@ export function AdminBrandsComponent({
           onSubmit={handleFormSubmit}
           onCancel={closeForm}
         />
-      ) : null}
+      </AdminModal>
 
       <Card>
         <CardContent className="space-y-4 pt-6">

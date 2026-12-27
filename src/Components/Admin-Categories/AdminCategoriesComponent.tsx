@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { AdminModal } from "@/Components/ui/admin-modal";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -108,136 +109,124 @@ function CategoryFormCard({
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {editingCategory ? "Edit Category" : "Create Category"}
-        </CardTitle>
-        <CardDescription>
-          Leave slug blank to auto-generate it from the category name.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="category-name">Name</Label>
-              <Input
-                id="category-name"
-                placeholder="e.g. Gaming Laptops"
-                disabled={saving}
-                {...register("name")}
-              />
-              {errors.name?.message ? (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
-              ) : null}
-            </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="category-name">Name</Label>
+          <Input
+            id="category-name"
+            placeholder="e.g. Gaming Laptops"
+            disabled={saving}
+            {...register("name")}
+          />
+          {errors.name?.message ? (
+            <p className="text-xs text-destructive">{errors.name.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="category-slug">Slug (optional)</Label>
-              <Input
-                id="category-slug"
-                placeholder="gaming-laptops"
-                disabled={saving}
-                {...register("slug")}
-              />
-              {errors.slug?.message ? (
-                <p className="text-xs text-destructive">{errors.slug.message}</p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="category-slug">Slug (optional)</Label>
+          <Input
+            id="category-slug"
+            placeholder="gaming-laptops"
+            disabled={saving}
+            {...register("slug")}
+          />
+          {errors.slug?.message ? (
+            <p className="text-xs text-destructive">{errors.slug.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="category-parent">Parent Category</Label>
-              <Select
-                value={selectedParentId || "__none__"}
-                items={parentItems}
-                disabled={saving}
-                onValueChange={(value) =>
-                  setValue(
-                    "parent_id",
-                    !value || value === "__none__" ? "" : value,
-                    {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    },
-                  )
-                }
-              >
-                <SelectTrigger
-                  id="category-parent"
-                  aria-invalid={Boolean(errors.parent_id)}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {parentItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.parent_id?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.parent_id.message}
-                </p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="category-parent">Parent Category</Label>
+          <Select
+            value={selectedParentId || "__none__"}
+            items={parentItems}
+            disabled={saving}
+            onValueChange={(value) =>
+              setValue(
+                "parent_id",
+                !value || value === "__none__" ? "" : value,
+                {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                },
+              )
+            }
+          >
+            <SelectTrigger
+              id="category-parent"
+              aria-invalid={Boolean(errors.parent_id)}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {parentItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {errors.parent_id?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.parent_id.message}
+            </p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="category-sort-order">Sort Order</Label>
-              <Input
-                id="category-sort-order"
-                type="text"
-                inputMode="numeric"
-                disabled={saving}
-                {...register("sort_order")}
-              />
-              {errors.sort_order?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.sort_order.message}
-                </p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="category-sort-order">Sort Order</Label>
+          <Input
+            id="category-sort-order"
+            type="text"
+            inputMode="numeric"
+            disabled={saving}
+            {...register("sort_order")}
+          />
+          {errors.sort_order?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.sort_order.message}
+            </p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="category-image-url">Image URL (optional)</Label>
-              <Input
-                id="category-image-url"
-                placeholder="https://cdn.example.com/categories/laptops.webp"
-                disabled={saving}
-                {...register("image_url")}
-              />
-              {errors.image_url?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.image_url.message}
-                </p>
-              ) : null}
-            </div>
-          </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="category-image-url">Image URL (optional)</Label>
+          <Input
+            id="category-image-url"
+            placeholder="https://cdn.example.com/categories/laptops.webp"
+            disabled={saving}
+            {...register("image_url")}
+          />
+          {errors.image_url?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.image_url.message}
+            </p>
+          ) : null}
+        </div>
+      </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              id="category-is-active"
-              type="checkbox"
-              className="size-4 accent-primary"
-              disabled={saving}
-              {...register("is_active")}
-            />
-            <Label htmlFor="category-is-active">Active in storefront</Label>
-          </div>
+      <div className="flex items-center gap-2">
+        <input
+          id="category-is-active"
+          type="checkbox"
+          className="size-4 accent-primary"
+          disabled={saving}
+          {...register("is_active")}
+        />
+        <Label htmlFor="category-is-active">Active in storefront</Label>
+      </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save Category"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Save Category"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -398,7 +387,12 @@ export function AdminCategoriesComponent({
         </Button>
       </div>
 
-      {formOpen ? (
+      <AdminModal
+        open={formOpen}
+        onClose={closeForm}
+        title={editingCategory ? "Edit Category" : "Create Category"}
+        description="Leave slug blank to auto-generate it from the category name."
+      >
         <CategoryFormCard
           key={editingCategory ? `edit-${editingCategory.id}` : "create"}
           editingCategory={editingCategory}
@@ -407,7 +401,7 @@ export function AdminCategoriesComponent({
           onSubmit={handleFormSubmit}
           onCancel={closeForm}
         />
-      ) : null}
+      </AdminModal>
 
       <Card>
         <CardContent className="space-y-4 pt-6">

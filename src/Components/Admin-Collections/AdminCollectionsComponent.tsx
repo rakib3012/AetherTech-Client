@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
+import { AdminModal } from "@/Components/ui/admin-modal";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -182,111 +183,102 @@ function CollectionFormCard({
   const saving = createCollection.isPending || updateCollection.isPending;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">
-          {editing ? `Edit collection: ${editing.name}` : "Create collection"}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="col-name">Name *</Label>
-              <Input id="col-name" {...register("name")} />
-              {errors.name ? (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
-              ) : null}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="col-slug">Slug</Label>
-              <Input
-                id="col-slug"
-                placeholder="Auto-generated if left blank"
-                {...register("slug")}
-              />
-            </div>
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="col-banner">Banner URL</Label>
-              <Input
-                id="col-banner"
-                placeholder="https://..."
-                {...register("banner_url")}
-              />
-            </div>
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="col-desc">Description</Label>
-              <textarea
-                id="col-desc"
-                rows={3}
-                {...register("description")}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="col-starts">Starts at</Label>
-              <Input
-                id="col-starts"
-                type="datetime-local"
-                {...register("starts_at")}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="col-ends">Ends at</Label>
-              <Input id="col-ends" type="datetime-local" {...register("ends_at")} />
-              {errors.ends_at ? (
-                <p className="text-xs text-destructive">{errors.ends_at.message}</p>
-              ) : null}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="col-home-pos">Home order</Label>
-              <Input
-                id="col-home-pos"
-                type="number"
-                min={0}
-                {...register("home_position")}
-              />
-              {errors.home_position ? (
-                <p className="text-xs text-destructive">
-                  {errors.home_position.message}
-                </p>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap items-end gap-6 pb-2">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" {...register("is_active")} />
-                Active
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" {...register("show_on_home")} />
-                Show on homepage
-              </label>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="col-seo-title">SEO title</Label>
-              <Input id="col-seo-title" {...register("seo_title")} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="col-seo-desc">SEO description</Label>
-              <Input id="col-seo-desc" {...register("seo_description")} />
-            </div>
-          </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="col-name">Name *</Label>
+          <Input id="col-name" {...register("name")} />
+          {errors.name ? (
+            <p className="text-xs text-destructive">{errors.name.message}</p>
+          ) : null}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="col-slug">Slug</Label>
+          <Input
+            id="col-slug"
+            placeholder="Auto-generated if left blank"
+            {...register("slug")}
+          />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="col-banner">Banner URL</Label>
+          <Input
+            id="col-banner"
+            placeholder="https://..."
+            {...register("banner_url")}
+          />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="col-desc">Description</Label>
+          <textarea
+            id="col-desc"
+            rows={3}
+            {...register("description")}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="col-starts">Starts at</Label>
+          <Input
+            id="col-starts"
+            type="datetime-local"
+            {...register("starts_at")}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="col-ends">Ends at</Label>
+          <Input id="col-ends" type="datetime-local" {...register("ends_at")} />
+          {errors.ends_at ? (
+            <p className="text-xs text-destructive">{errors.ends_at.message}</p>
+          ) : null}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="col-home-pos">Home order</Label>
+          <Input
+            id="col-home-pos"
+            type="number"
+            min={0}
+            {...register("home_position")}
+          />
+          {errors.home_position ? (
+            <p className="text-xs text-destructive">
+              {errors.home_position.message}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-end gap-6 pb-2">
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" {...register("is_active")} />
+            Active
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" {...register("show_on_home")} />
+            Show on homepage
+          </label>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="col-seo-title">SEO title</Label>
+          <Input id="col-seo-title" {...register("seo_title")} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="col-seo-desc">SEO description</Label>
+          <Input id="col-seo-desc" {...register("seo_description")} />
+        </div>
+      </div>
 
-          <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={saving}>
-              {saving
-                ? "Saving..."
-                : editing
-                  ? "Save collection"
-                  : "Create collection"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <div className="flex gap-2 pt-2">
+        <Button type="submit" disabled={saving}>
+          {saving
+            ? "Saving..."
+            : editing
+              ? "Save collection"
+              : "Create collection"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -372,88 +364,75 @@ function CollectionProductsEditorInner({
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <div>
-          <CardTitle className="text-base">
-            Manage products — {collection.name}
-          </CardTitle>
-          <CardDescription>
-            Add products and arrange their display order in this collection.
-          </CardDescription>
-        </div>
-        <Button type="button" variant="outline" size="sm" onClick={onClose}>
-          Close panel
-        </Button>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">
-                Assigned products ({selectedProducts.length})
-              </h3>
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                <input
-                  type="checkbox"
-                  checked={sortByNewest}
-                  onChange={(e) => setSortByNewest(e.target.checked)}
-                />
-                Sort by newest on save
-              </label>
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold">
+              Assigned products ({selectedProducts.length})
+            </h3>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={sortByNewest}
+                onChange={(e) => setSortByNewest(e.target.checked)}
+              />
+              Sort by newest on save
+            </label>
+          </div>
+          {selectedProducts.length === 0 ? (
+            <div className="rounded-md border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+              No products assigned yet. Add products from the catalog list.
             </div>
-            {selectedProducts.length === 0 ? (
-              <div className="rounded-md border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-                No products assigned yet. Add products from the catalog list.
-              </div>
-            ) : (
-              <ul className="space-y-2">
-                {selectedProducts.map((product, index) => (
-                  <li
-                    key={product.id}
-                    className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <div className="truncate font-medium">
-                        {index + 1}. {product.name}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {formatMoney(product.price)} · #{product.id}
-                      </div>
+          ) : (
+            <ul className="space-y-2">
+              {selectedProducts.map((product, index) => (
+                <li
+                  key={product.id}
+                  className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate font-medium">
+                      {index + 1}. {product.name}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={index === 0}
-                        onClick={() => moveProduct(index, -1)}
-                      >
-                        Up
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={index === selectedProducts.length - 1}
-                        onClick={() => moveProduct(index, 1)}
-                      >
-                        Down
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeProduct(product.id)}
-                      >
-                        Remove
-                      </Button>
+                    <div className="text-xs text-muted-foreground">
+                      {formatMoney(product.price)} · #{product.id}
                     </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={index === 0}
+                      onClick={() => moveProduct(index, -1)}
+                    >
+                      Up
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={index === selectedProducts.length - 1}
+                      onClick={() => moveProduct(index, 1)}
+                    >
+                      Down
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeProduct(product.id)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
 
+          <div className="flex flex-wrap gap-2">
             <Button
               type="button"
               disabled={assignProducts.isPending}
@@ -461,70 +440,73 @@ function CollectionProductsEditorInner({
             >
               {assignProducts.isPending ? "Saving..." : "Save product order"}
             </Button>
-          </div>
-
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Add products from catalog</h3>
-            {!canReadProducts ? (
-              <p className="text-xs text-muted-foreground">
-                You need product or inventory read permission to browse catalog
-                products.
-              </p>
-            ) : (
-              <>
-                <Input
-                  value={productSearch}
-                  onChange={(e) => setProductSearch(e.target.value)}
-                  placeholder="Search catalog products..."
-                  aria-label="Search products to assign"
-                />
-                {productsQuery.isPending ? (
-                  <Skeleton className="h-32 w-full" />
-                ) : (
-                  <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                    {(productsQuery.data?.items ?? []).map((product) => {
-                      const alreadyAdded = assignedIds.has(product.id);
-                      return (
-                        <li
-                          key={product.id}
-                          className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm"
-                        >
-                          <div className="min-w-0">
-                            <div className="truncate font-medium">
-                              {product.name}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              {formatMoney(product.offer_price ?? product.price)} · #
-                              {product.id}
-                            </div>
-                          </div>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={alreadyAdded ? "secondary" : "outline"}
-                            disabled={alreadyAdded}
-                            onClick={() =>
-                              addProduct({
-                                id: product.id,
-                                name: product.name,
-                                slug: product.slug,
-                                price: product.offer_price ?? product.price,
-                              })
-                            }
-                          >
-                            {alreadyAdded ? "Added" : "Add"}
-                          </Button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </>
-            )}
+            <Button type="button" variant="outline" onClick={onClose}>
+              Close
+            </Button>
           </div>
         </div>
-      </CardContent>
-    </Card>
+
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold">Add products from catalog</h3>
+          {!canReadProducts ? (
+            <p className="text-xs text-muted-foreground">
+              You need product or inventory read permission to browse catalog
+              products.
+            </p>
+          ) : (
+            <>
+              <Input
+                value={productSearch}
+                onChange={(e) => setProductSearch(e.target.value)}
+                placeholder="Search catalog products..."
+                aria-label="Search products to assign"
+              />
+              {productsQuery.isPending ? (
+                <Skeleton className="h-32 w-full" />
+              ) : (
+                <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  {(productsQuery.data?.items ?? []).map((product) => {
+                    const alreadyAdded = assignedIds.has(product.id);
+                    return (
+                      <li
+                        key={product.id}
+                        className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate font-medium">
+                            {product.name}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {formatMoney(product.offer_price ?? product.price)} · #
+                            {product.id}
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={alreadyAdded ? "secondary" : "outline"}
+                          disabled={alreadyAdded}
+                          onClick={() =>
+                            addProduct({
+                              id: product.id,
+                              name: product.name,
+                              slug: product.slug,
+                              price: product.offer_price ?? product.price,
+                            })
+                          }
+                        >
+                          {alreadyAdded ? "Added" : "Add"}
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -540,27 +522,19 @@ function CollectionProductsPanel({
   const detailQuery = useGetCollection(collectionId);
 
   if (detailQuery.isPending) {
-    return (
-      <Card>
-        <CardContent className="p-6">
-          <Skeleton className="h-40 w-full" />
-        </CardContent>
-      </Card>
-    );
+    return <Skeleton className="h-40 w-full" />;
   }
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
-      <Card>
-        <CardContent className="flex items-center justify-between p-6">
-          <p className="text-sm text-destructive">
-            {detailQuery.error?.detail || "Failed to load collection products."}
-          </p>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
-            Close
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="flex items-center justify-between gap-4 py-2">
+        <p className="text-sm text-destructive">
+          {detailQuery.error?.detail || "Failed to load collection products."}
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          Close
+        </Button>
+      </div>
     );
   }
 
@@ -667,7 +641,17 @@ export function AdminCollectionsComponent({
         </Button>
       </div>
 
-      {formOpen ? (
+      <AdminModal
+        open={formOpen}
+        onClose={() => {
+          setFormOpen(false);
+          setEditing(null);
+        }}
+        title={
+          editing ? `Edit collection: ${editing.name}` : "Create collection"
+        }
+        maxWidthClassName="max-w-3xl"
+      >
         <CollectionFormCard
           key={editing ? `edit-${editing.id}-${editing.updated_at}` : "create"}
           editing={editing}
@@ -676,15 +660,31 @@ export function AdminCollectionsComponent({
             setEditing(null);
           }}
         />
-      ) : null}
+      </AdminModal>
 
-      {managingId !== null ? (
-        <CollectionProductsPanel
-          collectionId={managingId}
-          canReadProducts={canReadProducts}
-          onClose={() => setManagingId(null)}
-        />
-      ) : null}
+      <AdminModal
+        open={managingId !== null}
+        onClose={() => setManagingId(null)}
+        title={
+          managingId !== null
+            ? `Manage products${
+                data?.items.find((col) => col.id === managingId)?.name
+                  ? ` — ${data.items.find((col) => col.id === managingId)?.name}`
+                  : ""
+              }`
+            : "Manage products"
+        }
+        description="Add products and arrange their display order in this collection."
+        maxWidthClassName="max-w-3xl"
+      >
+        {managingId !== null ? (
+          <CollectionProductsPanel
+            collectionId={managingId}
+            canReadProducts={canReadProducts}
+            onClose={() => setManagingId(null)}
+          />
+        ) : null}
+      </AdminModal>
 
       <Card>
         <CardHeader className="pb-4">

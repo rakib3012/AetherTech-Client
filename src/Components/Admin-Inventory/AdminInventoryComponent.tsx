@@ -1,20 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { AdminInventorySkeleton } from "@/Components/Admin-Inventory/AdminInventorySkeleton";
-import { InventoryLedgerSection } from "@/Components/Admin-Inventory/InventoryLedgerSection";
 import { InventoryOverviewSection } from "@/Components/Admin-Inventory/InventoryOverviewSection";
 import { InventorySettingsForm } from "@/Components/Admin-Inventory/InventorySettingsForm";
-import { StockAdjustmentForm } from "@/Components/Admin-Inventory/StockAdjustmentForm";
-import { StockInForm } from "@/Components/Admin-Inventory/StockInForm";
-import { Button } from "@/Components/ui/button";
+import { Button, buttonVariants } from "@/Components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
 import {
   useInventoryAlerts,
   useInventoryCsvExport,
-  useInventoryLedger,
   useInventoryOverview,
   useInventorySettings,
   useInventorySkuSync,
@@ -35,7 +32,6 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [overviewPage, setOverviewPage] = useState(1);
   const [alertsPage, setAlertsPage] = useState(1);
-  const [ledgerPage, setLedgerPage] = useState(1);
   const [syncReport, setSyncReport] = useState<InventorySyncReport | null>(null);
 
   useEffect(
@@ -46,8 +42,8 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
   );
 
   const canView = permissions.includes("inventory:view");
-  const canManageStockIn = permissions.includes("inventory:stock_in");
-  const canAdjustStock = permissions.includes("inventory:adjust");
+  const canAccessStockIn =
+    permissions.includes("inventory:stock_in") || permissions.includes("inventory:adjust");
   const canManageSettings = permissions.includes("settings:manage");
   const canSyncExport = permissions.includes("inventory:sync_export");
 
@@ -61,7 +57,6 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
     { page: alertsPage, page_size: 20, search: debouncedSearch || undefined },
     { enabled: canView },
   );
-  const ledger = useInventoryLedger({ page: ledgerPage, page_size: 20 }, { enabled: canView });
   const settings = useInventorySettings({ enabled: canManageSettings });
   const syncSkus = useInventorySkuSync();
   const exportCsv = useInventoryCsvExport();
@@ -138,19 +133,29 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Inventory</h1>
           <p className="text-sm text-muted-foreground">
-            Stock availability, low-stock alerts and a complete stock ledger.
+            Stock availability, low-stock alerts and variant settings.
           </p>
         </div>
-        {canSyncExport ? (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={syncSkus.isPending} onClick={handleSkuSync}>
-              {syncSkus.isPending ? "Checking SKUs…" : "Sync SKUs"}
-            </Button>
-            <Button variant="outline" disabled={exportCsv.isPending} onClick={handleCsvExport}>
-              {exportCsv.isPending ? "Preparing CSV…" : "Export CSV"}
-            </Button>
-          </div>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {canAccessStockIn ? (
+            <Link href="/admin/inventory/stock-in" className={buttonVariants({ variant: "default" })}>
+              Stock In
+            </Link>
+          ) : null}
+          <Link href="/admin/inventory/ledger" className={buttonVariants({ variant: "outline" })}>
+            Stock Ledger
+          </Link>
+          {canSyncExport ? (
+            <>
+              <Button variant="outline" disabled={syncSkus.isPending} onClick={handleSkuSync}>
+                {syncSkus.isPending ? "Checking SKUs…" : "Sync SKUs"}
+              </Button>
+              <Button variant="outline" disabled={exportCsv.isPending} onClick={handleCsvExport}>
+                {exportCsv.isPending ? "Preparing CSV…" : "Export CSV"}
+              </Button>
+            </>
+          ) : null}
+        </div>
       </div>
 
       {syncSkus.isError || exportCsv.isError ? (
@@ -230,7 +235,10 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
                   type="button"
                   size="sm"
                   variant="outline"
-                  disabled={alertsPage >= Math.max(1, Math.ceil(alerts.data.total / alerts.data.page_size))}
+                  disabled={
+                    alertsPage >=
+                    Math.max(1, Math.ceil(alerts.data.total / alerts.data.page_size))
+                  }
                   onClick={() => setAlertsPage((current) => current + 1)}
                 >
                   Next
@@ -254,9 +262,6 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
         onPageChange={setOverviewPage}
       />
 
-      {canManageStockIn ? <StockInForm variants={overview.data.items} /> : null}
-      {canAdjustStock ? <StockAdjustmentForm variants={overview.data.items} /> : null}
-
       {settings.isError ? (
         <p role="alert" className="text-sm text-destructive">
           Stock lock settings could not be loaded.
@@ -267,21 +272,6 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
       ) : null}
       {canManageSettings && settings.data ? (
         <InventorySettingsForm settings={settings.data} />
-      ) : null}
-
-      {ledger.isPending ? (
-        <p className="text-sm text-muted-foreground">Loading stock history…</p>
-      ) : null}
-      {ledger.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          Stock history could not be loaded.
-        </p>
-      ) : ledger.data ? (
-        <InventoryLedgerSection
-          ledger={ledger.data}
-          page={ledgerPage}
-          onPageChange={setLedgerPage}
-        />
       ) : null}
     </section>
   );

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { AdminModal } from "@/Components/ui/admin-modal";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -107,110 +108,96 @@ function CreateStaffUserCard({
     : [{ value: "operator", label: "Operator" }];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Create Staff Account</CardTitle>
-        <CardDescription>
-          {canManageAdmins
-            ? "Create an Admin or Operator account."
-            : "You can create Operator accounts."}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="staff-create-name">Full Name</Label>
-              <Input
-                id="staff-create-name"
-                placeholder="e.g. Nadia Rahman"
-                disabled={saving}
-                {...register("name")}
-              />
-              {errors.name?.message ? (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
-              ) : null}
-            </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="staff-create-name">Full Name</Label>
+          <Input
+            id="staff-create-name"
+            placeholder="e.g. Nadia Rahman"
+            disabled={saving}
+            {...register("name")}
+          />
+          {errors.name?.message ? (
+            <p className="text-xs text-destructive">{errors.name.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="staff-create-email">Email</Label>
-              <Input
-                id="staff-create-email"
-                type="email"
-                placeholder="staff@aethertech.com.bd"
-                disabled={saving}
-                {...register("email")}
-              />
-              {errors.email?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.email.message}
-                </p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="staff-create-email">Email</Label>
+          <Input
+            id="staff-create-email"
+            type="email"
+            placeholder="staff@aethertech.com.bd"
+            disabled={saving}
+            {...register("email")}
+          />
+          {errors.email?.message ? (
+            <p className="text-xs text-destructive">{errors.email.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="staff-create-password">Temporary Password</Label>
-              <Input
-                id="staff-create-password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="At least 8 characters"
-                disabled={saving}
-                {...register("password")}
-              />
-              {errors.password?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.password.message}
-                </p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="staff-create-password">Temporary Password</Label>
+          <Input
+            id="staff-create-password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            disabled={saving}
+            {...register("password")}
+          />
+          {errors.password?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.password.message}
+            </p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="staff-create-role">Role</Label>
-              <Select
-                value={selectedRole}
-                items={roleItems}
-                disabled={saving || !canManageAdmins}
-                onValueChange={(value) => {
-                  if (value === "operator" || value === "admin") {
-                    setValue("role", value, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                  }
-                }}
-              >
-                <SelectTrigger
-                  id="staff-create-role"
-                  aria-invalid={Boolean(errors.role)}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {roleItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.role?.message ? (
-                <p className="text-xs text-destructive">{errors.role.message}</p>
-              ) : null}
-            </div>
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="staff-create-role">Role</Label>
+          <Select
+            value={selectedRole}
+            items={roleItems}
+            disabled={saving || !canManageAdmins}
+            onValueChange={(value) => {
+              if (value === "operator" || value === "admin") {
+                setValue("role", value, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }
+            }}
+          >
+            <SelectTrigger
+              id="staff-create-role"
+              aria-invalid={Boolean(errors.role)}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {roleItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {errors.role?.message ? (
+            <p className="text-xs text-destructive">{errors.role.message}</p>
+          ) : null}
+        </div>
+      </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={saving}>
-              {saving ? "Creating..." : "Create Staff User"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={saving}>
+          {saving ? "Creating..." : "Create Staff User"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -256,106 +243,94 @@ function EditStaffUserCard({
     : [{ value: "operator", label: "Operator" }];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Edit Staff Account</CardTitle>
-        <CardDescription>{user.email}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="staff-edit-name">Full Name</Label>
-              <Input
-                id="staff-edit-name"
-                disabled={saving}
-                {...register("name")}
-              />
-              {errors.name?.message ? (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
-              ) : null}
-            </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="staff-edit-name">Full Name</Label>
+          <Input
+            id="staff-edit-name"
+            disabled={saving}
+            {...register("name")}
+          />
+          {errors.name?.message ? (
+            <p className="text-xs text-destructive">{errors.name.message}</p>
+          ) : null}
+        </div>
 
-            {!isSuperAdminTarget ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-edit-role">Role</Label>
-                <Select
-                  value={selectedRole}
-                  items={roleItems}
-                  disabled={saving || !canManageAdmins}
-                  onValueChange={(value) => {
-                    if (value === "operator" || value === "admin") {
-                      setValue("role", value, {
-                        shouldValidate: true,
-                        shouldDirty: true,
-                      });
-                    }
-                  }}
-                >
-                  <SelectTrigger
-                    id="staff-edit-role"
-                    aria-invalid={Boolean(errors.role)}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roleItems.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.role?.message ? (
-                  <p className="text-xs text-destructive">
-                    {errors.role.message}
-                  </p>
-                ) : null}
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                <Label>Role</Label>
-                <p className="pt-2 text-sm text-muted-foreground">
-                  Super Admin (role protected)
-                </p>
-              </div>
-            )}
+        {!isSuperAdminTarget ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="staff-edit-role">Role</Label>
+            <Select
+              value={selectedRole}
+              items={roleItems}
+              disabled={saving || !canManageAdmins}
+              onValueChange={(value) => {
+                if (value === "operator" || value === "admin") {
+                  setValue("role", value, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                }
+              }}
+            >
+              <SelectTrigger
+                id="staff-edit-role"
+                aria-invalid={Boolean(errors.role)}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {roleItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.role?.message ? (
+              <p className="text-xs text-destructive">{errors.role.message}</p>
+            ) : null}
           </div>
+        ) : (
+          <div className="space-y-1.5">
+            <Label>Role</Label>
+            <p className="pt-2 text-sm text-muted-foreground">
+              Super Admin (role protected)
+            </p>
+          </div>
+        )}
+      </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              id="staff-edit-active"
-              type="checkbox"
-              className="size-4 accent-primary"
-              disabled={saving || isSelf}
-              {...register("is_active")}
-            />
-            <Label htmlFor="staff-edit-active">
-              Account active{isSelf ? " (you cannot disable your own account)" : ""}
-            </Label>
-          </div>
+      <div className="flex items-center gap-2">
+        <input
+          id="staff-edit-active"
+          type="checkbox"
+          className="size-4 accent-primary"
+          disabled={saving || isSelf}
+          {...register("is_active")}
+        />
+        <Label htmlFor="staff-edit-active">
+          Account active{isSelf ? " (you cannot disable your own account)" : ""}
+        </Label>
+      </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save Changes"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Save Changes"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
 function ResetOperatorPasswordCard({
-  targetUser,
   saving,
   onSubmit,
   onCancel,
 }: {
-  targetUser: StaffUser;
   saving: boolean;
   onSubmit: (values: ResetOperatorPasswordFormValues) => Promise<void>;
   onCancel: () => void;
@@ -373,61 +348,50 @@ function ResetOperatorPasswordCard({
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Reset Operator Password</CardTitle>
-        <CardDescription>
-          Set a new password for {targetUser.name} ({targetUser.email}). All
-          active sessions for this operator will be revoked.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="reset-new-password">New Password</Label>
-              <Input
-                id="reset-new-password"
-                type="password"
-                autoComplete="new-password"
-                disabled={saving}
-                {...register("new_password")}
-              />
-              {errors.new_password?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.new_password.message}
-                </p>
-              ) : null}
-            </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="reset-new-password">New Password</Label>
+          <Input
+            id="reset-new-password"
+            type="password"
+            autoComplete="new-password"
+            disabled={saving}
+            {...register("new_password")}
+          />
+          {errors.new_password?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.new_password.message}
+            </p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="reset-confirm-password">Confirm Password</Label>
-              <Input
-                id="reset-confirm-password"
-                type="password"
-                autoComplete="new-password"
-                disabled={saving}
-                {...register("confirm_password")}
-              />
-              {errors.confirm_password?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.confirm_password.message}
-                </p>
-              ) : null}
-            </div>
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="reset-confirm-password">Confirm Password</Label>
+          <Input
+            id="reset-confirm-password"
+            type="password"
+            autoComplete="new-password"
+            disabled={saving}
+            {...register("confirm_password")}
+          />
+          {errors.confirm_password?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.confirm_password.message}
+            </p>
+          ) : null}
+        </div>
+      </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={saving}>
-              {saving ? "Resetting..." : "Reset Password"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={saving}>
+          {saving ? "Resetting..." : "Reset Password"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -710,36 +674,62 @@ export function AdminUsersComponent({
         ) : null}
       </div>
 
-      {canManageOperators && createOpen ? (
+      <AdminModal
+        open={canManageOperators && createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Create Staff Account"
+        description={
+          canManageAdmins
+            ? "Create an Admin or Operator account."
+            : "You can create Operator accounts."
+        }
+      >
         <CreateStaffUserCard
           canManageAdmins={canManageAdmins}
           saving={createAdminUser.isPending}
           onSubmit={handleCreateSubmit}
           onCancel={() => setCreateOpen(false)}
         />
-      ) : null}
+      </AdminModal>
 
-      {canManageOperators && editingUser ? (
-        <EditStaffUserCard
-          key={`edit-user-${editingUser.id}`}
-          user={editingUser}
-          currentAdminId={currentAdmin.id}
-          canManageAdmins={canManageAdmins}
-          saving={updateAdminUser.isPending}
-          onSubmit={handleEditSubmit}
-          onCancel={() => setEditingUser(null)}
-        />
-      ) : null}
+      <AdminModal
+        open={canManageOperators && editingUser !== null}
+        onClose={() => setEditingUser(null)}
+        title="Edit Staff Account"
+        description={editingUser?.email}
+      >
+        {editingUser ? (
+          <EditStaffUserCard
+            key={`edit-user-${editingUser.id}`}
+            user={editingUser}
+            currentAdminId={currentAdmin.id}
+            canManageAdmins={canManageAdmins}
+            saving={updateAdminUser.isPending}
+            onSubmit={handleEditSubmit}
+            onCancel={() => setEditingUser(null)}
+          />
+        ) : null}
+      </AdminModal>
 
-      {canResetOperatorPassword && resetTarget ? (
-        <ResetOperatorPasswordCard
-          key={`reset-password-${resetTarget.id}`}
-          targetUser={resetTarget}
-          saving={resetPassword.isPending}
-          onSubmit={handleResetPasswordSubmit}
-          onCancel={() => setResetTarget(null)}
-        />
-      ) : null}
+      <AdminModal
+        open={canResetOperatorPassword && resetTarget !== null}
+        onClose={() => setResetTarget(null)}
+        title="Reset Operator Password"
+        description={
+          resetTarget
+            ? `Set a new password for ${resetTarget.name} (${resetTarget.email}). All active sessions for this operator will be revoked.`
+            : undefined
+        }
+      >
+        {resetTarget ? (
+          <ResetOperatorPasswordCard
+            key={`reset-password-${resetTarget.id}`}
+            saving={resetPassword.isPending}
+            onSubmit={handleResetPasswordSubmit}
+            onCancel={() => setResetTarget(null)}
+          />
+        ) : null}
+      </AdminModal>
 
       {canManageOperators ? (
         <Card>

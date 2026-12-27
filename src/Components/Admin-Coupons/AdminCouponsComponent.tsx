@@ -6,6 +6,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
+import { AdminModal } from "@/Components/ui/admin-modal";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -255,192 +256,189 @@ export function AdminCouponsComponent({
         </Button>
       </div>
 
-      {formOpen ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {editingCoupon ? en.adminCoupons.editTitle : en.adminCoupons.createTitle}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="coupon-name">{en.adminCoupons.nameLabel}</Label>
-                  <Input
-                    id="coupon-name"
-                    placeholder={en.adminCoupons.namePlaceholder}
+      <AdminModal
+        open={formOpen}
+        onClose={closeForm}
+        title={
+          editingCoupon ? en.adminCoupons.editTitle : en.adminCoupons.createTitle
+        }
+      >
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="coupon-name">{en.adminCoupons.nameLabel}</Label>
+              <Input
+                id="coupon-name"
+                placeholder={en.adminCoupons.namePlaceholder}
+                disabled={saving}
+                {...register("name")}
+              />
+              {errors.name?.message ? (
+                <p className="text-xs text-destructive">{errors.name.message}</p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="coupon-code">{en.adminCoupons.codeLabel}</Label>
+              <Input
+                id="coupon-code"
+                placeholder={en.adminCoupons.codePlaceholder}
+                disabled={saving}
+                {...register("code")}
+              />
+              {errors.code?.message ? (
+                <p className="text-xs text-destructive">{errors.code.message}</p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="coupon-type">{en.adminCoupons.typeLabel}</Label>
+              <Controller
+                control={control}
+                name="type"
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    items={COUPON_TYPE_ITEMS}
                     disabled={saving}
-                    {...register("name")}
-                  />
-                  {errors.name?.message ? (
-                    <p className="text-xs text-destructive">{errors.name.message}</p>
-                  ) : null}
-                </div>
+                    onValueChange={(value) => {
+                      if (value === "fixed" || value === "percent") {
+                        field.onChange(value);
+                      }
+                    }}
+                  >
+                    <SelectTrigger id="coupon-type" className="h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="fixed">
+                        {en.adminCoupons.typeFixed}
+                      </SelectItem>
+                      <SelectItem value="percent">
+                        {en.adminCoupons.typePercent}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="coupon-code">{en.adminCoupons.codeLabel}</Label>
-                  <Input
-                    id="coupon-code"
-                    placeholder={en.adminCoupons.codePlaceholder}
-                    disabled={saving}
-                    {...register("code")}
-                  />
-                  {errors.code?.message ? (
-                    <p className="text-xs text-destructive">{errors.code.message}</p>
-                  ) : null}
-                </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="coupon-value">
+                {selectedType === "percent"
+                  ? en.adminCoupons.valuePercentLabel
+                  : en.adminCoupons.valueFixedLabel}
+              </Label>
+              <Input
+                id="coupon-value"
+                type="text"
+                inputMode="decimal"
+                placeholder={
+                  selectedType === "percent"
+                    ? en.adminCoupons.valuePercentPlaceholder
+                    : en.adminCoupons.valueFixedPlaceholder
+                }
+                disabled={saving}
+                {...register("value")}
+              />
+              {errors.value?.message ? (
+                <p className="text-xs text-destructive">{errors.value.message}</p>
+              ) : null}
+            </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="coupon-type">{en.adminCoupons.typeLabel}</Label>
-                  <Controller
-                    control={control}
-                    name="type"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        items={COUPON_TYPE_ITEMS}
-                        disabled={saving}
-                        onValueChange={(value) => {
-                          if (value === "fixed" || value === "percent") {
-                            field.onChange(value);
-                          }
-                        }}
-                      >
-                        <SelectTrigger id="coupon-type" className="h-9">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="fixed">
-                            {en.adminCoupons.typeFixed}
-                          </SelectItem>
-                          <SelectItem value="percent">
-                            {en.adminCoupons.typePercent}
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="coupon-value">
-                    {selectedType === "percent"
-                      ? en.adminCoupons.valuePercentLabel
-                      : en.adminCoupons.valueFixedLabel}
-                  </Label>
-                  <Input
-                    id="coupon-value"
-                    type="text"
-                    inputMode="decimal"
-                    placeholder={
-                      selectedType === "percent"
-                        ? en.adminCoupons.valuePercentPlaceholder
-                        : en.adminCoupons.valueFixedPlaceholder
-                    }
-                    disabled={saving}
-                    {...register("value")}
-                  />
-                  {errors.value?.message ? (
-                    <p className="text-xs text-destructive">{errors.value.message}</p>
-                  ) : null}
-                </div>
-
-                {selectedType === "percent" ? (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="coupon-max-discount">
-                      {en.adminCoupons.maxDiscountLabel}
-                    </Label>
-                    <Input
-                      id="coupon-max-discount"
-                      type="text"
-                      inputMode="decimal"
-                      disabled={saving}
-                      {...register("max_discount")}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      {en.adminCoupons.maxDiscountHint}
-                    </p>
-                    {errors.max_discount?.message ? (
-                      <p className="text-xs text-destructive">
-                        {errors.max_discount.message}
-                      </p>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="coupon-min-order">{en.adminCoupons.minOrderLabel}</Label>
-                  <Input
-                    id="coupon-min-order"
-                    type="text"
-                    inputMode="decimal"
-                    placeholder={en.adminCoupons.minOrderPlaceholder}
-                    disabled={saving}
-                    {...register("min_order")}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    {en.adminCoupons.minOrderHint}
-                  </p>
-                  {errors.min_order?.message ? (
-                    <p className="text-xs text-destructive">{errors.min_order.message}</p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="coupon-usage-limit">
-                    {en.adminCoupons.usageLimitLabel}
-                  </Label>
-                  <Input
-                    id="coupon-usage-limit"
-                    type="text"
-                    inputMode="numeric"
-                    disabled={saving}
-                    {...register("usage_limit")}
-                  />
-                  {errors.usage_limit?.message ? (
-                    <p className="text-xs text-destructive">
-                      {errors.usage_limit.message}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="coupon-expires-at">
-                    {en.adminCoupons.expiresAtLabel}
-                  </Label>
-                  <Input
-                    id="coupon-expires-at"
-                    type="datetime-local"
-                    disabled={saving}
-                    {...register("expires_at")}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  id="coupon-is-active"
-                  type="checkbox"
-                  className="size-4 accent-primary"
+            {selectedType === "percent" ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="coupon-max-discount">
+                  {en.adminCoupons.maxDiscountLabel}
+                </Label>
+                <Input
+                  id="coupon-max-discount"
+                  type="text"
+                  inputMode="decimal"
                   disabled={saving}
-                  {...register("is_active")}
+                  {...register("max_discount")}
                 />
-                <Label htmlFor="coupon-is-active">{en.adminCoupons.isActiveLabel}</Label>
+                <p className="text-xs text-muted-foreground">
+                  {en.adminCoupons.maxDiscountHint}
+                </p>
+                {errors.max_discount?.message ? (
+                  <p className="text-xs text-destructive">
+                    {errors.max_discount.message}
+                  </p>
+                ) : null}
               </div>
+            ) : null}
 
-              <div className="flex flex-wrap gap-2">
-                <Button type="submit" disabled={saving}>
-                  {saving ? en.adminCoupons.savingButton : en.adminCoupons.saveButton}
-                </Button>
-                <Button type="button" variant="outline" onClick={closeForm}>
-                  {en.adminCoupons.cancelButton}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      ) : null}
+            <div className="space-y-1.5">
+              <Label htmlFor="coupon-min-order">{en.adminCoupons.minOrderLabel}</Label>
+              <Input
+                id="coupon-min-order"
+                type="text"
+                inputMode="decimal"
+                placeholder={en.adminCoupons.minOrderPlaceholder}
+                disabled={saving}
+                {...register("min_order")}
+              />
+              <p className="text-xs text-muted-foreground">
+                {en.adminCoupons.minOrderHint}
+              </p>
+              {errors.min_order?.message ? (
+                <p className="text-xs text-destructive">{errors.min_order.message}</p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="coupon-usage-limit">
+                {en.adminCoupons.usageLimitLabel}
+              </Label>
+              <Input
+                id="coupon-usage-limit"
+                type="text"
+                inputMode="numeric"
+                disabled={saving}
+                {...register("usage_limit")}
+              />
+              {errors.usage_limit?.message ? (
+                <p className="text-xs text-destructive">
+                  {errors.usage_limit.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="coupon-expires-at">
+                {en.adminCoupons.expiresAtLabel}
+              </Label>
+              <Input
+                id="coupon-expires-at"
+                type="datetime-local"
+                disabled={saving}
+                {...register("expires_at")}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              id="coupon-is-active"
+              type="checkbox"
+              className="size-4 accent-primary"
+              disabled={saving}
+              {...register("is_active")}
+            />
+            <Label htmlFor="coupon-is-active">{en.adminCoupons.isActiveLabel}</Label>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={saving}>
+              {saving ? en.adminCoupons.savingButton : en.adminCoupons.saveButton}
+            </Button>
+            <Button type="button" variant="outline" onClick={closeForm}>
+              {en.adminCoupons.cancelButton}
+            </Button>
+          </div>
+        </form>
+      </AdminModal>
 
       <Card>
         <CardContent className="space-y-4 pt-6">

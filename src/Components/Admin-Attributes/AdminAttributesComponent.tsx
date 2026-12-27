@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { AdminModal } from "@/Components/ui/admin-modal";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -119,190 +120,169 @@ function AttributeFormCard({
   }));
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {editingAttribute
-            ? "Edit Attribute Definition"
-            : "Create Attribute Definition"}
-        </CardTitle>
-        <CardDescription>
-          Define structured specifications for a category. Leave key blank to
-          auto-generate from the label.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="attr-category">Category</Label>
-              <Select
-                value={selectedCategoryId || null}
-                items={categoryItems}
-                disabled={saving}
-                onValueChange={(value) =>
-                  setValue("category_id", value ?? "", {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                  })
-                }
-              >
-                <SelectTrigger
-                  id="attr-category"
-                  aria-invalid={Boolean(errors.category_id)}
-                >
-                  <SelectValue placeholder="Select a category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categoryItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.category_id?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.category_id.message}
-                </p>
-              ) : null}
-            </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="attr-category">Category</Label>
+          <Select
+            value={selectedCategoryId || null}
+            items={categoryItems}
+            disabled={saving}
+            onValueChange={(value) =>
+              setValue("category_id", value ?? "", {
+                shouldValidate: true,
+                shouldDirty: true,
+              })
+            }
+          >
+            <SelectTrigger
+              id="attr-category"
+              aria-invalid={Boolean(errors.category_id)}
+            >
+              <SelectValue placeholder="Select a category" />
+            </SelectTrigger>
+            <SelectContent>
+              {categoryItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {errors.category_id?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.category_id.message}
+            </p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="attr-label">Label</Label>
-              <Input
-                id="attr-label"
-                placeholder="e.g. Refresh Rate"
-                disabled={saving}
-                {...register("label")}
-              />
-              {errors.label?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.label.message}
-                </p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="attr-label">Label</Label>
+          <Input
+            id="attr-label"
+            placeholder="e.g. Refresh Rate"
+            disabled={saving}
+            {...register("label")}
+          />
+          {errors.label?.message ? (
+            <p className="text-xs text-destructive">{errors.label.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="attr-key">Key (optional)</Label>
-              <Input
-                id="attr-key"
-                placeholder="refresh_rate"
-                disabled={saving}
-                {...register("key")}
-              />
-              {errors.key?.message ? (
-                <p className="text-xs text-destructive">{errors.key.message}</p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="attr-key">Key (optional)</Label>
+          <Input
+            id="attr-key"
+            placeholder="refresh_rate"
+            disabled={saving}
+            {...register("key")}
+          />
+          {errors.key?.message ? (
+            <p className="text-xs text-destructive">{errors.key.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="attr-type">Type</Label>
-              <Select
-                value={selectedType}
-                items={ATTRIBUTE_TYPE_ITEMS}
-                disabled={saving}
-                onValueChange={(value) => {
-                  if (
-                    value === "text" ||
-                    value === "number" ||
-                    value === "boolean" ||
-                    value === "select"
-                  ) {
-                    setValue("type", value, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                  }
-                }}
-              >
-                <SelectTrigger id="attr-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="text">Text</SelectItem>
-                  <SelectItem value="number">Number</SelectItem>
-                  <SelectItem value="boolean">Boolean</SelectItem>
-                  <SelectItem value="select">Select</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="attr-type">Type</Label>
+          <Select
+            value={selectedType}
+            items={ATTRIBUTE_TYPE_ITEMS}
+            disabled={saving}
+            onValueChange={(value) => {
+              if (
+                value === "text" ||
+                value === "number" ||
+                value === "boolean" ||
+                value === "select"
+              ) {
+                setValue("type", value, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }
+            }}
+          >
+            <SelectTrigger id="attr-type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="text">Text</SelectItem>
+              <SelectItem value="number">Number</SelectItem>
+              <SelectItem value="boolean">Boolean</SelectItem>
+              <SelectItem value="select">Select</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="attr-unit">Unit (optional)</Label>
-              <Input
-                id="attr-unit"
-                placeholder="e.g. Hz, GB, W"
-                disabled={saving}
-                {...register("unit")}
-              />
-              {errors.unit?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.unit.message}
-                </p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="attr-unit">Unit (optional)</Label>
+          <Input
+            id="attr-unit"
+            placeholder="e.g. Hz, GB, W"
+            disabled={saving}
+            {...register("unit")}
+          />
+          {errors.unit?.message ? (
+            <p className="text-xs text-destructive">{errors.unit.message}</p>
+          ) : null}
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="attr-sort-order">Sort Order</Label>
-              <Input
-                id="attr-sort-order"
-                type="text"
-                inputMode="numeric"
-                disabled={saving}
-                {...register("sort_order")}
-              />
-              {errors.sort_order?.message ? (
-                <p className="text-xs text-destructive">
-                  {errors.sort_order.message}
-                </p>
-              ) : null}
-            </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="attr-sort-order">Sort Order</Label>
+          <Input
+            id="attr-sort-order"
+            type="text"
+            inputMode="numeric"
+            disabled={saving}
+            {...register("sort_order")}
+          />
+          {errors.sort_order?.message ? (
+            <p className="text-xs text-destructive">
+              {errors.sort_order.message}
+            </p>
+          ) : null}
+        </div>
 
-            {selectedType === "select" ? (
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="attr-options">
-                  Select Options (comma-separated)
-                </Label>
-                <Input
-                  id="attr-options"
-                  placeholder="IPS, VA, OLED"
-                  disabled={saving}
-                  {...register("options")}
-                />
-                {errors.options?.message ? (
-                  <p className="text-xs text-destructive">
-                    {errors.options.message}
-                  </p>
-                ) : null}
-              </div>
+        {selectedType === "select" ? (
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="attr-options">
+              Select Options (comma-separated)
+            </Label>
+            <Input
+              id="attr-options"
+              placeholder="IPS, VA, OLED"
+              disabled={saving}
+              {...register("options")}
+            />
+            {errors.options?.message ? (
+              <p className="text-xs text-destructive">
+                {errors.options.message}
+              </p>
             ) : null}
           </div>
+        ) : null}
+      </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              id="attr-is-filterable"
-              type="checkbox"
-              className="size-4 accent-primary"
-              disabled={saving}
-              {...register("is_filterable")}
-            />
-            <Label htmlFor="attr-is-filterable">
-              Use as storefront filter
-            </Label>
-          </div>
+      <div className="flex items-center gap-2">
+        <input
+          id="attr-is-filterable"
+          type="checkbox"
+          className="size-4 accent-primary"
+          disabled={saving}
+          {...register("is_filterable")}
+        />
+        <Label htmlFor="attr-is-filterable">Use as storefront filter</Label>
+      </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save Attribute"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Save Attribute"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -463,7 +443,16 @@ export function AdminAttributesComponent({
         </Button>
       </div>
 
-      {formOpen ? (
+      <AdminModal
+        open={formOpen}
+        onClose={closeForm}
+        title={
+          editingAttribute
+            ? "Edit Attribute Definition"
+            : "Create Attribute Definition"
+        }
+        description="Define structured specifications for a category. Leave key blank to auto-generate from the label."
+      >
         <AttributeFormCard
           key={
             editingAttribute
@@ -477,7 +466,7 @@ export function AdminAttributesComponent({
           onSubmit={handleFormSubmit}
           onCancel={closeForm}
         />
-      ) : null}
+      </AdminModal>
 
       <Card>
         <CardContent className="space-y-4 pt-6">
