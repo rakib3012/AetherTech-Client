@@ -16,8 +16,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/Components/ui/card";
-import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { Skeleton } from "@/Components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { BD_DISTRICTS, getThanasForDistrict } from "@/lib/data/bdLocations";
@@ -54,6 +60,7 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
     handleSubmit,
     control,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<CustomerAddressFormValues>({
     resolver: zodResolver(customerAddressSchema),
@@ -74,7 +81,27 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
   });
 
   const selectedDistrict = useWatch({ control, name: "district" }) ?? "";
+  const selectedThana = useWatch({ control, name: "thana" }) ?? "";
+  const districtNames = BD_DISTRICTS.map((district) => district.name);
+  const trimmedDistrict = selectedDistrict.trim();
+  const selectableDistricts =
+    trimmedDistrict && !districtNames.includes(trimmedDistrict)
+      ? [trimmedDistrict, ...districtNames]
+      : districtNames;
+  const districtItems = selectableDistricts.map((name) => ({
+    value: name,
+    label: name,
+  }));
   const thanaSuggestions = getThanasForDistrict(selectedDistrict);
+  const trimmedThana = selectedThana.trim();
+  const selectableThanas =
+    trimmedThana && !thanaSuggestions.includes(trimmedThana)
+      ? [trimmedThana, ...thanaSuggestions]
+      : thanaSuggestions;
+  const thanaItems = selectableThanas.map((name) => ({
+    value: name,
+    label: name,
+  }));
 
   const onSubmit = async (values: CustomerAddressFormValues) => {
     setFormError(null);
@@ -145,20 +172,35 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
           <Label htmlFor="account-address-district">
             {en.account.addresses.districtLabel}
           </Label>
-          <Input
-            id="account-address-district"
-            type="text"
-            list="account-bd-districts"
-            placeholder={en.account.addresses.districtPlaceholder}
-            aria-invalid={Boolean(errors.district)}
+          <Select
+            value={selectedDistrict || null}
+            items={districtItems}
+            onValueChange={(value) => {
+              const next = value ?? "";
+              setValue("district", next, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+              setValue("thana", "", { shouldValidate: false });
+            }}
             disabled={isPending}
-            {...register("district")}
-          />
-          <datalist id="account-bd-districts">
-            {BD_DISTRICTS.map((district) => (
-              <option key={district.name} value={district.name} />
-            ))}
-          </datalist>
+          >
+            <SelectTrigger
+              id="account-address-district"
+              aria-invalid={Boolean(errors.district)}
+            >
+              <SelectValue
+                placeholder={en.account.addresses.districtPlaceholder}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {districtItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {errors.district?.message ? (
             <p className="text-sm text-destructive">{errors.district.message}</p>
           ) : null}
@@ -168,21 +210,33 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
           <Label htmlFor="account-address-thana">
             {en.account.addresses.thanaLabel}
           </Label>
-          <Input
-            id="account-address-thana"
-            type="text"
-            list="account-bd-thanas"
-            placeholder={en.account.addresses.thanaPlaceholder}
-            aria-invalid={Boolean(errors.thana)}
-            aria-describedby="account-address-thana-hint"
-            disabled={isPending}
-            {...register("thana")}
-          />
-          <datalist id="account-bd-thanas">
-            {thanaSuggestions.map((thana) => (
-              <option key={thana} value={thana} />
-            ))}
-          </datalist>
+          <Select
+            value={selectedThana || null}
+            items={thanaItems}
+            onValueChange={(value) => {
+              const next = value ?? "";
+              setValue("thana", next, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+            }}
+            disabled={!selectedDistrict || selectableThanas.length === 0 || isPending}
+          >
+            <SelectTrigger
+              id="account-address-thana"
+              aria-invalid={Boolean(errors.thana)}
+              aria-describedby="account-address-thana-hint"
+            >
+              <SelectValue placeholder={en.account.addresses.thanaPlaceholder} />
+            </SelectTrigger>
+            <SelectContent>
+              {thanaItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <p
             id="account-address-thana-hint"
             className="text-xs text-muted-foreground"

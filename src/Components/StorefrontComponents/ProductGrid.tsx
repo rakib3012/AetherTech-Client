@@ -4,10 +4,12 @@ import type { ProductCard as ProductCardData } from "@/lib/types/storefrontTypes
 
 export function ProductGrid({
   products,
+  columns = 4,
   emptyTitle = en.catalog.emptyTitle,
   emptyDescription = en.catalog.emptyDescription,
 }: {
   products: ProductCardData[];
+  columns?: 3 | 4;
   emptyTitle?: string;
   emptyDescription?: string;
 }) {
@@ -20,8 +22,13 @@ export function ProductGrid({
     );
   }
 
+  const gridClassName =
+    columns === 3
+      ? "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+      : "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4";
+
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+    <ul className={gridClassName}>
       {products.map((product) => (
         <li key={product.id}>
           <ProductCard product={product} />

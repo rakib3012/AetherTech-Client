@@ -11,6 +11,10 @@ import { useEditAdminOrder } from "@/lib/hooks/api/adminOrders";
 import { en } from "@/lib/i18n/en";
 import { canEditCustomerFields } from "@/lib/orders/adminOrderState";
 import type { AdminOrderDetail, AdminOrderEditPayload } from "@/lib/types/adminOrderTypes";
+import {
+  getBdPhoneValidationError,
+  sanitizeBdPhoneInput,
+} from "@/lib/validation/authSchemas";
 
 const copy = en.adminOrders.detail;
 
@@ -29,12 +33,29 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
   const [note, setNote] = useState(order.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const editOrder = useEditAdminOrder();
+
+  const phoneValidationError = canEditCustomer
+    ? getBdPhoneValidationError(phone)
+    : null;
+  const showPhoneError =
+    canEditCustomer &&
+    (phone.length > 0 || submitAttempted) &&
+    phoneValidationError !== null;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSubmitAttempted(true);
     setError(null);
     setSaved(false);
+    if (canEditCustomer) {
+      const phoneError = getBdPhoneValidationError(phone);
+      if (phoneError) {
+        setError(phoneError);
+        return;
+      }
+    }
     const payload: AdminOrderEditPayload = canEditCustomer
       ? {
           name: name.trim(),
@@ -82,10 +103,23 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
               <Label htmlFor="edit-phone">{en.adminOrders.customOrder.phoneLabel}</Label>
               <Input
                 id="edit-phone"
+                type="tel"
+                inputMode="numeric"
+                maxLength={11}
+                pattern="01[3-9][0-9]{8}"
+                placeholder="01712345678"
                 value={phone}
                 disabled={!canEditCustomer}
-                onChange={(event) => setPhone(event.currentTarget.value)}
+                aria-invalid={showPhoneError}
+                onChange={(event) =>
+                  setPhone(sanitizeBdPhoneInput(event.currentTarget.value))
+                }
               />
+              {showPhoneError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {phoneValidationError}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-district">{en.adminOrders.customOrder.districtLabel}</Label>

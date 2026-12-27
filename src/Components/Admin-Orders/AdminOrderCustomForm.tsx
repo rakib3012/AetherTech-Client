@@ -6,6 +6,13 @@ import { Button } from "@/Components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { ApiError } from "@/lib/api/client";
 import { BD_DISTRICTS } from "@/lib/data/bdLocations";
 import {
@@ -19,6 +26,10 @@ import type {
   AdminOrderCustomCreatePayload,
   AdminOrderDeliveryZone,
 } from "@/lib/types/adminOrderTypes";
+import {
+  getBdPhoneValidationError,
+  sanitizeBdPhoneInput,
+} from "@/lib/validation/authSchemas";
 
 interface CustomOrderLine {
   variantId: number;
@@ -51,6 +62,11 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
   const [lines, setLines] = useState<CustomOrderLine[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
   const [itemError, setItemError] = useState<string | null>(null);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+
+  const phoneValidationError = getBdPhoneValidationError(phone);
+  const showPhoneError =
+    (phone.length > 0 || submitAttempted) && phoneValidationError !== null;
 
   const createOrder = useCreateAdminOrderCustom();
   const autocomplete = useGetProductAutocomplete({
@@ -64,6 +80,14 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
   );
   const thanaOptions = matchingDistrict?.thanas ?? [];
   const productVariants = productDetail.data?.variants ?? [];
+  const variantItems = productVariants.map((variant) => ({
+    value: String(variant.id),
+    label: `${buildVariantLabel(variant.options, variant.sku)} — ${formatBdt(variant.price)} — ${copy.variantStock(variant.available_stock)}`,
+  }));
+  const deliveryZoneItems: Record<AdminOrderDeliveryZone, string> = {
+    dhaka: copy.dhaka,
+    outside_dhaka: copy.outsideDhaka,
+  };
   const selectedVariant = productVariants.find(
     (variant) => String(variant.id) === selectedVariantId,
   );
@@ -99,7 +123,13 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSubmitAttempted(true);
     setFormError(null);
+    const phoneError = getBdPhoneValidationError(phone);
+    if (phoneError) {
+      setFormError(phoneError);
+      return;
+    }
     if (lines.length === 0) {
       setFormError(copy.needItem);
       return;
@@ -153,48 +183,72 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
               <Label htmlFor="custom-order-phone">{copy.phoneLabel}</Label>
               <Input
                 id="custom-order-phone"
+                type="tel"
+                inputMode="numeric"
+                maxLength={11}
+                pattern="01[3-9][0-9]{8}"
                 value={phone}
-                onChange={(event) => setPhone(event.currentTarget.value)}
+                onChange={(event) =>
+                  setPhone(sanitizeBdPhoneInput(event.currentTarget.value))
+                }
                 placeholder="01712345678"
-                inputMode="tel"
                 autoComplete="off"
+                aria-invalid={showPhoneError}
                 required
               />
+              {showPhoneError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {phoneValidationError}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label htmlFor="custom-order-district">{copy.districtLabel}</Label>
-              <Input
-                id="custom-order-district"
-                list="custom-order-district-options"
-                value={district}
-                onChange={(event) => {
-                  setDistrict(event.currentTarget.value);
+              <Select
+                value={district || null}
+                onValueChange={(value) => {
+                  const nextDistrict = value ?? "";
+                  setDistrict(nextDistrict);
                   setThana("");
+                  if (nextDistrict) {
+                    setDeliveryZone(
+                      nextDistrict === "Dhaka" ? "dhaka" : "outside_dhaka",
+                    );
+                  }
                 }}
-                autoComplete="off"
                 required
-              />
-              <datalist id="custom-order-district-options">
-                {BD_DISTRICTS.map((entry) => (
-                  <option key={entry.name} value={entry.name} />
-                ))}
-              </datalist>
+              >
+                <SelectTrigger id="custom-order-district">
+                  <SelectValue placeholder="Select district" />
+                </SelectTrigger>
+                <SelectContent>
+                  {BD_DISTRICTS.map((entry) => (
+                    <SelectItem key={entry.name} value={entry.name}>
+                      {entry.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="custom-order-thana">{copy.thanaLabel}</Label>
-              <Input
-                id="custom-order-thana"
-                list="custom-order-thana-options"
-                value={thana}
-                onChange={(event) => setThana(event.currentTarget.value)}
-                autoComplete="off"
+              <Select
+                value={thana || null}
+                onValueChange={(value) => setThana(value ?? "")}
+                disabled={!district || thanaOptions.length === 0}
                 required
-              />
-              <datalist id="custom-order-thana-options">
-                {thanaOptions.map((entry) => (
-                  <option key={entry} value={entry} />
-                ))}
-              </datalist>
+              >
+                <SelectTrigger id="custom-order-thana">
+                  <SelectValue placeholder="Select thana / upazila" />
+                </SelectTrigger>
+                <SelectContent>
+                  {thanaOptions.map((entry) => (
+                    <SelectItem key={entry} value={entry}>
+                      {entry}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="custom-order-address">{copy.addressLabel}</Label>
@@ -217,17 +271,23 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
             </div>
             <div className="space-y-2">
               <Label htmlFor="custom-order-zone">{copy.deliveryZoneLabel}</Label>
-              <select
-                id="custom-order-zone"
+              <Select
                 value={deliveryZone}
-                onChange={(event) =>
-                  setDeliveryZone(event.currentTarget.value as AdminOrderDeliveryZone)
-                }
-                className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                items={deliveryZoneItems}
+                onValueChange={(value) => {
+                  if (value === "dhaka" || value === "outside_dhaka") {
+                    setDeliveryZone(value);
+                  }
+                }}
               >
-                <option value="dhaka">{copy.dhaka}</option>
-                <option value="outside_dhaka">{copy.outsideDhaka}</option>
-              </select>
+                <SelectTrigger id="custom-order-zone">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="dhaka">{copy.dhaka}</SelectItem>
+                  <SelectItem value="outside_dhaka">{copy.outsideDhaka}</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <label className="flex items-end gap-2 pb-2 text-sm">
               <input
@@ -315,23 +375,22 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                     <div className="grid gap-3 sm:grid-cols-[1fr_120px_auto] sm:items-end">
                       <div className="space-y-2">
                         <Label htmlFor="custom-order-variant">{copy.variantLabel}</Label>
-                        <select
-                          id="custom-order-variant"
-                          value={selectedVariantId}
-                          onChange={(event) =>
-                            setSelectedVariantId(event.currentTarget.value)
-                          }
-                          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        <Select
+                          value={selectedVariantId || null}
+                          items={variantItems}
+                          onValueChange={(value) => setSelectedVariantId(value ?? "")}
                         >
-                          <option value="">{copy.chooseVariant}</option>
-                          {productVariants.map((variant) => (
-                            <option key={variant.id} value={String(variant.id)}>
-                              {buildVariantLabel(variant.options, variant.sku)} —{" "}
-                              {formatBdt(variant.price)} —{" "}
-                              {copy.variantStock(variant.available_stock)}
-                            </option>
-                          ))}
-                        </select>
+                          <SelectTrigger id="custom-order-variant">
+                            <SelectValue placeholder={copy.chooseVariant} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {variantItems.map((item) => (
+                              <SelectItem key={item.value} value={item.value}>
+                                {item.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="custom-order-quantity">{copy.quantityLabel}</Label>

@@ -185,4 +185,45 @@ describe("apiFetch", () => {
     expect(calledInit.credentials).toBe("include");
     expect(calledInit.headers).toMatchObject({ Accept: "application/json" });
   });
+
+  it("preserves FormData body, attaches CSRF token, and omits Content-Type header", async () => {
+    Object.defineProperty(globalThis, "document", {
+      value: {
+        cookie: "aethertech_admin_csrf=admin_csrf_val",
+      },
+      configurable: true,
+      writable: true,
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ id: 1 }), {
+        status: 201,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    globalThis.fetch = fetchMock;
+
+    const formData = new FormData();
+    formData.append(
+      "file",
+      new Blob(["hello"], { type: "image/png" }),
+      "photo.png",
+    );
+
+    await apiFetch<{ id: number }>("/api/v1/admin/products/1/images", {
+      method: "POST",
+      scope: "admin",
+      body: formData,
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [, calledInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const headers = calledInit.headers as Record<string, string>;
+
+    expect(headers["Content-Type"]).toBeUndefined();
+    expect(headers["content-type"]).toBeUndefined();
+    expect(headers["X-CSRF-Token"]).toBe("admin_csrf_val");
+    expect(calledInit.credentials).toBe("include");
+    expect(calledInit.body).toBe(formData);
+  });
 });

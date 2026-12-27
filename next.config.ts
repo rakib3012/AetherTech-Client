@@ -36,11 +36,32 @@ function getAllowedDevOrigins(): string[] {
     .filter(Boolean);
 }
 
+function getBackendOrigin(): string {
+  return (
+    process.env.INTERNAL_API_URL ||
+    process.env.NEXT_PUBLIC_API_ORIGIN ||
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+}
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: getAllowedDevOrigins(),
   reactCompiler: true,
   images: {
     remotePatterns: getImageRemotePatterns(),
+  },
+  async rewrites() {
+    const backendOrigin = getBackendOrigin();
+    if (!backendOrigin) return [];
+
+    return [
+      {
+        source: "/media/:path*",
+        destination: `${backendOrigin}/media/:path*`,
+      },
+    ];
   },
   async headers() {
     return [

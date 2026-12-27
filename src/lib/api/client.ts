@@ -136,8 +136,10 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     ...customHeaders,
   };
 
-  let serializedBody: string | undefined;
-  if (body !== undefined) {
+  let serializedBody: BodyInit | undefined;
+  if (typeof FormData !== "undefined" && body instanceof FormData) {
+    serializedBody = body;
+  } else if (body !== undefined) {
     headers["Content-Type"] = "application/json";
     serializedBody = JSON.stringify(body);
   }

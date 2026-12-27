@@ -78,6 +78,14 @@ export default async function AdminPanelLayout({
   }
 
   const { admin } = session;
+  const canViewProducts =
+    admin.permissions.includes("product:manage") ||
+    admin.permissions.includes("inventory:view");
+  const canManageCatalog = admin.permissions.includes("catalog:manage");
+  const canAccessUsers =
+    admin.permissions.includes("user:manage_operators") ||
+    admin.permissions.includes("user:manage_admins") ||
+    admin.permissions.includes("account:change_own_password");
 
   return (
     <div className="fixed inset-0 flex h-screen flex-col overflow-hidden bg-background md:flex-row print:static print:block print:h-auto print:overflow-visible">
@@ -110,6 +118,16 @@ export default async function AdminPanelLayout({
             </Link>
           ) : null}
 
+          {canViewProducts ? (
+            <Link
+              href="/admin/products"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={Folder01Icon} size={18} />
+              <span>{en.nav.adminProducts}</span>
+            </Link>
+          ) : null}
+
           {admin.permissions.includes("inventory:view") ? (
             <Link
               href="/admin/inventory"
@@ -117,6 +135,46 @@ export default async function AdminPanelLayout({
             >
               <HugeiconsIcon icon={Folder01Icon} size={18} />
               <span>{en.nav.adminInventory}</span>
+            </Link>
+          ) : null}
+
+          {canManageCatalog ? (
+            <Link
+              href="/admin/categories"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={Folder01Icon} size={18} />
+              <span>{en.nav.adminCategories}</span>
+            </Link>
+          ) : null}
+
+          {canManageCatalog ? (
+            <Link
+              href="/admin/brands"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={Folder01Icon} size={18} />
+              <span>{en.nav.adminBrands}</span>
+            </Link>
+          ) : null}
+
+          {canManageCatalog ? (
+            <Link
+              href="/admin/attributes"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={Folder01Icon} size={18} />
+              <span>{en.nav.adminAttributes}</span>
+            </Link>
+          ) : null}
+
+          {canManageCatalog ? (
+            <Link
+              href="/admin/collections"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={Folder01Icon} size={18} />
+              <span>{en.nav.adminCollections}</span>
             </Link>
           ) : null}
 
@@ -140,6 +198,16 @@ export default async function AdminPanelLayout({
             </Link>
           ) : null}
 
+          {canAccessUsers ? (
+            <Link
+              href="/admin/users"
+              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <HugeiconsIcon icon={UserGroupIcon} size={18} />
+              <span>{en.nav.adminUsers}</span>
+            </Link>
+          ) : null}
+
           {admin.permissions.includes("settings:manage") ? (
             <Link
               href="/admin/settings"
@@ -149,22 +217,6 @@ export default async function AdminPanelLayout({
               <span>{en.nav.adminSettings}</span>
             </Link>
           ) : null}
-
-          <span
-            aria-disabled="true"
-            className="flex shrink-0 cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
-          >
-            <HugeiconsIcon icon={Folder01Icon} size={18} />
-            <span>{en.nav.adminCategories}</span>
-          </span>
-
-          <span
-            aria-disabled="true"
-            className="flex shrink-0 cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
-          >
-            <HugeiconsIcon icon={UserGroupIcon} size={18} />
-            <span>{en.nav.adminUsers}</span>
-          </span>
 
           <span
             aria-disabled="true"

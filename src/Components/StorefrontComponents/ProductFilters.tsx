@@ -1,3 +1,15 @@
+"use client";
+
+import { useState } from "react";
+
+import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { en } from "@/lib/i18n/en";
 import type {
   ProductListParams,
@@ -6,6 +18,56 @@ import type {
   PublicCategoryNode,
 } from "@/lib/types/storefrontTypes";
 import { SpecFilterInput } from "@/Components/StorefrontComponents/SpecFilterInput";
+
+const ALL_SENTINEL = "__all__";
+
+function FilterSelect({
+  id,
+  name,
+  initialValue,
+  options,
+  omitValue,
+}: {
+  id: string;
+  name: string;
+  initialValue: string;
+  options: Array<{ value: string; label: string }>;
+  omitValue?: string;
+}) {
+  const [value, setValue] = useState(initialValue);
+  const shouldOmit = omitValue !== undefined && value === omitValue;
+
+  return (
+    <>
+      <Select
+        value={value}
+        items={options}
+        onValueChange={(nextValue) => {
+          if (nextValue !== null) {
+            setValue(nextValue);
+          }
+        }}
+      >
+        <SelectTrigger id={id} className="h-11 text-base">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <input
+        type="hidden"
+        name={name}
+        value={shouldOmit ? "" : value}
+        disabled={shouldOmit}
+      />
+    </>
+  );
+}
 
 function flattenCategories(
   categories: PublicCategoryNode[],
@@ -48,6 +110,33 @@ export function ProductFilters({
 }) {
   const categoryOptions = flattenCategories(categories);
   const specs = params.spec ?? [];
+  const categorySelectOptions = [
+    { value: ALL_SENTINEL, label: en.catalog.allCategories },
+    ...categoryOptions.map(({ category, depth }) => ({
+      value: String(category.id),
+      label: `${"— ".repeat(depth)}${category.name}`,
+    })),
+  ];
+  const brandSelectOptions = [
+    { value: ALL_SENTINEL, label: en.catalog.allBrands },
+    ...brands.map((brand) => ({
+      value: String(brand.id),
+      label: brand.name,
+    })),
+  ];
+  const sortSelectOptions = [
+    { value: "newest", label: en.catalog.newest },
+    { value: "price_asc", label: en.catalog.priceLowHigh },
+    { value: "price_desc", label: en.catalog.priceHighLow },
+    { value: "popular", label: en.catalog.popular },
+  ];
+  const initialCategoryValue = params.category_id
+    ? String(params.category_id)
+    : ALL_SENTINEL;
+  const initialBrandValue = params.brand_id
+    ? String(params.brand_id)
+    : ALL_SENTINEL;
+  const initialSortValue = params.sort ?? "newest";
 
   return (
     <form
@@ -74,41 +163,37 @@ export function ProductFilters({
       {lockedCategoryId ? (
         <input type="hidden" name="category_id" value={lockedCategoryId} />
       ) : (
-        <label className="block space-y-1.5 text-sm font-medium">
-          {en.catalog.category}
-          <select
+        <div className="space-y-1.5">
+          <Label htmlFor="filter-category" className="text-sm font-medium">
+            {en.catalog.category}
+          </Label>
+          <FilterSelect
+            key={initialCategoryValue}
+            id="filter-category"
             name="category_id"
-            defaultValue={params.category_id ? String(params.category_id) : ""}
-            className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
-          >
-            <option value="">{en.catalog.allCategories}</option>
-            {categoryOptions.map(({ category, depth }) => (
-              <option key={category.id} value={category.id}>
-                {`${"— ".repeat(depth)}${category.name}`}
-              </option>
-            ))}
-          </select>
-        </label>
+            initialValue={initialCategoryValue}
+            options={categorySelectOptions}
+            omitValue={ALL_SENTINEL}
+          />
+        </div>
       )}
 
       {lockedBrandId ? (
         <input type="hidden" name="brand_id" value={lockedBrandId} />
       ) : (
-        <label className="block space-y-1.5 text-sm font-medium">
-          {en.catalog.brand}
-          <select
+        <div className="space-y-1.5">
+          <Label htmlFor="filter-brand" className="text-sm font-medium">
+            {en.catalog.brand}
+          </Label>
+          <FilterSelect
+            key={initialBrandValue}
+            id="filter-brand"
             name="brand_id"
-            defaultValue={params.brand_id ? String(params.brand_id) : ""}
-            className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
-          >
-            <option value="">{en.catalog.allBrands}</option>
-            {brands.map((brand) => (
-              <option key={brand.id} value={brand.id}>
-                {brand.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            initialValue={initialBrandValue}
+            options={brandSelectOptions}
+            omitValue={ALL_SENTINEL}
+          />
+        </div>
       )}
 
       <div className="grid grid-cols-2 gap-3">
@@ -143,33 +228,49 @@ export function ProductFilters({
           <legend className="text-sm font-semibold">{en.catalog.specifications}</legend>
           {attributes.map((attribute) => {
             const value = getSpecValue(specs, attribute.key);
+            const hasSelectOptions =
+              Boolean(attribute.options?.length) || attribute.type === "boolean";
+            const initialSpecValue = value
+              ? `${attribute.key}:${value}`
+              : ALL_SENTINEL;
+            const specOptions = hasSelectOptions
+              ? [
+                  { value: ALL_SENTINEL, label: en.catalog.allOptions },
+                  ...(attribute.options?.length
+                    ? attribute.options.map((option) => ({
+                        value: `${attribute.key}:${option}`,
+                        label: option,
+                      }))
+                    : [
+                        {
+                          value: `${attribute.key}:true`,
+                          label: en.catalog.yes,
+                        },
+                        {
+                          value: `${attribute.key}:false`,
+                          label: en.catalog.no,
+                        },
+                      ]),
+                ]
+              : [];
+
             return (
-              <label
-                key={attribute.id}
-                className="block space-y-1.5 text-sm font-medium"
-                htmlFor={`spec-${attribute.id}`}
-              >
-                {attribute.label}
-                {attribute.options?.length || attribute.type === "boolean" ? (
-                  <select
+              <div key={attribute.id} className="space-y-1.5">
+                <Label
+                  htmlFor={`spec-${attribute.id}`}
+                  className="text-sm font-medium"
+                >
+                  {attribute.label}
+                </Label>
+                {hasSelectOptions ? (
+                  <FilterSelect
+                    key={initialSpecValue}
                     id={`spec-${attribute.id}`}
                     name="spec"
-                    defaultValue={value ? `${attribute.key}:${value}` : ""}
-                    className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
-                  >
-                    <option value="">{en.catalog.allOptions}</option>
-                    {(attribute.options?.length
-                      ? attribute.options.map((option) => [option, option] as const)
-                      : [
-                          [en.catalog.yes, "true"],
-                          [en.catalog.no, "false"],
-                        ] as const
-                    ).map(([label, optionValue]) => (
-                      <option key={optionValue} value={`${attribute.key}:${optionValue}`}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                    initialValue={initialSpecValue}
+                    options={specOptions}
+                    omitValue={ALL_SENTINEL}
+                  />
                 ) : (
                   <SpecFilterInput
                     id={`spec-${attribute.id}`}
@@ -179,7 +280,7 @@ export function ProductFilters({
                     className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
                   />
                 )}
-              </label>
+              </div>
             );
           })}
         </fieldset>
@@ -213,19 +314,18 @@ export function ProductFilters({
         </label>
       )}
 
-      <label className="block space-y-1.5 text-sm font-medium">
-        {en.catalog.sortBy}
-        <select
+      <div className="space-y-1.5">
+        <Label htmlFor="filter-sort" className="text-sm font-medium">
+          {en.catalog.sortBy}
+        </Label>
+        <FilterSelect
+          key={initialSortValue}
+          id="filter-sort"
           name="sort"
-          defaultValue={params.sort ?? "newest"}
-          className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
-        >
-          <option value="newest">{en.catalog.newest}</option>
-          <option value="price_asc">{en.catalog.priceLowHigh}</option>
-          <option value="price_desc">{en.catalog.priceHighLow}</option>
-          <option value="popular">{en.catalog.popular}</option>
-        </select>
-      </label>
+          initialValue={initialSortValue}
+          options={sortSelectOptions}
+        />
+      </div>
 
       <button
         type="submit"

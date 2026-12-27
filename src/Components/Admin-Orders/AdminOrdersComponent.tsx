@@ -13,6 +13,13 @@ import { Button, buttonVariants } from "@/Components/ui/button";
 import { Card, CardContent, CardHeader } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { ApiError } from "@/lib/api/client";
 import {
   useAdminOrders,
@@ -446,25 +453,37 @@ export function AdminOrdersComponent({
                               ) : null}
                             </div>
                             {transitions.length > 0 ? (
-                              <select
-                                aria-label={`${copy.changeStatus} ${item.order_number}`}
-                                value=""
+                              <Select
+                                value={null}
+                                items={copy.statusLabels}
                                 disabled={isUpdating}
-                                onChange={(event) => {
-                                  const target = event.currentTarget.value as AdminOrderStatus;
-                                  if (target) void handleInlineStatusChange(item.id, target);
+                                onValueChange={(value) => {
+                                  if (value) {
+                                    void handleInlineStatusChange(
+                                      item.id,
+                                      value as AdminOrderStatus,
+                                    );
+                                  }
                                 }}
-                                className="mt-2 h-8 w-full min-w-36 rounded-md border border-input bg-background px-2 text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
                               >
-                                <option value="">
-                                  {isUpdating ? copy.updating : copy.statusPlaceholder}
-                                </option>
-                                {transitions.map((target) => (
-                                  <option key={target} value={target}>
-                                    {copy.statusLabels[target]}
-                                  </option>
-                                ))}
-                              </select>
+                                <SelectTrigger
+                                  aria-label={`${copy.changeStatus} ${item.order_number}`}
+                                  className="mt-2 h-8 min-w-36 px-2 text-xs"
+                                >
+                                  <SelectValue
+                                    placeholder={
+                                      isUpdating ? copy.updating : copy.statusPlaceholder
+                                    }
+                                  />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {transitions.map((target) => (
+                                    <SelectItem key={target} value={target}>
+                                      {copy.statusLabels[target]}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
                             ) : null}
                           </td>
                           <td className="px-3 py-4">

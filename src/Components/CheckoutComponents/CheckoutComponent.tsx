@@ -12,6 +12,13 @@ import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { Button, buttonVariants } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { ApiError } from "@/lib/api/client";
 import { saveLastOrder } from "@/lib/checkout/lastOrder";
 import {
@@ -36,7 +43,11 @@ import {
   checkoutSchema,
   type CheckoutFormValues,
 } from "@/lib/validation/checkoutSchema";
-import { normalizeBdPhoneInput } from "@/lib/validation/authSchemas";
+import {
+  getBdPhoneValidationError,
+  normalizeBdPhoneInput,
+  sanitizeBdPhoneInput,
+} from "@/lib/validation/authSchemas";
 
 function newIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -75,6 +86,7 @@ export function CheckoutComponent() {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -90,9 +102,20 @@ export function CheckoutComponent() {
   });
 
   const districtValue = useWatch({ control, name: "district" }) ?? "";
+  const thanaValue = useWatch({ control, name: "thana" }) ?? "";
+  const phoneValue = useWatch({ control, name: "phone" }) ?? "";
+  const phoneLiveError =
+    phoneValue.length > 0 ? getBdPhoneValidationError(phoneValue) : null;
+  const phoneError = errors.phone?.message ?? phoneLiveError;
+  const phoneField = register("phone");
   const zone = getDeliveryZoneForDistrict(districtValue);
   const knownDistrict = findDistrict(districtValue);
   const thanaOptions = getThanasForDistrict(districtValue);
+  const trimmedThana = thanaValue.trim();
+  const selectableThanas =
+    trimmedThana && !thanaOptions.includes(trimmedThana)
+      ? [trimmedThana, ...thanaOptions]
+      : thanaOptions;
 
   const validationPayload = useMemo(
     () =>
@@ -196,6 +219,11 @@ export function CheckoutComponent() {
   };
 
   const onSubmit = async (values: CheckoutFormValues) => {
+    const phoneValidationError = getBdPhoneValidationError(values.phone);
+    if (phoneValidationError) {
+      setError("phone", { message: phoneValidationError });
+      return;
+    }
     if (!validatedCart) return;
     const district = findDistrict(values.district);
     if (!district) return;
@@ -303,36 +331,57 @@ export function CheckoutComponent() {
             <Input
               id="checkout-phone"
               type="tel"
+              inputMode="numeric"
+              maxLength={11}
+              pattern="01[3-9][0-9]{8}"
               autoComplete="tel"
               placeholder={en.checkout.phonePlaceholder}
-              aria-invalid={Boolean(errors.phone)}
+              aria-invalid={Boolean(phoneError)}
               disabled={submitting}
-              {...register("phone")}
+              {...phoneField}
+              onChange={(event) => {
+                const sanitized = sanitizeBdPhoneInput(event.currentTarget.value);
+                event.currentTarget.value = sanitized;
+                void phoneField.onChange(event);
+              }}
             />
             <p className="text-xs text-muted-foreground">{en.checkout.phoneHint}</p>
-            {errors.phone?.message ? (
-              <p className="text-sm text-destructive">{errors.phone.message}</p>
+            {phoneError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {phoneError}
+              </p>
             ) : null}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Label htmlFor="checkout-district">{en.checkout.districtLabel}</Label>
-              <Input
-                id="checkout-district"
-                type="text"
-                list="checkout-district-options"
-                autoComplete="off"
-                placeholder={en.checkout.districtPlaceholder}
-                aria-invalid={Boolean(errors.district)}
+              <Select
+                value={districtValue || null}
+                onValueChange={(value) => {
+                  const next = value ?? "";
+                  setValue("district", next, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                  setValue("thana", "", { shouldValidate: false });
+                }}
                 disabled={submitting}
-                {...register("district")}
-              />
-              <datalist id="checkout-district-options">
-                {BD_DISTRICTS.map((district) => (
-                  <option key={district.name} value={district.name} />
-                ))}
-              </datalist>
+              >
+                <SelectTrigger
+                  id="checkout-district"
+                  aria-invalid={Boolean(errors.district)}
+                >
+                  <SelectValue placeholder={en.checkout.districtPlaceholder} />
+                </SelectTrigger>
+                <SelectContent>
+                  {BD_DISTRICTS.map((district) => (
+                    <SelectItem key={district.name} value={district.name}>
+                      {district.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors.district?.message ? (
                 <p className="text-sm text-destructive">{errors.district.message}</p>
               ) : null}
@@ -340,26 +389,34 @@ export function CheckoutComponent() {
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="checkout-thana">{en.checkout.thanaLabel}</Label>
-              <Input
-                id="checkout-thana"
-                type="text"
-                list={thanaOptions.length > 0 ? "checkout-thana-options" : undefined}
-                autoComplete="off"
-                placeholder={en.checkout.thanaPlaceholder}
-                aria-invalid={Boolean(errors.thana)}
-                disabled={submitting}
-                {...register("thana")}
-              />
-              {thanaOptions.length > 0 ? (
-                <datalist id="checkout-thana-options">
-                  {thanaOptions.map((thana) => (
-                    <option key={thana} value={thana} />
+              <Select
+                value={thanaValue || null}
+                onValueChange={(value) => {
+                  const next = value ?? "";
+                  setValue("thana", next, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                }}
+                disabled={!districtValue || submitting}
+              >
+                <SelectTrigger
+                  id="checkout-thana"
+                  aria-invalid={Boolean(errors.thana)}
+                >
+                  <SelectValue placeholder={en.checkout.thanaPlaceholder} />
+                </SelectTrigger>
+                <SelectContent>
+                  {selectableThanas.map((thana) => (
+                    <SelectItem key={thana} value={thana}>
+                      {thana}
+                    </SelectItem>
                   ))}
-                </datalist>
-              ) : null}
+                </SelectContent>
+              </Select>
               {errors.thana?.message ? (
                 <p className="text-sm text-destructive">{errors.thana.message}</p>
-              ) : thanaOptions.length === 0 ? (
+              ) : !districtValue ? (
                 <p className="text-xs text-muted-foreground">{en.checkout.thanaHint}</p>
               ) : null}
             </div>

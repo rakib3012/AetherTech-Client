@@ -7,6 +7,13 @@ import { Button } from "@/Components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { ApiError } from "@/lib/api/client";
 import {
   useApproveAdminOrderReturnRestock,
@@ -43,9 +50,6 @@ interface AdminOrderReturnSectionProps {
   canApproveRestock: boolean;
 }
 
-const selectClassName =
-  "h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60";
-
 export function AdminOrderReturnSection({
   order,
   canRecordReturn,
@@ -67,6 +71,11 @@ export function AdminOrderReturnSection({
   const createReturn = useCreateAdminOrderReturn();
   const updateReturn = useUpdateAdminOrderReturn();
   const approveRestock = useApproveAdminOrderReturnRestock();
+
+  const orderItemOptions = order.items.map((item) => ({
+    value: String(item.id),
+    label: `${item.name} · ${item.sku}`,
+  }));
 
   const startEdit = (record: AdminOrderReturn) => {
     setEditingId(record.id);
@@ -164,41 +173,51 @@ export function AdminOrderReturnSection({
                           <Label htmlFor={`rma-edit-reason-${record.id}`}>
                             {copy.rmaReasonLabel}
                           </Label>
-                          <select
-                            id={`rma-edit-reason-${record.id}`}
+                          <Select
                             value={editReason}
-                            onChange={(event) =>
-                              setEditReason(event.currentTarget.value as AdminOrderReturnReason)
-                            }
-                            className={selectClassName}
+                            items={copy.rmaReasons}
+                            onValueChange={(value) => {
+                              if (value) {
+                                setEditReason(value as AdminOrderReturnReason);
+                              }
+                            }}
                           >
-                            {REASONS.map((value) => (
-                              <option key={value} value={value}>
-                                {copy.rmaReasons[value]}
-                              </option>
-                            ))}
-                          </select>
+                            <SelectTrigger id={`rma-edit-reason-${record.id}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {REASONS.map((value) => (
+                                <SelectItem key={value} value={value}>
+                                  {copy.rmaReasons[value]}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
                         <div className="space-y-1.5">
                           <Label htmlFor={`rma-edit-outcome-${record.id}`}>
                             {copy.rmaOutcomeLabel}
                           </Label>
-                          <select
-                            id={`rma-edit-outcome-${record.id}`}
+                          <Select
                             value={editOutcome}
-                            onChange={(event) =>
-                              setEditOutcome(
-                                event.currentTarget.value as AdminOrderReturnOutcome,
-                              )
-                            }
-                            className={selectClassName}
+                            items={copy.rmaOutcomes}
+                            onValueChange={(value) => {
+                              if (value) {
+                                setEditOutcome(value as AdminOrderReturnOutcome);
+                              }
+                            }}
                           >
-                            {OUTCOMES.map((value) => (
-                              <option key={value} value={value}>
-                                {copy.rmaOutcomes[value]}
-                              </option>
-                            ))}
-                          </select>
+                            <SelectTrigger id={`rma-edit-outcome-${record.id}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {OUTCOMES.map((value) => (
+                                <SelectItem key={value} value={value}>
+                                  {copy.rmaOutcomes[value]}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
                       </div>
                       <div className="space-y-1.5">
@@ -302,53 +321,68 @@ export function AdminOrderReturnSection({
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="rma-item">{copy.rmaItemLabel}</Label>
-                <select
-                  id="rma-item"
-                  value={itemId}
-                  onChange={(event) => setItemId(event.currentTarget.value)}
-                  className={selectClassName}
+                <Select
+                  value={itemId || null}
+                  items={orderItemOptions}
+                  onValueChange={(value) => setItemId(value ?? "")}
                 >
-                  <option value="">{copy.rmaChooseItem}</option>
-                  {order.items.map((item) => (
-                    <option key={item.id} value={String(item.id)}>
-                      {item.name} · {item.sku}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="rma-item">
+                    <SelectValue placeholder={copy.rmaChooseItem} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {orderItemOptions.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="rma-reason">{copy.rmaReasonLabel}</Label>
-                <select
-                  id="rma-reason"
+                <Select
                   value={reason}
-                  onChange={(event) =>
-                    setReason(event.currentTarget.value as AdminOrderReturnReason)
-                  }
-                  className={selectClassName}
+                  items={copy.rmaReasons}
+                  onValueChange={(value) => {
+                    if (value) {
+                      setReason(value as AdminOrderReturnReason);
+                    }
+                  }}
                 >
-                  {REASONS.map((value) => (
-                    <option key={value} value={value}>
-                      {copy.rmaReasons[value]}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="rma-reason">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {REASONS.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {copy.rmaReasons[value]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="rma-outcome">{copy.rmaOutcomeLabel}</Label>
-                <select
-                  id="rma-outcome"
+                <Select
                   value={outcome}
-                  onChange={(event) =>
-                    setOutcome(event.currentTarget.value as AdminOrderReturnOutcome)
-                  }
-                  className={selectClassName}
+                  items={copy.rmaOutcomes}
+                  onValueChange={(value) => {
+                    if (value) {
+                      setOutcome(value as AdminOrderReturnOutcome);
+                    }
+                  }}
                 >
-                  {OUTCOMES.map((value) => (
-                    <option key={value} value={value}>
-                      {copy.rmaOutcomes[value]}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="rma-outcome">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {OUTCOMES.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {copy.rmaOutcomes[value]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div className="space-y-1.5">

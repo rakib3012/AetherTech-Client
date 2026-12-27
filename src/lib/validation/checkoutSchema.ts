@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { findDistrict } from "@/lib/data/bdLocations";
 import { en } from "@/lib/i18n/en";
-import { isValidBdPhone } from "@/lib/validation/authSchemas";
+import { getBdPhoneValidationError } from "@/lib/validation/authSchemas";
 
 export const checkoutSchema = z.object({
   name: z
@@ -13,7 +13,12 @@ export const checkoutSchema = z.object({
   phone: z
     .string()
     .trim()
-    .refine(isValidBdPhone, { message: en.errors.invalidPhone }),
+    .superRefine((value, ctx) => {
+      const error = getBdPhoneValidationError(value);
+      if (error) {
+        ctx.addIssue({ code: "custom", message: error });
+      }
+    }),
   district: z
     .string()
     .trim()

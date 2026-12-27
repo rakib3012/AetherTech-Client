@@ -1,73 +1,140 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ImageOff } from "lucide-react";
 
 import { Badge } from "@/Components/ui/badge";
+import { resolveMediaUrl } from "@/lib/api/media";
 import { en } from "@/lib/i18n/en";
 import type { ProductCard as ProductCardData } from "@/lib/types/storefrontTypes";
 import { formatMoney } from "./formatMoney";
+import { ProductCardActions } from "./ProductCardActions";
+
+function getStockStatus(product: ProductCardData): {
+  dotClassName: string;
+  textClassName: string;
+  label: string;
+} {
+  if (!product.in_stock) {
+    return {
+      dotClassName: "bg-destructive/80",
+      textClassName: "text-muted-foreground",
+      label: en.catalog.outOfStock,
+    };
+  }
+
+  if (
+    product.available_stock !== null &&
+    product.available_stock > 0 &&
+    product.available_stock <= 3
+  ) {
+    return {
+      dotClassName: "bg-amber-500",
+      textClassName: "font-medium text-amber-700 dark:text-amber-400",
+      label: en.productDetail.onlyLeft(product.available_stock),
+    };
+  }
+
+  return {
+    dotClassName: "bg-emerald-500",
+    textClassName: "text-muted-foreground",
+    label:
+      product.available_stock === null
+        ? en.catalog.inStockLabel
+        : en.catalog.availableStock(product.available_stock),
+  };
+}
 
 export function ProductCard({ product }: { product: ProductCardData }) {
+  const productHref = `/products/${encodeURIComponent(product.slug)}`;
+  const stockStatus = getStockStatus(product);
+  const imageUrl = resolveMediaUrl(product.primary_image_url);
+
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
-      <div className="relative aspect-square bg-muted/40">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+      <div className="relative aspect-square overflow-hidden bg-muted/40">
         <Link
-          href={`/products/${encodeURIComponent(product.slug)}`}
+          href={productHref}
           className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={product.name}
         >
-          {product.primary_image_url ? (
+          {imageUrl ? (
             <Image
-              src={product.primary_image_url}
+              src={imageUrl}
               alt={product.name}
               fill
+              unoptimized={imageUrl.startsWith("/media/")}
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-contain p-3"
+              className="object-contain p-3 transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
-            <span
-              className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground"
+            <div
+              className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-muted-foreground"
               role="img"
               aria-label={en.catalog.noImage}
             >
-              {en.catalog.imageUnavailable}
-            </span>
+              <ImageOff
+                className="size-8 stroke-[1.5] text-muted-foreground/60"
+                aria-hidden="true"
+              />
+              <span className="text-xs font-medium text-muted-foreground/80">
+                {en.catalog.imageUnavailable}
+              </span>
+            </div>
           )}
         </Link>
         {product.badge ? (
-          <Badge className="absolute left-3 top-3">{product.badge.label}</Badge>
+          <Badge className="pointer-events-none absolute left-3 top-3 shadow-xs">
+            {product.badge.label}
+          </Badge>
         ) : null}
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
+
+      <div className="flex flex-1 flex-col gap-2.5 p-3 sm:p-4">
         <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-5 sm:text-base">
           <Link
-            href={`/products/${encodeURIComponent(product.slug)}`}
-            className="rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            href={productHref}
+            className="rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-          {product.name}
+            {product.name}
           </Link>
         </h3>
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           {product.offer_price ? (
             <>
-              <span className="font-semibold text-foreground">
+              <span className="text-base font-bold tracking-tight text-foreground sm:text-lg">
                 {formatMoney(product.offer_price)}
               </span>
-              <del className="text-sm text-muted-foreground">
+              <del className="text-xs text-muted-foreground sm:text-sm">
                 <span className="sr-only">{en.catalog.originalPrice}: </span>
                 {formatMoney(product.price)}
               </del>
             </>
           ) : (
-            <span className="font-semibold text-foreground">{formatMoney(product.price)}</span>
+            <span className="text-base font-bold tracking-tight text-foreground sm:text-lg">
+              {formatMoney(product.price)}
+            </span>
           )}
         </div>
-        <p className="mt-auto text-xs text-muted-foreground" aria-live="polite">
-          {product.in_stock
-            ? product.available_stock === null
-              ? en.catalog.inStockLabel
-              : en.catalog.availableStock(product.available_stock)
-            : en.catalog.outOfStock}
+
+        <p
+          className={`flex items-center gap-1.5 text-xs ${stockStatus.textClassName}`}
+          aria-live="polite"
+        >
+          <span
+            className={`size-1.5 shrink-0 rounded-full ${stockStatus.dotClassName}`}
+            aria-hidden="true"
+          />
+          <span>{stockStatus.label}</span>
         </p>
+
+        <div className="mt-auto border-t border-border/60 pt-3">
+          <ProductCardActions
+            slug={product.slug}
+            name={product.name}
+            inStock={product.in_stock}
+          />
+        </div>
       </div>
     </article>
   );

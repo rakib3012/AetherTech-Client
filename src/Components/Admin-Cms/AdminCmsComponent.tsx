@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Badge } from "@/Components/ui/badge";
@@ -16,6 +16,13 @@ import {
 } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { Skeleton } from "@/Components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { useCreateBanner } from "@/lib/hooks/api/cms/createBanner";
@@ -115,6 +122,11 @@ export function AdminCmsComponent({ permissions }: { permissions: string[] }) {
   );
 }
 
+const BANNER_PLACEMENT_ITEMS: Record<BannerFormValues["placement"], string> = {
+  hero: en.adminCms.banners.placementHero,
+  promo: en.adminCms.banners.placementPromo,
+};
+
 function BannersTab() {
   const bannersQuery = useGetAdminBanners({ page: 1, page_size: 50 });
   const createBanner = useCreateBanner();
@@ -125,6 +137,7 @@ function BannersTab() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -238,15 +251,34 @@ function BannersTab() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="banner-placement">{en.adminCms.banners.placementLabel}</Label>
-                <select
-                  id="banner-placement"
-                  disabled={saving}
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  {...register("placement")}
-                >
-                  <option value="hero">{en.adminCms.banners.placementHero}</option>
-                  <option value="promo">{en.adminCms.banners.placementPromo}</option>
-                </select>
+                <Controller
+                  control={control}
+                  name="placement"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      items={BANNER_PLACEMENT_ITEMS}
+                      disabled={saving}
+                      onValueChange={(value) => {
+                        if (value === "hero" || value === "promo") {
+                          field.onChange(value);
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="banner-placement" className="h-9">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="hero">
+                          {en.adminCms.banners.placementHero}
+                        </SelectItem>
+                        <SelectItem value="promo">
+                          {en.adminCms.banners.placementPromo}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="banner-sort-order">{en.adminCms.banners.sortOrderLabel}</Label>

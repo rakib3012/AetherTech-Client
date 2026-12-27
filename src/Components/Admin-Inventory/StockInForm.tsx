@@ -2,13 +2,20 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/Components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { ApiError } from "@/lib/api/client";
 import { useInventoryBulkStockIn, useInventoryStockIn } from "@/lib/hooks/api/inventory";
 import type { InventoryVariant } from "@/lib/types/inventoryTypes";
@@ -52,6 +59,14 @@ export function StockInForm({ variants }: StockInFormProps) {
   const singleStockIn = useInventoryStockIn();
   const bulkStockIn = useInventoryBulkStockIn();
   const firstVariantId = variants[0]?.variant_id ?? 0;
+  const singleVariantItems = variants.map((variant) => ({
+    value: String(variant.variant_id),
+    label: `${variant.product_name} · ${variant.sku || "No SKU"} · stock ${variant.stock}`,
+  }));
+  const bulkVariantItems = variants.map((variant) => ({
+    value: String(variant.variant_id),
+    label: `${variant.product_name} · ${variant.sku || "No SKU"}`,
+  }));
 
   const singleForm = useForm<StockInFormValues>({
     resolver: zodResolver(stockInSchema),
@@ -131,18 +146,31 @@ export function StockInForm({ variants }: StockInFormProps) {
           <h3 className="font-semibold">Single stock-in</h3>
           <div className="space-y-2">
             <Label htmlFor="stock-in-variant">Product / SKU</Label>
-            <select
-              id="stock-in-variant"
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-              aria-invalid={Boolean(singleForm.formState.errors.variant_id)}
-              {...singleForm.register("variant_id", { valueAsNumber: true })}
-            >
-              {variants.map((variant) => (
-                <option key={variant.variant_id} value={variant.variant_id}>
-                  {variant.product_name} · {variant.sku || "No SKU"} · stock {variant.stock}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={singleForm.control}
+              name="variant_id"
+              render={({ field }) => (
+                <Select
+                  value={field.value ? String(field.value) : null}
+                  items={singleVariantItems}
+                  onValueChange={(value) => field.onChange(value ? Number(value) : 0)}
+                >
+                  <SelectTrigger
+                    id="stock-in-variant"
+                    aria-invalid={Boolean(singleForm.formState.errors.variant_id)}
+                  >
+                    <SelectValue placeholder="Choose a variant" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {singleVariantItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
             {singleForm.formState.errors.variant_id?.message ? (
               <p className="text-sm text-destructive">
                 {singleForm.formState.errors.variant_id.message}
@@ -178,24 +206,39 @@ export function StockInForm({ variants }: StockInFormProps) {
         <form onSubmit={bulkForm.handleSubmit(onBulkSubmit)} className="space-y-4" noValidate>
           <h3 className="font-semibold">Bulk stock-in</h3>
           <div className="space-y-3">
-            {bulkItems.fields.map((field, index) => (
-              <div key={field.id} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
+            {bulkItems.fields.map((itemField, index) => (
+              <div key={itemField.id} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
                 <div className="space-y-1">
                   <Label htmlFor={`bulk-variant-${index}`} className="sr-only">
                     Variant {index + 1}
                   </Label>
-                  <select
-                    id={`bulk-variant-${index}`}
-                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                    aria-invalid={Boolean(bulkForm.formState.errors.items?.[index]?.variant_id)}
-                    {...bulkForm.register(`items.${index}.variant_id`, { valueAsNumber: true })}
-                  >
-                    {variants.map((variant) => (
-                      <option key={variant.variant_id} value={variant.variant_id}>
-                        {variant.product_name} · {variant.sku || "No SKU"}
-                      </option>
-                    ))}
-                  </select>
+                  <Controller
+                    control={bulkForm.control}
+                    name={`items.${index}.variant_id`}
+                    render={({ field }) => (
+                      <Select
+                        value={field.value ? String(field.value) : null}
+                        items={bulkVariantItems}
+                        onValueChange={(value) => field.onChange(value ? Number(value) : 0)}
+                      >
+                        <SelectTrigger
+                          id={`bulk-variant-${index}`}
+                          aria-invalid={Boolean(
+                            bulkForm.formState.errors.items?.[index]?.variant_id,
+                          )}
+                        >
+                          <SelectValue placeholder="Choose a variant" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {bulkVariantItems.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor={`bulk-quantity-${index}`} className="sr-only">

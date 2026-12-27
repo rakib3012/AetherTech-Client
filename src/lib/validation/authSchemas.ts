@@ -4,6 +4,27 @@ import { en } from "@/lib/i18n/en";
 
 const BD_PHONE_PATTERN = /^01[3-9]\d{8}$/;
 
+export function sanitizeBdPhoneInput(raw: string): string {
+  return raw.replace(/\D/g, "").slice(0, 11);
+}
+
+export function getBdPhoneValidationError(raw: string): string | null {
+  const value = raw.trim();
+  if (value.length === 0) {
+    return "Phone number is required (11 digits, e.g. 017XXXXXXXX).";
+  }
+  if (/\D/.test(value)) {
+    return "Use digits only for a Bangladesh mobile number (01XXXXXXXXX).";
+  }
+  if (value.length !== 11) {
+    return "Phone number must be 11 digits.";
+  }
+  if (!BD_PHONE_PATTERN.test(value)) {
+    return "Enter a valid 11-digit Bangladesh mobile number starting with 013–019.";
+  }
+  return null;
+}
+
 export function normalizeBdPhoneInput(raw: string): string {
   const compact = raw.trim().replace(/[\s\-()]+/g, "");
   if (compact.startsWith("+88")) {

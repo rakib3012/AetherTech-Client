@@ -3,7 +3,10 @@ import Link from "next/link";
 
 import { ProductFilters } from "@/Components/StorefrontComponents/ProductFilters";
 import { ProductGrid } from "@/Components/StorefrontComponents/ProductGrid";
-import { StorefrontBreadcrumbs, type BreadcrumbItem } from "@/Components/StorefrontComponents/StorefrontBreadcrumbs";
+import {
+  StorefrontBreadcrumbs,
+  type BreadcrumbItem,
+} from "@/Components/StorefrontComponents/StorefrontBreadcrumbs";
 import { en } from "@/lib/i18n/en";
 import type {
   ProductListParams,
@@ -14,7 +17,10 @@ import type {
   StorefrontSearchParams,
 } from "@/lib/types/storefrontTypes";
 
-function firstParam(params: StorefrontSearchParams, key: string): string | undefined {
+function firstParam(
+  params: StorefrontSearchParams,
+  key: string,
+): string | undefined {
   const value = params[key];
   return Array.isArray(value) ? value[0] : value;
 }
@@ -47,7 +53,8 @@ export function parseProductListParams(
   searchParams: StorefrontSearchParams,
   overrides: Partial<ProductListParams> = {},
 ): ProductListParams {
-  const rawSearch = firstParam(searchParams, "q") ?? firstParam(searchParams, "search");
+  const rawSearch =
+    firstParam(searchParams, "q") ?? firstParam(searchParams, "search");
   const rawSpecs = searchParams.spec;
   const specs = [
     ...(Array.isArray(rawSpecs) ? rawSpecs : rawSpecs ? [rawSpecs] : []),
@@ -143,11 +150,19 @@ export function ProductListingComponent({
         </div>
       ) : null}
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-        <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">{description}</p>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {title}
+        </h1>
+        <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">
+          {description}
+        </p>
       </header>
-      <div className="grid gap-6 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)]">
-        <aside aria-label={en.catalog.filters}>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
+        <aside
+          aria-label={en.catalog.filters}
+          className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1"
+        >
           <ProductFilters
             action={basePath}
             categories={categories}
@@ -161,11 +176,12 @@ export function ProductListingComponent({
             lockOffer={lockOffer}
           />
         </aside>
+
         <div className="min-w-0 space-y-4">
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {en.catalog.resultsCount(data.total)}
           </p>
-          <ProductGrid products={data.items} />
+          <ProductGrid products={data.items} columns={3} />
           {pageCount > 1 ? (
             <nav
               aria-label={en.catalog.pagination}
@@ -177,7 +193,11 @@ export function ProductListingComponent({
               <div className="flex gap-2">
                 {data.page > 1 ? (
                   <Link
-                    href={buildPaginationHref(basePath, searchParams, data.page - 1)}
+                    href={buildPaginationHref(
+                      basePath,
+                      searchParams,
+                      data.page - 1,
+                    )}
                     className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted"
                   >
                     {en.catalog.previous}
@@ -185,7 +205,11 @@ export function ProductListingComponent({
                 ) : null}
                 {data.page < pageCount ? (
                   <Link
-                    href={buildPaginationHref(basePath, searchParams, data.page + 1)}
+                    href={buildPaginationHref(
+                      basePath,
+                      searchParams,
+                      data.page + 1,
+                    )}
                     className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted"
                   >
                     {en.catalog.next}

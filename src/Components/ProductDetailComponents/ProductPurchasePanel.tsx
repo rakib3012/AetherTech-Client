@@ -1,10 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { getDiscountPercent } from "@/Components/ProductDetailComponents/discountPercent";
 import { Button } from "@/Components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
 import { en } from "@/lib/i18n/en";
 import { useCartStore } from "@/lib/store/cartStore";
@@ -78,7 +86,22 @@ export function ProductPurchasePanel({
   const preview =
     mutationMatchesPreview && validateCart.isSuccess ? validateCart.data : undefined;
 
+  const variantItems = variants.map((variant) => ({
+    value: String(variant.id),
+    label: getVariantLabel(variant),
+  }));
+  const deliveryZoneItems: Record<DeliveryZone, string> = {
+    dhaka: en.productDetail.dhaka,
+    outside_dhaka: en.productDetail.outsideDhaka,
+  };
+
   const addToCart = () => {
+    if (!selectedVariant || !isAvailable || !hydrated) return;
+    add(selectedVariant.id);
+    toast.success(`Added "${product.name}" to your cart.`);
+  };
+
+  const orderNow = () => {
     if (!selectedVariant || !isAvailable || !hydrated) return;
     add(selectedVariant.id);
     openCart();
@@ -110,23 +133,27 @@ export function ProductPurchasePanel({
         <label htmlFor="product-variant" className="text-sm font-medium">
           {en.productDetail.variant}
         </label>
-        <select
-          id="product-variant"
-          className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          value={selectedVariantId ?? ""}
+        <Select
+          value={selectedVariantId !== null ? String(selectedVariantId) : null}
+          items={variantItems}
           disabled={variants.length === 0}
-          onChange={(event) => setSelectedVariantId(Number(event.target.value))}
+          onValueChange={(value) => {
+            if (value !== null) {
+              setSelectedVariantId(Number(value));
+            }
+          }}
         >
-          {variants.length === 0 ? (
-            <option value="">{en.productDetail.selectVariant}</option>
-          ) : (
-            variants.map((variant) => (
-              <option key={variant.id} value={variant.id}>
-                {getVariantLabel(variant)}
-              </option>
-            ))
-          )}
-        </select>
+          <SelectTrigger id="product-variant" className="min-h-11">
+            <SelectValue placeholder={en.productDetail.selectVariant} />
+          </SelectTrigger>
+          <SelectContent>
+            {variantItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {selectedVariant ? (
@@ -148,15 +175,23 @@ export function ProductPurchasePanel({
         <label htmlFor="product-delivery-zone" className="text-sm font-medium">
           {en.productDetail.deliveryZone}
         </label>
-        <select
-          id="product-delivery-zone"
-          className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        <Select
           value={deliveryZone}
-          onChange={(event) => setDeliveryZone(event.target.value as DeliveryZone)}
+          items={deliveryZoneItems}
+          onValueChange={(value) => {
+            if (value === "dhaka" || value === "outside_dhaka") {
+              setDeliveryZone(value);
+            }
+          }}
         >
-          <option value="dhaka">{en.productDetail.dhaka}</option>
-          <option value="outside_dhaka">{en.productDetail.outsideDhaka}</option>
-        </select>
+          <SelectTrigger id="product-delivery-zone" className="min-h-11">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="dhaka">{en.productDetail.dhaka}</SelectItem>
+            <SelectItem value="outside_dhaka">{en.productDetail.outsideDhaka}</SelectItem>
+          </SelectContent>
+        </Select>
         <div aria-live="polite" className="min-h-6 text-sm text-muted-foreground">
           {mutationMatchesPreview && validateCart.isPending ? (
             <span>{en.common.loading}</span>
@@ -186,7 +221,7 @@ export function ProductPurchasePanel({
           type="button"
           className="min-h-12 w-full"
           disabled={!selectedVariant || !isAvailable || !hydrated}
-          onClick={addToCart}
+          onClick={orderNow}
         >
           {en.productDetail.orderNow}
         </Button>

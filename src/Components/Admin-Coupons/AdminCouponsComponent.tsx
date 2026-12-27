@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
@@ -17,6 +17,13 @@ import {
 } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { Skeleton } from "@/Components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { useCreateCoupon } from "@/lib/hooks/api/coupons/createCoupon";
@@ -29,6 +36,17 @@ import {
   couponFormSchema,
   type CouponFormValues,
 } from "@/lib/validation/cmsCouponSchemas";
+
+const COUPON_TYPE_ITEMS: Record<CouponFormValues["type"], string> = {
+  fixed: en.adminCoupons.typeFixed,
+  percent: en.adminCoupons.typePercent,
+};
+
+const STATUS_FILTER_ITEMS: Record<"all" | "active" | "inactive", string> = {
+  all: en.adminCoupons.allStatuses,
+  active: en.adminCoupons.activeOnly,
+  inactive: en.adminCoupons.inactiveOnly,
+};
 
 const DEFAULT_VALUES: CouponFormValues = {
   name: "",
@@ -275,15 +293,34 @@ export function AdminCouponsComponent({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="coupon-type">{en.adminCoupons.typeLabel}</Label>
-                  <select
-                    id="coupon-type"
-                    disabled={saving}
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-                    {...register("type")}
-                  >
-                    <option value="fixed">{en.adminCoupons.typeFixed}</option>
-                    <option value="percent">{en.adminCoupons.typePercent}</option>
-                  </select>
+                  <Controller
+                    control={control}
+                    name="type"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        items={COUPON_TYPE_ITEMS}
+                        disabled={saving}
+                        onValueChange={(value) => {
+                          if (value === "fixed" || value === "percent") {
+                            field.onChange(value);
+                          }
+                        }}
+                      >
+                        <SelectTrigger id="coupon-type" className="h-9">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="fixed">
+                            {en.adminCoupons.typeFixed}
+                          </SelectItem>
+                          <SelectItem value="percent">
+                            {en.adminCoupons.typePercent}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -429,21 +466,27 @@ export function AdminCouponsComponent({
               <Label htmlFor="coupon-status-filter">
                 {en.adminCoupons.statusFilterLabel}
               </Label>
-              <select
-                id="coupon-status-filter"
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              <Select
                 value={activeFilter}
-                onChange={(event) => {
-                  setPage(1);
-                  setActiveFilter(
-                    event.target.value as "all" | "active" | "inactive",
-                  );
+                items={STATUS_FILTER_ITEMS}
+                onValueChange={(value) => {
+                  if (value === "all" || value === "active" || value === "inactive") {
+                    setPage(1);
+                    setActiveFilter(value);
+                  }
                 }}
               >
-                <option value="all">{en.adminCoupons.allStatuses}</option>
-                <option value="active">{en.adminCoupons.activeOnly}</option>
-                <option value="inactive">{en.adminCoupons.inactiveOnly}</option>
-              </select>
+                <SelectTrigger id="coupon-status-filter" className="h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{en.adminCoupons.allStatuses}</SelectItem>
+                  <SelectItem value="active">{en.adminCoupons.activeOnly}</SelectItem>
+                  <SelectItem value="inactive">
+                    {en.adminCoupons.inactiveOnly}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <Button type="submit" variant="outline">

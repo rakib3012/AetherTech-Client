@@ -93,8 +93,10 @@ async function fillAndSubmitCodCheckout(page: Page) {
 
   await page.getByLabel("Full name").fill("Rakib Hasan");
   await page.getByLabel("Phone number").fill("01712345678");
-  await page.getByLabel("District").fill("Dhaka");
-  await page.getByLabel("Thana / Upazila").fill("Dhanmondi");
+  await page.locator("#checkout-district").click();
+  await page.getByRole("option", { name: "Dhaka", exact: true }).click();
+  await page.locator("#checkout-thana").click();
+  await page.getByRole("option", { name: "Dhanmondi", exact: true }).click();
   await page
     .getByLabel("Full address")
     .fill("House 12, Road 4, Dhanmondi, Dhaka");
@@ -142,6 +144,10 @@ test.describe("COD checkout smoke", () => {
     await addButton.click();
 
     const cartDialog = page.getByRole("dialog", { name: "Your cart" });
+    if (!isMobile) {
+      await expect(cartDialog).toBeHidden();
+      await page.locator("#header-cart-button").click();
+    }
     await expect(cartDialog).toBeVisible();
 
     await cartDialog

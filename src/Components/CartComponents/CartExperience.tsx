@@ -5,6 +5,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button, buttonVariants } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { ApiError } from "@/lib/api/client";
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
@@ -111,6 +118,11 @@ function CartDrawer() {
     ? getDiscountBreakdown(validatedCart.discount, validatedCart.coupon_discount)
     : null;
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
+
+  const deliveryZoneItems: Record<DeliveryZone, string> = {
+    dhaka: en.cart.dhaka,
+    outside_dhaka: en.cart.outsideDhaka,
+  };
 
   const handleApplyCoupon = async () => {
     const code = couponInput.trim();
@@ -256,17 +268,23 @@ function CartDrawer() {
                 <label htmlFor="cart-delivery-zone" className="text-sm font-medium">
                   {en.cart.deliveryZone}
                 </label>
-                <select
-                  id="cart-delivery-zone"
-                  className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                <Select
                   value={deliveryZone}
-                  onChange={(event) =>
-                    setDeliveryZone(event.target.value as DeliveryZone)
-                  }
+                  items={deliveryZoneItems}
+                  onValueChange={(value) => {
+                    if (value === "dhaka" || value === "outside_dhaka") {
+                      setDeliveryZone(value);
+                    }
+                  }}
                 >
-                  <option value="dhaka">{en.cart.dhaka}</option>
-                  <option value="outside_dhaka">{en.cart.outsideDhaka}</option>
-                </select>
+                  <SelectTrigger id="cart-delivery-zone" className="min-h-11">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="dhaka">{en.cart.dhaka}</SelectItem>
+                    <SelectItem value="outside_dhaka">{en.cart.outsideDhaka}</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-2">
