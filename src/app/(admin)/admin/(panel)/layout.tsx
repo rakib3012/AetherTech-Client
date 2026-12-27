@@ -1,19 +1,12 @@
-import {
-  Audit01Icon,
-  ClipboardListIcon,
-  DashboardSquare01Icon,
-  Folder01Icon,
-  Settings01Icon,
-  Shield01Icon,
-  UserGroupIcon,
-} from "@hugeicons/core-free-icons";
+import { Shield01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { AdminLogoutButton } from "@/Components/AdminAuthComponents/AdminLogoutButton";
+import { AdminSidebarNav } from "@/Components/AdminDashboardComponents/AdminSidebarNav";
+import { AdminTopBarMenu } from "@/Components/AdminDashboardComponents/AdminTopBarMenu";
 import { Badge } from "@/Components/ui/badge";
 import { buttonVariants } from "@/Components/ui/button";
 import {
@@ -78,14 +71,6 @@ export default async function AdminPanelLayout({
   }
 
   const { admin } = session;
-  const canViewProducts =
-    admin.permissions.includes("product:manage") ||
-    admin.permissions.includes("inventory:view");
-  const canManageCatalog = admin.permissions.includes("catalog:manage");
-  const canAccessUsers =
-    admin.permissions.includes("user:manage_operators") ||
-    admin.permissions.includes("user:manage_admins") ||
-    admin.permissions.includes("account:change_own_password");
 
   return (
     <div className="fixed inset-0 flex h-screen flex-col overflow-hidden bg-background md:flex-row print:static print:block print:h-auto print:overflow-visible">
@@ -99,133 +84,7 @@ export default async function AdminPanelLayout({
           </span>
         </div>
 
-        <nav className="flex flex-1 flex-row gap-1.5 overflow-x-auto p-3.5 md:flex-col md:overflow-x-visible md:overflow-y-auto">
-          <Link
-            href="/admin"
-            className="flex shrink-0 items-center gap-3 rounded-md bg-sidebar-accent px-3.5 py-2.5 text-sm font-medium text-sidebar-accent-foreground transition-colors hover:bg-sidebar-accent"
-          >
-            <HugeiconsIcon icon={DashboardSquare01Icon} size={18} />
-            <span>{en.nav.adminDashboard}</span>
-          </Link>
-
-          {admin.permissions.includes("order:view") ? (
-            <Link
-              href="/admin/orders"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={ClipboardListIcon} size={18} />
-              <span>{en.nav.adminOrders}</span>
-            </Link>
-          ) : null}
-
-          {canViewProducts ? (
-            <Link
-              href="/admin/products"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>{en.nav.adminProducts}</span>
-            </Link>
-          ) : null}
-
-          {admin.permissions.includes("inventory:view") ? (
-            <Link
-              href="/admin/inventory"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>{en.nav.adminInventory}</span>
-            </Link>
-          ) : null}
-
-          {canManageCatalog ? (
-            <Link
-              href="/admin/categories"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>{en.nav.adminCategories}</span>
-            </Link>
-          ) : null}
-
-          {canManageCatalog ? (
-            <Link
-              href="/admin/brands"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>{en.nav.adminBrands}</span>
-            </Link>
-          ) : null}
-
-          {canManageCatalog ? (
-            <Link
-              href="/admin/attributes"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>{en.nav.adminAttributes}</span>
-            </Link>
-          ) : null}
-
-          {canManageCatalog ? (
-            <Link
-              href="/admin/collections"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>{en.nav.adminCollections}</span>
-            </Link>
-          ) : null}
-
-          {admin.permissions.includes("coupon:manage") ? (
-            <Link
-              href="/admin/coupons"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={ClipboardListIcon} size={18} />
-              <span>{en.nav.adminCoupons}</span>
-            </Link>
-          ) : null}
-
-          {admin.permissions.includes("cms:manage") ? (
-            <Link
-              href="/admin/cms"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={Folder01Icon} size={18} />
-              <span>{en.nav.adminCms}</span>
-            </Link>
-          ) : null}
-
-          {canAccessUsers ? (
-            <Link
-              href="/admin/users"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={UserGroupIcon} size={18} />
-              <span>{en.nav.adminUsers}</span>
-            </Link>
-          ) : null}
-
-          {admin.permissions.includes("settings:manage") ? (
-            <Link
-              href="/admin/settings"
-              className="flex shrink-0 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            >
-              <HugeiconsIcon icon={Settings01Icon} size={18} />
-              <span>{en.nav.adminSettings}</span>
-            </Link>
-          ) : null}
-
-          <span
-            aria-disabled="true"
-            className="flex shrink-0 cursor-not-allowed items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
-          >
-            <HugeiconsIcon icon={Audit01Icon} size={18} />
-            <span>{en.nav.adminAuditLogs}</span>
-          </span>
-        </nav>
+        <AdminSidebarNav permissions={admin.permissions} />
       </aside>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden print:block print:overflow-visible">
@@ -236,7 +95,7 @@ export default async function AdminPanelLayout({
             </span>
             <Badge variant="secondary">{admin.role}</Badge>
           </div>
-          <AdminLogoutButton />
+          <AdminTopBarMenu name={admin.name} role={admin.role} />
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto p-6 lg:p-8 print:overflow-visible print:p-0">

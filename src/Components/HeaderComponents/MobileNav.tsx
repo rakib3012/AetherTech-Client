@@ -1,9 +1,10 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, User as UserIcon, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import {
   NAV_LINKS,
@@ -11,16 +12,36 @@ import {
   primaryPillClass,
 } from "@/Components/HeaderComponents/navConfig";
 import { Button, buttonVariants } from "@/Components/ui/button";
+import { ApiError } from "@/lib/api/client";
+import { useCustomerLogout } from "@/lib/hooks/api/auth/logout";
 import { useCustomerMe } from "@/lib/hooks/api/auth/me";
 import { en } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
 
 export function MobileNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const { data: customer } = useCustomerMe();
+  const { mutateAsync: logoutCustomer, isPending: isLoggingOut } = useCustomerLogout();
   const [open, setOpen] = useState(false);
 
   const close = () => setOpen(false);
+
+  async function handleLogout() {
+    try {
+      await logoutCustomer();
+      close();
+      toast.success(en.customerAuth.logoutSuccess);
+      router.push("/login");
+      router.refresh();
+    } catch (error) {
+      if (error instanceof ApiError) {
+        toast.error(error.detail || en.errors.unexpected);
+        return;
+      }
+      toast.error(en.errors.unexpected);
+    }
+  }
 
   useEffect(() => {
     if (!open) {
@@ -95,14 +116,29 @@ export function MobileNav() {
                   aria-current={isNavLinkActive(pathname, "/account") ? "page" : undefined}
                   onClick={close}
                   className={cn(
-                    "inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors",
+                    "flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                     isNavLinkActive(pathname, "/account")
                       ? "bg-secondary text-secondary-foreground"
-                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                      : "text-foreground hover:bg-secondary/60",
                   )}
                 >
-                  {en.nav.account}
+                  <UserIcon size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{en.nav.account}</span>
+                    <span className="block truncate text-xs font-normal text-muted-foreground">
+                      {customer.name}
+                    </span>
+                  </span>
                 </Link>
+                <button
+                  type="button"
+                  disabled={isLoggingOut}
+                  onClick={handleLogout}
+                  className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <LogOut size={16} className="shrink-0" aria-hidden="true" />
+                  <span>{isLoggingOut ? en.common.signingOut : en.common.signOut}</span>
+                </button>
               </div>
             ) : (
               <div className="mt-2 flex flex-col gap-2 border-t border-border/70 pt-2 sm:hidden">

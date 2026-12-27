@@ -36,7 +36,7 @@ export default async function PublicLayout({
       </main>
 
       <footer>
-        <FooterComponent />
+        <FooterComponent publicSettings={publicSettings} />
       </footer>
     </div>
   );
