@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 
 import { CheckoutSuccess } from "@/Components/CheckoutComponents/CheckoutSuccess";
-import { en } from "@/lib/i18n/en";
 
 type CheckoutSuccessPageProps = {
   params: Promise<{ orderNumber: string }>;
 };
 
 export const metadata: Metadata = {
-  title: en.checkout.success.metaTitle,
+  title: "Order confirmed",
   robots: { index: false, follow: false },
 };
 

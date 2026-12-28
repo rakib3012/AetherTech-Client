@@ -14,7 +14,6 @@ import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useCustomerLogin } from "@/lib/hooks/api/auth/login";
 import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
-import { en } from "@/lib/i18n/en";
 import {
   customerLoginSchema,
   getSafeCustomerRedirect,
@@ -51,7 +50,7 @@ export function CustomerLoginForm({ nextPath }: CustomerLoginFormProps) {
         identifier: values.identifier.trim(),
         password: values.password,
       });
-      toast.success(en.customerAuth.loginSuccess);
+      toast.success("Signed in successfully.");
       router.replace(getSafeCustomerRedirect(nextPath));
       router.refresh();
     } catch (error) {
@@ -62,10 +61,12 @@ export function CustomerLoginForm({ nextPath }: CustomerLoginFormProps) {
         if (error.fieldErrors.password) {
           setError("password", { message: error.fieldErrors.password });
         }
-        setFormError(error.detail || en.errors.unexpected);
+        setFormError(
+          error.detail || "An unexpected error occurred. Please try again.",
+        );
         return;
       }
-      setFormError(en.errors.unexpected);
+      setFormError("An unexpected error occurred. Please try again.");
     }
   };
 
@@ -82,12 +83,12 @@ export function CustomerLoginForm({ nextPath }: CustomerLoginFormProps) {
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="customer-identifier">{en.customerAuth.identifierLabel}</Label>
+        <Label htmlFor="customer-identifier">Phone number or email</Label>
         <Input
           id="customer-identifier"
           type="text"
           autoComplete="username"
-          placeholder={en.customerAuth.identifierPlaceholder}
+          placeholder="01712345678 or you@example.com"
           aria-invalid={Boolean(errors.identifier)}
           disabled={isPending}
           {...register("identifier")}
@@ -98,12 +99,12 @@ export function CustomerLoginForm({ nextPath }: CustomerLoginFormProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="customer-password">{en.customerAuth.passwordLabel}</Label>
+        <Label htmlFor="customer-password">Password</Label>
         <Input
           id="customer-password"
           type="password"
           autoComplete="current-password"
-          placeholder={en.customerAuth.passwordPlaceholder}
+          placeholder="At least 8 characters"
           aria-invalid={Boolean(errors.password)}
           disabled={isPending}
           {...register("password")}
@@ -119,7 +120,7 @@ export function CustomerLoginForm({ nextPath }: CustomerLoginFormProps) {
         disabled={!isHydrated || isPending}
         className="mt-1 w-full"
       >
-        {isPending ? en.customerAuth.loggingInButton : en.customerAuth.loginButton}
+        {isPending ? "Signing in..." : "Sign in"}
       </Button>
     </form>
   );

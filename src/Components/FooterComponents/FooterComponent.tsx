@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { en } from "@/lib/i18n/en";
 import type { PublicSettings } from "@/lib/types/settingsTypes";
 
 interface FooterComponentProps {
@@ -131,7 +130,7 @@ export function FooterComponent({ publicSettings = null }: FooterComponentProps)
               <Link
                 href="/"
                 className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                aria-label={en.brand.name}
+                aria-label="AetherTech"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-violet-500 via-indigo-500 to-sky-400 text-white shadow-sm ring-1 ring-white/40">
                   <Cpu size={20} strokeWidth={2} aria-hidden="true" />
@@ -139,19 +138,19 @@ export function FooterComponent({ publicSettings = null }: FooterComponentProps)
                 <span className="leading-none">
                   <span className="block text-lg font-extrabold tracking-tight">
                     <span className="text-foreground">
-                      {en.brand.namePrimary}
+                      Aether
                     </span>
                     <span className="text-indigo-600 dark:text-indigo-300">
-                      {en.brand.nameAccent}
+                      Tech
                     </span>
                   </span>
                   <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
-                    {en.brand.location}
+                    Dhaka
                   </span>
                 </span>
               </Link>
               <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                {en.brand.tagline}
+                Trusted Tech &amp; Electronics Store in Bangladesh
               </p>
             </div>
 
@@ -275,7 +274,7 @@ export function FooterComponent({ publicSettings = null }: FooterComponentProps)
       <div className="border-t border-border/60 bg-background/40">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>
-            © {currentYear} {en.brand.name}. All rights reserved.
+            © {currentYear} AetherTech. All rights reserved.
           </p>
           <p className="inline-flex items-center gap-1.5 font-medium text-foreground/80">
             <span>Bangladesh</span>

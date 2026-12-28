@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 
 import { CheckoutComponent } from "@/Components/CheckoutComponents/CheckoutComponent";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
-  title: en.checkout.title,
-  description: en.checkout.subtitle,
+  title: "Checkout",
+  description: "Cash on Delivery anywhere in Bangladesh. No account needed.",
   robots: { index: false, follow: false },
 };
 

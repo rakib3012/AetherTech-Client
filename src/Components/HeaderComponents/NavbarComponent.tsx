@@ -7,23 +7,22 @@ import { MobileNav } from "@/Components/HeaderComponents/MobileNav";
 import { NavLinks } from "@/Components/HeaderComponents/NavLinks";
 import { ThemeToggle } from "@/Components/HeaderComponents/ThemeToggle";
 import { StorefrontSearch } from "@/Components/SearchComponents/StorefrontSearch";
-import { en } from "@/lib/i18n/en";
 
 export function NavbarComponent() {
   return (
     <div className="border-b border-border/70 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:gap-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={en.brand.name}>
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="AetherTech">
           <span className="grid size-10 place-items-center rounded-full bg-linear-to-br from-violet-500 via-indigo-500 to-sky-400 text-white shadow-sm ring-1 ring-white/40">
             <Cpu size={20} strokeWidth={2} aria-hidden="true" />
           </span>
           <span className="leading-none">
             <span className="block text-lg font-extrabold tracking-tight">
-              <span className="text-foreground">{en.brand.namePrimary}</span>
-              <span className="text-indigo-600 dark:text-indigo-300">{en.brand.nameAccent}</span>
+              <span className="text-foreground">Aether</span>
+              <span className="text-indigo-600 dark:text-indigo-300">Tech</span>
             </span>
             <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
-              {en.brand.location}
+              Dhaka
             </span>
           </span>
         </Link>

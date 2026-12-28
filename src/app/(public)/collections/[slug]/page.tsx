@@ -9,7 +9,6 @@ import {
   getPublicCollection,
   getPublicCollectionProducts,
 } from "@/lib/api/server/storefront";
-import { en } from "@/lib/i18n/en";
 import { storefrontMetadata } from "@/lib/seo/storefrontMetadata";
 import type { StorefrontSearchParams } from "@/lib/types/storefrontTypes";
 
@@ -24,14 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const collection = await getPublicCollection(slug);
   if (!collection) {
-    return { title: en.common.notFoundTitle, robots: { index: false } };
+    return { title: "Page not found", robots: { index: false } };
   }
   return storefrontMetadata({
-    title: collection.seo?.title || en.catalog.collectionTitle(collection.name),
+    title: collection.seo?.title || `${collection.name} collection`,
     description:
       collection.seo?.description ||
       collection.description ||
-      en.seo.collectionDescription(collection.name),
+      `Explore products in the ${collection.name} collection.`,
     path: `/collections/${encodeURIComponent(slug)}`,
   });
 }
@@ -58,8 +57,8 @@ export default async function CollectionPage({ params: routeParams, searchParams
 
   return (
     <ProductListingComponent
-      title={en.catalog.collectionTitle(collection.name)}
-      description={collection.description || en.seo.collectionDescription(collection.name)}
+      title={`${collection.name} collection`}
+      description={collection.description || `Explore products in the ${collection.name} collection.`}
       basePath={`/collections/${encodeURIComponent(slug)}`}
       data={data}
       params={params}
@@ -68,7 +67,7 @@ export default async function CollectionPage({ params: routeParams, searchParams
       brands={brandResult.items}
       attributes={attributes}
       breadcrumbs={[
-        { label: en.catalog.shopBreadcrumb, href: "/shop" },
+        { label: "Shop", href: "/shop" },
         { label: collection.name },
       ]}
       bannerUrl={collection.banner_url}

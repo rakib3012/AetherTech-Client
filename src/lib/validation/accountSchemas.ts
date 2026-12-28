@@ -1,20 +1,18 @@
 import { z } from "zod";
 
-import { en } from "@/lib/i18n/en";
-
 export const customerProfileUpdateSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, en.errors.invalidName)
-    .max(120, en.account.errors.nameMax),
+    .min(2, "Name must be at least 2 characters.")
+    .max(120, "Name must be 120 characters or fewer."),
   email: z
     .string()
     .trim()
     .refine(
       (value) => value === "" || z.string().email().safeParse(value).success,
       {
-        message: en.errors.invalidEmail,
+        message: "Enter a valid email address.",
       },
     ),
 });
@@ -27,18 +25,18 @@ export const customerAddressSchema = z.object({
   district: z
     .string()
     .trim()
-    .min(2, en.account.errors.districtMin)
-    .max(120, en.account.errors.districtMax),
+    .min(2, "District must be at least 2 characters.")
+    .max(120, "District must be 120 characters or fewer."),
   thana: z
     .string()
     .trim()
-    .min(2, en.account.errors.thanaMin)
-    .max(120, en.account.errors.thanaMax),
+    .min(2, "Thana or upazila must be at least 2 characters.")
+    .max(120, "Thana must be 120 characters or fewer."),
   address: z
     .string()
     .trim()
-    .min(3, en.account.errors.addressMin)
-    .max(1000, en.account.errors.addressMax),
+    .min(3, "Full address must be at least 3 characters.")
+    .max(1000, "Address must be 1000 characters or fewer."),
   is_default: z.boolean(),
 });
 
@@ -48,7 +46,7 @@ export const orderCancelRequestSchema = z.object({
   reason: z
     .string()
     .trim()
-    .max(500, en.account.errors.cancelReasonMax),
+    .max(500, "Reason must be 500 characters or fewer."),
 });
 
 export type OrderCancelRequestFormValues = z.infer<

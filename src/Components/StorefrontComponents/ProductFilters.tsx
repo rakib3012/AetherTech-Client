@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/Components/ui/select";
-import { en } from "@/lib/i18n/en";
 import type {
   ProductListParams,
   PublicAttribute,
@@ -111,24 +110,24 @@ export function ProductFilters({
   const categoryOptions = flattenCategories(categories);
   const specs = params.spec ?? [];
   const categorySelectOptions = [
-    { value: ALL_SENTINEL, label: en.catalog.allCategories },
+    { value: ALL_SENTINEL, label: "All categories" },
     ...categoryOptions.map(({ category, depth }) => ({
       value: String(category.id),
       label: `${"— ".repeat(depth)}${category.name}`,
     })),
   ];
   const brandSelectOptions = [
-    { value: ALL_SENTINEL, label: en.catalog.allBrands },
+    { value: ALL_SENTINEL, label: "All brands" },
     ...brands.map((brand) => ({
       value: String(brand.id),
       label: brand.name,
     })),
   ];
   const sortSelectOptions = [
-    { value: "newest", label: en.catalog.newest },
-    { value: "price_asc", label: en.catalog.priceLowHigh },
-    { value: "price_desc", label: en.catalog.priceHighLow },
-    { value: "popular", label: en.catalog.popular },
+    { value: "newest", label: "Newest" },
+    { value: "price_asc", label: "Price: low to high" },
+    { value: "price_desc", label: "Price: high to low" },
+    { value: "popular", label: "Popular" },
   ];
   const initialCategoryValue = params.category_id
     ? String(params.category_id)
@@ -144,13 +143,13 @@ export function ProductFilters({
       method="get"
       className="space-y-5 rounded-xl border border-border bg-card p-4"
     >
-      <h2 className="text-lg font-semibold">{en.catalog.filters}</h2>
+      <h2 className="text-lg font-semibold">Filters</h2>
 
       {searchValue !== undefined ? (
         <input type="hidden" name={searchField} value={searchValue} />
       ) : searchField === "search" && params.search ? (
         <label className="block space-y-1.5 text-sm font-medium" htmlFor="catalog-search">
-          {en.nav.searchLabel}
+          Search products
           <input
             id="catalog-search"
             name="search"
@@ -165,7 +164,7 @@ export function ProductFilters({
       ) : (
         <div className="space-y-1.5">
           <Label htmlFor="filter-category" className="text-sm font-medium">
-            {en.catalog.category}
+            Category
           </Label>
           <FilterSelect
             key={initialCategoryValue}
@@ -183,7 +182,7 @@ export function ProductFilters({
       ) : (
         <div className="space-y-1.5">
           <Label htmlFor="filter-brand" className="text-sm font-medium">
-            {en.catalog.brand}
+            Brand
           </Label>
           <FilterSelect
             key={initialBrandValue}
@@ -198,7 +197,7 @@ export function ProductFilters({
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block space-y-1.5 text-sm font-medium" htmlFor="price-min">
-          {en.catalog.minPrice}
+          Minimum price
           <input
             id="price-min"
             name="price_min"
@@ -210,7 +209,7 @@ export function ProductFilters({
           />
         </label>
         <label className="block space-y-1.5 text-sm font-medium" htmlFor="price-max">
-          {en.catalog.maxPrice}
+          Maximum price
           <input
             id="price-max"
             name="price_max"
@@ -225,7 +224,7 @@ export function ProductFilters({
 
       {attributes.length > 0 ? (
         <fieldset className="space-y-3">
-          <legend className="text-sm font-semibold">{en.catalog.specifications}</legend>
+          <legend className="text-sm font-semibold">Specifications</legend>
           {attributes.map((attribute) => {
             const value = getSpecValue(specs, attribute.key);
             const hasSelectOptions =
@@ -235,7 +234,7 @@ export function ProductFilters({
               : ALL_SENTINEL;
             const specOptions = hasSelectOptions
               ? [
-                  { value: ALL_SENTINEL, label: en.catalog.allOptions },
+                  { value: ALL_SENTINEL, label: "All options" },
                   ...(attribute.options?.length
                     ? attribute.options.map((option) => ({
                         value: `${attribute.key}:${option}`,
@@ -244,11 +243,11 @@ export function ProductFilters({
                     : [
                         {
                           value: `${attribute.key}:true`,
-                          label: en.catalog.yes,
+                          label: "Yes",
                         },
                         {
                           value: `${attribute.key}:false`,
-                          label: en.catalog.no,
+                          label: "No",
                         },
                       ]),
                 ]
@@ -285,7 +284,9 @@ export function ProductFilters({
           })}
         </fieldset>
       ) : params.category_id ? (
-        <p className="text-sm text-muted-foreground">{en.catalog.chooseCategoryForSpecs}</p>
+        <p className="text-sm text-muted-foreground">
+          Choose a category to filter by specifications.
+        </p>
       ) : null}
 
       <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -296,7 +297,7 @@ export function ProductFilters({
           defaultChecked={params.in_stock === true}
           className="size-5 accent-primary"
         />
-        {en.catalog.inStock}
+        In stock
       </label>
 
       {lockOffer ? (
@@ -310,13 +311,13 @@ export function ProductFilters({
             defaultChecked={params.offer === true}
             className="size-5 accent-primary"
           />
-          {en.catalog.onOffer}
+          On offer
         </label>
       )}
 
       <div className="space-y-1.5">
         <Label htmlFor="filter-sort" className="text-sm font-medium">
-          {en.catalog.sortBy}
+          Sort by
         </Label>
         <FilterSelect
           key={initialSortValue}
@@ -331,7 +332,7 @@ export function ProductFilters({
         type="submit"
         className="min-h-11 w-full rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        {en.catalog.applyFilters}
+        Apply filters
       </button>
     </form>
   );

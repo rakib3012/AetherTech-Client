@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 
 import { CmsPageComponent } from "@/Components/CmsComponents/CmsPageComponent";
 import { getPublicPage } from "@/lib/api/server/cms";
-import { en } from "@/lib/i18n/en";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublicPage("terms");
-  const title = page?.title || en.cmsPages.defaults.terms.title;
-  const description = en.cmsPages.defaults.terms.description;
+  const title = page?.title || "Terms & Conditions";
+  const description = "Read the AetherTech terms and conditions of service.";
   return {
     title,
     description,
@@ -21,7 +20,7 @@ export default async function TermsPage() {
   return (
     <CmsPageComponent
       page={page}
-      fallbackTitle={en.cmsPages.defaults.terms.title}
+      fallbackTitle="Terms & Conditions"
     />
   );
 }

@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { useGetProductAutocomplete } from "@/lib/hooks/api/product/getProductAutocomplete";
-import { en } from "@/lib/i18n/en";
 
 function useDebouncedValue(value: string, delay: number): string {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -39,7 +38,7 @@ export function StorefrontSearch({ compact = false }: { compact?: boolean }) {
         className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 focus-within:ring-2 focus-within:ring-ring"
       >
         <label className="sr-only" htmlFor={compact ? "mobile-product-search" : "product-search"}>
-          {en.catalog.searchInputLabel}
+          Search products
         </label>
         <Search size={18} aria-hidden="true" />
         <input
@@ -50,7 +49,7 @@ export function StorefrontSearch({ compact = false }: { compact?: boolean }) {
           onChange={(event) => setQuery(event.target.value)}
           onFocus={() => setIsFocused(true)}
           onBlur={() => window.setTimeout(() => setIsFocused(false), 150)}
-          placeholder={en.nav.searchPlaceholder}
+          placeholder="Search products..."
           autoComplete="off"
           role="combobox"
           aria-autocomplete="list"
@@ -62,7 +61,7 @@ export function StorefrontSearch({ compact = false }: { compact?: boolean }) {
           type="submit"
           className="sr-only"
         >
-          {en.nav.searchSubmit}
+          Search
         </button>
       </form>
 
@@ -70,11 +69,11 @@ export function StorefrontSearch({ compact = false }: { compact?: boolean }) {
         <div
           id="product-search-suggestions"
           role="listbox"
-          aria-label={en.catalog.searchSuggestions}
+          aria-label="Suggested products"
           className="absolute z-30 mt-2 max-h-96 w-full overflow-y-auto rounded-lg border border-border bg-card p-2 shadow-lg"
         >
           {autocomplete.isFetching ? (
-            <p className="px-3 py-2 text-sm text-muted-foreground">{en.catalog.searchLoading}</p>
+            <p className="px-3 py-2 text-sm text-muted-foreground">Searching...</p>
           ) : suggestions.length > 0 ? (
             <ul>
               {suggestions.map((product) => (
@@ -96,7 +95,9 @@ export function StorefrontSearch({ compact = false }: { compact?: boolean }) {
             </ul>
           ) : (
             <p className="px-3 py-2 text-sm text-muted-foreground">
-              {autocomplete.isError ? en.catalog.searchUnavailable : en.catalog.noSuggestions}
+              {autocomplete.isError
+                ? "Search suggestions are temporarily unavailable."
+                : "No matching products yet."}
             </p>
           )}
         </div>

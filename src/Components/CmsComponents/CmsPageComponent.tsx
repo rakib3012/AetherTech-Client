@@ -1,4 +1,3 @@
-import { en } from "@/lib/i18n/en";
 import type { CmsPage, Faq } from "@/lib/types/cmsTypes";
 
 interface CmsPageComponentProps {
@@ -36,14 +35,17 @@ export function CmsPageComponent({
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          {en.cmsPages.fallbackUnavailable}
+          This page&apos;s content is currently being updated. Please check back
+          soon.
         </p>
       )}
 
       {faqs ? (
-        <section aria-label={en.cmsPages.defaults.faq.title} className="space-y-4">
+        <section aria-label="Frequently Asked Questions" className="space-y-4">
           {faqs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{en.cmsPages.faqEmpty}</p>
+            <p className="text-sm text-muted-foreground">
+              No FAQs are available right now.
+            </p>
           ) : (
             <div className="divide-y divide-border rounded-xl border border-border bg-card">
               {faqs.map((faq) => (

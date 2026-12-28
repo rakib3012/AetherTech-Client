@@ -2,12 +2,11 @@ import Link from "next/link";
 
 import { JsonLd } from "@/Components/seo/JsonLd";
 import { getSiteUrl } from "@/lib/api/env";
-import { en } from "@/lib/i18n/en";
 
 export type BreadcrumbItem = { label: string; href?: string };
 
 export function StorefrontBreadcrumbs({ items }: { items: BreadcrumbItem[] }) {
-  const breadcrumbItems = [{ label: en.catalog.homeBreadcrumb, href: "/" }, ...items];
+  const breadcrumbItems = [{ label: "Home", href: "/" }, ...items];
   const siteUrl = getSiteUrl();
   const jsonLd = {
     "@context": "https://schema.org",
@@ -22,7 +21,7 @@ export function StorefrontBreadcrumbs({ items }: { items: BreadcrumbItem[] }) {
 
   return (
     <>
-      <nav aria-label={en.catalog.breadcrumbs} className="mb-5 text-sm text-muted-foreground">
+      <nav aria-label="Breadcrumb" className="mb-5 text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-2">
           {breadcrumbItems.map((item, index) => (
             <li key={`${item.label}-${index}`} className="flex items-center gap-2">

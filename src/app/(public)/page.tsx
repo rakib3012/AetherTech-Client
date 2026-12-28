@@ -2,28 +2,27 @@ import type { Metadata } from "next";
 
 import { HomeComponent } from "@/Components/HomeComponents/HomeComponent";
 import { getAutomaticProductGroup, getPublicCategories, getPublicCollections, getPublicProducts } from "@/lib/api/server/storefront";
-import { en } from "@/lib/i18n/en";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${en.brand.name} — ${en.brand.tagline}`,
+    absolute: "AetherTech — Trusted Tech & Electronics Store in Bangladesh",
   },
-  description: en.brand.tagline,
+  description: "Trusted Tech & Electronics Store in Bangladesh",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: `${en.brand.name} — ${en.brand.tagline}`,
-    description: en.brand.tagline,
+    title: "AetherTech — Trusted Tech & Electronics Store in Bangladesh",
+    description: "Trusted Tech & Electronics Store in Bangladesh",
     url: "/",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: `${en.brand.name} — ${en.brand.tagline}`,
-    description: en.brand.tagline,
+    title: "AetherTech — Trusted Tech & Electronics Store in Bangladesh",
+    description: "Trusted Tech & Electronics Store in Bangladesh",
   },
 };
 

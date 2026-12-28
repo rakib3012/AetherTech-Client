@@ -15,7 +15,6 @@ import {
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { ApiError } from "@/lib/api/client";
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
-import { en } from "@/lib/i18n/en";
 import { useCartStore } from "@/lib/store/cartStore";
 import { cn } from "@/lib/utils";
 import {
@@ -24,6 +23,12 @@ import {
   getDiscountBreakdown,
   type DeliveryZone,
 } from "@/lib/store/cartValidation";
+
+const DELIVERY_REASON_LABELS = {
+  zone_rate: "Standard area rate",
+  product_rate: "Product delivery rate",
+  free: "Free delivery",
+} as const;
 
 export function CartExperience() {
   const setHydrated = useCartStore((state) => state.setHydrated);
@@ -120,8 +125,8 @@ function CartDrawer() {
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
 
   const deliveryZoneItems: Record<DeliveryZone, string> = {
-    dhaka: en.cart.dhaka,
-    outside_dhaka: en.cart.outsideDhaka,
+    dhaka: "Dhaka",
+    outside_dhaka: "Outside Dhaka",
   };
 
   const handleApplyCoupon = async () => {
@@ -138,7 +143,7 @@ function CartDrawer() {
       setCouponError(
         error instanceof ApiError && error.detail
           ? error.detail
-          : en.cart.couponError,
+          : "This coupon code could not be applied.",
       );
       validate(createCartValidationPayload(items, deliveryZone, null));
     } finally {
@@ -169,9 +174,9 @@ function CartDrawer() {
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 id="cart-title" className="text-xl font-semibold">
-              {en.cart.title}
+              Your cart
             </h2>
-            <p className="text-sm text-muted-foreground">{en.cart.itemCount(itemCount)}</p>
+            <p className="text-sm text-muted-foreground">{itemCount} items</p>
           </div>
           <Button
             ref={closeButtonRef}
@@ -180,16 +185,18 @@ function CartDrawer() {
             className="min-h-11 min-w-11"
             onClick={close}
           >
-            {en.cart.close}
+            Close cart
           </Button>
         </div>
 
         {!hydrated || items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-            <h3 className="text-lg font-semibold">{en.cart.emptyTitle}</h3>
-            <p className="text-sm text-muted-foreground">{en.cart.emptyDescription}</p>
+            <h3 className="text-lg font-semibold">Your cart is empty</h3>
+            <p className="text-sm text-muted-foreground">
+              Browse the shop and add products to your cart.
+            </p>
             <Button className="mt-2 min-h-11" onClick={close}>
-              {en.cart.continueShopping}
+              Continue shopping
             </Button>
           </div>
         ) : (
@@ -200,7 +207,8 @@ function CartDrawer() {
                   const item = validatedCart?.items.find(
                     (entry) => entry.variant_id === storedItem.variantId,
                   );
-                  const name = item?.product_name ?? en.cart.unnamedVariant(storedItem.variantId);
+                  const name =
+                    item?.product_name ?? `Cart item ${storedItem.variantId}`;
                   const options = item
                     ? Object.entries(item.options)
                         .map(([key, value]) => `${key}: ${value}`)
@@ -230,7 +238,7 @@ function CartDrawer() {
                             variant="outline"
                             size="icon"
                             className="min-h-11 min-w-11"
-                            aria-label={en.cart.decreaseQuantity(name)}
+                            aria-label={`Decrease quantity of ${name}`}
                             onClick={() => setQuantity(storedItem.variantId, storedItem.quantity - 1)}
                           >
                             −
@@ -243,7 +251,7 @@ function CartDrawer() {
                             variant="outline"
                             size="icon"
                             className="min-h-11 min-w-11"
-                            aria-label={en.cart.increaseQuantity(name)}
+                            aria-label={`Increase quantity of ${name}`}
                             disabled={!canIncrease}
                             onClick={() => setQuantity(storedItem.variantId, storedItem.quantity + 1)}
                           >
@@ -257,7 +265,7 @@ function CartDrawer() {
                         className="min-h-11 shrink-0"
                         onClick={() => remove(storedItem.variantId)}
                       >
-                        {en.cart.remove}
+                        Remove
                       </Button>
                     </article>
                   );
@@ -266,7 +274,7 @@ function CartDrawer() {
 
               <div className="space-y-2">
                 <label htmlFor="cart-delivery-zone" className="text-sm font-medium">
-                  {en.cart.deliveryZone}
+                  Delivery area
                 </label>
                 <Select
                   value={deliveryZone}
@@ -281,15 +289,15 @@ function CartDrawer() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="dhaka">{en.cart.dhaka}</SelectItem>
-                    <SelectItem value="outside_dhaka">{en.cart.outsideDhaka}</SelectItem>
+                    <SelectItem value="dhaka">Dhaka</SelectItem>
+                    <SelectItem value="outside_dhaka">Outside Dhaka</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <label htmlFor="cart-coupon" className="text-sm font-medium">
-                  {en.cart.coupon}
+                  Coupon code
                 </label>
                 <div className="flex gap-2">
                   <Input
@@ -300,7 +308,7 @@ function CartDrawer() {
                       setCouponInput(event.target.value);
                       if (couponError) setCouponError(null);
                     }}
-                    placeholder={en.cart.couponPlaceholder}
+                    placeholder="Enter coupon code"
                     disabled={applyingCoupon}
                     className="min-h-11"
                   />
@@ -311,7 +319,7 @@ function CartDrawer() {
                       className="min-h-11 shrink-0"
                       onClick={handleRemoveCoupon}
                     >
-                      {en.cart.removeCoupon}
+                      Remove
                     </Button>
                   ) : (
                     <Button
@@ -321,13 +329,13 @@ function CartDrawer() {
                       disabled={applyingCoupon || couponInput.trim() === ""}
                       onClick={handleApplyCoupon}
                     >
-                      {applyingCoupon ? en.cart.applyingCoupon : en.cart.applyCoupon}
+                      {applyingCoupon ? "Applying..." : "Apply"}
                     </Button>
                   )}
                 </div>
                 {appliedCoupon && validatedCart?.coupon_code ? (
                   <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                    {en.cart.couponApplied(validatedCart.coupon_code)}
+                    Coupon {validatedCart.coupon_code} applied
                   </p>
                 ) : null}
                 {couponError ? (
@@ -339,13 +347,14 @@ function CartDrawer() {
 
               {validationPending ? (
                 <p role="status" className="text-sm text-muted-foreground">
-                  {en.cart.updating}
+                  Updating your cart...
                 </p>
               ) : null}
               {validationFailed ? (
                 <div role="alert" className="space-y-2">
                   <p className="text-sm text-destructive">
-                    {validateCart.error?.detail || en.cart.validationError}
+                    {validateCart.error?.detail ||
+                      "We could not validate the cart right now. Please try again."}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -358,7 +367,7 @@ function CartDrawer() {
                         }
                       }}
                     >
-                      {en.cart.retryValidation}
+                      Try again
                     </Button>
                     {appliedCoupon ? (
                       <Button
@@ -367,7 +376,7 @@ function CartDrawer() {
                         className="min-h-11"
                         onClick={handleRemoveCoupon}
                       >
-                        {en.cart.removeCoupon}
+                        Remove
                       </Button>
                     ) : null}
                   </div>
@@ -375,22 +384,22 @@ function CartDrawer() {
               ) : null}
 
               {validatedCart ? (
-                <section aria-label={en.cart.total} className="space-y-3 border-t border-border pt-4">
+                <section aria-label="Total" className="space-y-3 border-t border-border pt-4">
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between gap-4">
-                      <span>{en.cart.subtotal}</span>
+                      <span>Subtotal</span>
                       <span>{formatMoney(validatedCart.subtotal)}</span>
                     </div>
                     {discountBreakdown && discountBreakdown.offerDiscountPaisa > 0 ? (
                       <div className="flex justify-between gap-4">
-                        <span>{en.cart.offerDiscount}</span>
+                        <span>Offer discount</span>
                         <span>−{formatMoney(discountBreakdown.offerDiscount)}</span>
                       </div>
                     ) : null}
                     {discountBreakdown && discountBreakdown.couponDiscountPaisa > 0 ? (
                       <div className="flex justify-between gap-4 text-emerald-700 dark:text-emerald-400">
                         <span>
-                          {en.cart.couponDiscount}
+                          Coupon discount
                           {validatedCart.coupon_code
                             ? ` (${validatedCart.coupon_code})`
                             : ""}
@@ -400,15 +409,15 @@ function CartDrawer() {
                     ) : null}
                     <div className="flex justify-between gap-4">
                       <span>
-                        {en.cart.delivery}{" "}
+                        Delivery{" "}
                         <span className="text-xs text-muted-foreground">
-                          ({en.productDetail.deliveryReasons[validatedCart.delivery_reason]})
+                          ({DELIVERY_REASON_LABELS[validatedCart.delivery_reason]})
                         </span>
                       </span>
                       <span>{formatMoney(validatedCart.delivery_charge)}</span>
                     </div>
                     <div className="flex justify-between gap-4 border-t border-border pt-3 text-base font-semibold">
-                      <span>{en.cart.total}</span>
+                      <span>Total</span>
                       <span>{formatMoney(validatedCart.total)}</span>
                     </div>
                   </div>
@@ -417,7 +426,7 @@ function CartDrawer() {
                     <div className="h-2 overflow-hidden rounded-full bg-muted">
                       <div
                         role="progressbar"
-                        aria-label={en.cart.freeDeliveryProgress}
+                        aria-label="Free delivery progress"
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={Math.min(
@@ -443,10 +452,8 @@ function CartDrawer() {
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {Number(validatedCart.amount_to_free_delivery) > 0
-                        ? en.cart.freeDeliveryRemaining(
-                            formatMoney(validatedCart.amount_to_free_delivery),
-                          )
-                        : en.cart.freeDeliveryReached}
+                        ? `${formatMoney(validatedCart.amount_to_free_delivery)} away from free delivery`
+                        : "Free delivery unlocked"}
                     </p>
                   </div>
                 </section>
@@ -457,7 +464,7 @@ function CartDrawer() {
                 onClick={close}
                 className={cn(buttonVariants({ size: "lg" }), "min-h-12 w-full")}
               >
-                {en.cart.proceedToCheckout}
+                Proceed to checkout
               </Link>
             </div>
           </>

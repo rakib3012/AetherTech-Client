@@ -4,7 +4,6 @@ import { ImageOff } from "lucide-react";
 
 import { Badge } from "@/Components/ui/badge";
 import { resolveMediaUrl } from "@/lib/api/media";
-import { en } from "@/lib/i18n/en";
 import type { ProductCard as ProductCardData } from "@/lib/types/storefrontTypes";
 import { formatMoney } from "./formatMoney";
 import { ProductCardActions } from "./ProductCardActions";
@@ -18,7 +17,7 @@ function getStockStatus(product: ProductCardData): {
     return {
       dotClassName: "bg-destructive/80",
       textClassName: "text-muted-foreground",
-      label: en.catalog.outOfStock,
+      label: "Out of stock",
     };
   }
 
@@ -30,7 +29,7 @@ function getStockStatus(product: ProductCardData): {
     return {
       dotClassName: "bg-amber-500",
       textClassName: "font-medium text-amber-700 dark:text-amber-400",
-      label: en.productDetail.onlyLeft(product.available_stock),
+      label: `Only ${product.available_stock} left`,
     };
   }
 
@@ -39,8 +38,8 @@ function getStockStatus(product: ProductCardData): {
     textClassName: "text-muted-foreground",
     label:
       product.available_stock === null
-        ? en.catalog.inStockLabel
-        : en.catalog.availableStock(product.available_stock),
+        ? "In stock"
+        : `${product.available_stock} available`,
   };
 }
 
@@ -70,14 +69,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             <div
               className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-muted-foreground"
               role="img"
-              aria-label={en.catalog.noImage}
+              aria-label="Product image unavailable"
             >
               <ImageOff
                 className="size-8 stroke-[1.5] text-muted-foreground/60"
                 aria-hidden="true"
               />
               <span className="text-xs font-medium text-muted-foreground/80">
-                {en.catalog.imageUnavailable}
+                Image unavailable
               </span>
             </div>
           )}
@@ -106,7 +105,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 {formatMoney(product.offer_price)}
               </span>
               <del className="text-xs text-muted-foreground sm:text-sm">
-                <span className="sr-only">{en.catalog.originalPrice}: </span>
+                <span className="sr-only">Original price: </span>
                 {formatMoney(product.price)}
               </del>
             </>

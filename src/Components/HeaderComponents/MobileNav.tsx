@@ -15,7 +15,6 @@ import { Button, buttonVariants } from "@/Components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import { useCustomerLogout } from "@/lib/hooks/api/auth/logout";
 import { useCustomerMe } from "@/lib/hooks/api/auth/me";
-import { en } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
 
 export function MobileNav() {
@@ -31,15 +30,15 @@ export function MobileNav() {
     try {
       await logoutCustomer();
       close();
-      toast.success(en.customerAuth.logoutSuccess);
+      toast.success("Signed out successfully.");
       router.push("/login");
       router.refresh();
     } catch (error) {
       if (error instanceof ApiError) {
-        toast.error(error.detail || en.errors.unexpected);
+        toast.error(error.detail || "An unexpected error occurred. Please try again.");
         return;
       }
-      toast.error(en.errors.unexpected);
+      toast.error("An unexpected error occurred. Please try again.");
     }
   }
 
@@ -65,7 +64,7 @@ export function MobileNav() {
         variant="outline"
         size="icon"
         className="rounded-full bg-card"
-        aria-label={open ? en.nav.closeMenu : en.nav.openMenu}
+        aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
         onClick={() => setOpen((value) => !value)}
@@ -86,7 +85,7 @@ export function MobileNav() {
             id="mobile-nav-panel"
             className="absolute top-full right-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-2 shadow-lg"
           >
-            <nav aria-label={en.nav.menu} className="flex flex-col gap-0.5">
+            <nav aria-label="Main menu" className="flex flex-col gap-0.5">
               {NAV_LINKS.map((link) => {
                 const active = isNavLinkActive(pathname, link.href);
 
@@ -124,7 +123,7 @@ export function MobileNav() {
                 >
                   <UserIcon size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{en.nav.account}</span>
+                    <span className="block truncate">My account</span>
                     <span className="block truncate text-xs font-normal text-muted-foreground">
                       {customer.name}
                     </span>
@@ -137,7 +136,7 @@ export function MobileNav() {
                   className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                 >
                   <LogOut size={16} className="shrink-0" aria-hidden="true" />
-                  <span>{isLoggingOut ? en.common.signingOut : en.common.signOut}</span>
+                  <span>{isLoggingOut ? "Signing out..." : "Sign out"}</span>
                 </button>
               </div>
             ) : (
@@ -150,14 +149,14 @@ export function MobileNav() {
                     "rounded-full bg-card",
                   )}
                 >
-                  {en.nav.customerLogin}
+                  Sign in
                 </Link>
                 <Link
                   href="/register"
                   onClick={close}
                   className={cn(buttonVariants({ size: "sm" }), primaryPillClass)}
                 >
-                  {en.nav.customerRegister}
+                  Create account
                 </Link>
               </div>
             )}

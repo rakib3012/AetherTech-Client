@@ -11,7 +11,6 @@ import { buttonVariants } from "@/Components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import { useCustomerLogout } from "@/lib/hooks/api/auth/logout";
 import { useCustomerMe } from "@/lib/hooks/api/auth/me";
-import { en } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
 
 export function CustomerNavAuth() {
@@ -22,15 +21,15 @@ export function CustomerNavAuth() {
   async function handleLogout() {
     try {
       await logoutCustomer();
-      toast.success(en.customerAuth.logoutSuccess);
+      toast.success("Signed out successfully.");
       router.push("/login");
       router.refresh();
     } catch (error) {
       if (error instanceof ApiError) {
-        toast.error(error.detail || en.errors.unexpected);
+        toast.error(error.detail || "An unexpected error occurred. Please try again.");
         return;
       }
-      toast.error(en.errors.unexpected);
+      toast.error("An unexpected error occurred. Please try again.");
     }
   }
 
@@ -40,7 +39,7 @@ export function CustomerNavAuth() {
         <Menu.Root modal={false}>
           <Menu.Trigger
             type="button"
-            aria-label={en.nav.account}
+            aria-label="My account"
             className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <UserIcon size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -63,7 +62,7 @@ export function CustomerNavAuth() {
                   className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground outline-none transition-colors data-highlighted:bg-accent data-highlighted:text-accent-foreground"
                 >
                   <UserIcon size={16} aria-hidden="true" />
-                  <span>{en.nav.account}</span>
+                  <span>My account</span>
                 </Menu.Item>
 
                 <Menu.Separator className="my-1 h-px bg-border" />
@@ -74,7 +73,7 @@ export function CustomerNavAuth() {
                   className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-destructive/10 data-highlighted:text-destructive"
                 >
                   <LogOut size={16} aria-hidden="true" />
-                  <span>{isPending ? en.common.signingOut : en.common.signOut}</span>
+                  <span>{isPending ? "Signing out..." : "Sign out"}</span>
                 </Menu.Item>
               </Menu.Popup>
             </Menu.Positioner>
@@ -90,7 +89,7 @@ export function CustomerNavAuth() {
         href="/login"
         className={cn(buttonVariants({ variant: "outline", size: "sm" }), "rounded-full bg-card")}
       >
-        {en.nav.customerLogin}
+        Sign in
       </Link>
       <Link
         href="/register"
@@ -100,7 +99,7 @@ export function CustomerNavAuth() {
           "text-xs sm:text-sm",
         )}
       >
-        {en.nav.customerRegister}
+        Create account
       </Link>
     </div>
   );

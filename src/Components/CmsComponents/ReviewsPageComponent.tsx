@@ -7,7 +7,6 @@ import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import { Card, CardContent } from "@/Components/ui/card";
 import { useGetPublicReviews } from "@/lib/hooks/api/cms/getPublicReviews";
-import { en } from "@/lib/i18n/en";
 import type { PublicReviewListResponse } from "@/lib/types/cmsTypes";
 
 const DHAKA_DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
@@ -47,20 +46,25 @@ export function ReviewsPageComponent({
     <section className="space-y-8 py-8">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">{en.reviews.title}</h1>
-          <p className="text-sm text-muted-foreground">{en.reviews.subtitle}</p>
+          <h1 className="text-3xl font-bold tracking-tight">Customer Reviews</h1>
+          <p className="text-sm text-muted-foreground">
+            See what customers say about our products and Cash on Delivery
+            experience.
+          </p>
         </div>
 
         <div className="rounded-xl border border-border bg-card px-5 py-3 text-right">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {en.reviews.averageRating}
+            Average rating
           </p>
           <p className="text-2xl font-bold">
             {data.average_rating.toFixed(1)}{" "}
             <span className="text-base text-amber-500">★</span>
           </p>
           <p className="text-xs text-muted-foreground">
-            {en.reviews.totalReviews(data.total_reviews)}
+            {data.total_reviews === 1
+              ? "1 review"
+              : `${data.total_reviews} reviews`}
           </p>
         </div>
       </header>
@@ -68,7 +72,7 @@ export function ReviewsPageComponent({
       {categories.length > 0 ? (
         <div
           role="tablist"
-          aria-label={en.catalog.category}
+          aria-label="Category"
           className="flex flex-wrap gap-2"
         >
           <Button
@@ -82,7 +86,7 @@ export function ReviewsPageComponent({
               setPage(1);
             }}
           >
-            {en.reviews.allCategories}
+            All categories
           </Button>
           {categories.map((category) => (
             <Button
@@ -107,20 +111,22 @@ export function ReviewsPageComponent({
 
       {reviewsQuery.isError ? (
         <div role="alert" className="space-y-2 rounded-lg border border-border p-6">
-          <p className="text-sm text-destructive">{en.reviews.loadError}</p>
+          <p className="text-sm text-destructive">
+            Could not load reviews right now. Please try again.
+          </p>
           <Button
             type="button"
             variant="outline"
             onClick={() => reviewsQuery.refetch()}
           >
-            {en.common.retry}
+            Try again
           </Button>
         </div>
       ) : data.items.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-10 text-center">
-          <h2 className="text-lg font-semibold">{en.reviews.emptyTitle}</h2>
+          <h2 className="text-lg font-semibold">No reviews yet</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {en.reviews.emptyDescription}
+            Check back soon as we add customer reviews.
           </p>
         </div>
       ) : (
@@ -132,7 +138,7 @@ export function ReviewsPageComponent({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{review.name}</span>
                     {review.is_verified_purchase === true ? (
-                      <Badge variant="default">{en.reviews.verifiedPurchase}</Badge>
+                      <Badge variant="default">Verified purchase</Badge>
                     ) : null}
                   </div>
                   <span
@@ -166,7 +172,7 @@ export function ReviewsPageComponent({
       {totalPages > 1 ? (
         <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
           <span className="text-muted-foreground">
-            {en.reviews.pageOf(page, totalPages)}
+            Page {page} of {totalPages}
           </span>
           <div className="flex gap-2">
             <Button
@@ -176,7 +182,7 @@ export function ReviewsPageComponent({
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
-              {en.reviews.previous}
+              Previous
             </Button>
             <Button
               type="button"
@@ -185,7 +191,7 @@ export function ReviewsPageComponent({
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             >
-              {en.reviews.next}
+              Next
             </Button>
           </div>
         </div>

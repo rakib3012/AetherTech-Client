@@ -21,7 +21,6 @@ import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useGetMyOrderDetail } from "@/lib/hooks/api/account/getMyOrderDetail";
 import { useRequestOrderCancel } from "@/lib/hooks/api/account/requestOrderCancel";
-import { en } from "@/lib/i18n/en";
 import {
   buildVariantLabel,
   formatBdt,
@@ -36,6 +35,24 @@ import {
 interface AccountOrderDetailComponentProps {
   orderNumber: string;
 }
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  Pending: "Pending",
+  Confirmed: "Confirmed",
+  Hold: "Hold",
+  "Sent to courier": "Sent to courier",
+  Shipped: "Shipped",
+  Delivered: "Delivered",
+  Returned: "Returned",
+  Cancelled: "Cancelled",
+  Fake: "Cancelled",
+};
+
+const DELIVERY_REASON_LABELS: Record<string, string> = {
+  zone_rate: "Standard area rate",
+  product_rate: "Product delivery rate",
+  free: "Free delivery",
+};
 
 function getOrderStatusVariant(
   status: string,
@@ -90,16 +107,16 @@ export function AccountOrderDetailComponent({
         className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center"
       >
         <h1 className="font-heading text-2xl font-semibold text-foreground">
-          {en.account.orderDetail.sessionExpiredTitle}
+          Session expired
         </h1>
         <p className="text-sm text-muted-foreground">
-          {en.account.orderDetail.sessionExpiredDescription}
+          Your session has expired. Please sign in again to view this order.
         </p>
         <Link
           href={`/login?next=/account/orders/${encodeURIComponent(orderNumber)}`}
           className={buttonVariants({ size: "sm" })}
         >
-          {en.account.orderDetail.signInAgain}
+          Sign in again
         </Link>
       </div>
     );
@@ -109,14 +126,15 @@ export function AccountOrderDetailComponent({
     return (
       <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center">
         <h1 className="font-heading text-2xl font-semibold text-foreground">
-          {en.account.orderDetail.notFoundTitle}
+          Order not found
         </h1>
         <p className="text-sm text-muted-foreground">
-          {en.account.orderDetail.notFoundDescription}
+          We could not find this order in your account. Guest orders are not
+          linked to accounts.
         </p>
         <Link href="/account" className={buttonVariants({ size: "sm" })}>
           <ArrowLeft size={16} aria-hidden="true" />
-          {en.account.orderDetail.backToAccount}
+          Back to my account
         </Link>
       </div>
     );
@@ -129,31 +147,29 @@ export function AccountOrderDetailComponent({
         className="mx-auto flex max-w-lg flex-col items-center gap-4 py-16 text-center"
       >
         <h1 className="font-heading text-2xl font-semibold text-foreground">
-          {en.common.somethingWentWrong}
+          Something went wrong
         </h1>
         <p className="text-sm text-muted-foreground">
-          {en.account.orderDetail.loadError}
+          Could not load this order. Please try again.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button type="button" onClick={() => void refetch()}>
-            {en.common.retry}
+            Try again
           </Button>
           <Link
             href="/account"
             className={buttonVariants({ variant: "outline" })}
           >
-            {en.account.orderDetail.backToAccount}
+            Back to my account
           </Link>
         </div>
       </div>
     );
   }
 
-  const statusLabel =
-    en.account.orders.statusLabels[order.status] ?? order.status;
+  const statusLabel = ORDER_STATUS_LABELS[order.status] ?? order.status;
   const deliveryReasonLabel =
-    en.account.orderDetail.deliveryReasons[order.delivery_reason] ??
-    order.delivery_reason;
+    DELIVERY_REASON_LABELS[order.delivery_reason] ?? order.delivery_reason;
   const discountBreakdown = getDiscountBreakdown(
     order.discount,
     order.coupon_discount,
@@ -168,12 +184,13 @@ export function AccountOrderDetailComponent({
         payload: trimmedReason ? { reason: trimmedReason } : {},
       });
       reset({ reason: "" });
-      toast.success(response.message || en.account.orderDetail.cancelSuccess);
+      toast.success(response.message || "Cancellation request submitted.");
     } catch (err) {
       const message =
         err instanceof ApiError
-          ? err.detail || en.account.orderDetail.cancelError
-          : en.account.orderDetail.cancelError;
+          ? err.detail ||
+            "Could not submit your cancellation request. Please try again."
+          : "Could not submit your cancellation request. Please try again.";
       setCancelError(message);
       toast.error(message);
     }
@@ -187,7 +204,7 @@ export function AccountOrderDetailComponent({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          {en.account.orderDetail.backToAccount}
+          Back to my account
         </Link>
       </div>
 
@@ -197,8 +214,7 @@ export function AccountOrderDetailComponent({
             {order.order_number}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {en.account.orderDetail.placedOn}{" "}
-            {formatDhakaDateTime(order.created_at)}
+            Placed on {formatDhakaDateTime(order.created_at)}
           </p>
         </div>
         <Badge variant={getOrderStatusVariant(order.status)}>
@@ -218,10 +234,11 @@ export function AccountOrderDetailComponent({
           />
           <div className="flex flex-col gap-0.5">
             <p className="font-medium text-foreground">
-              {en.account.orderDetail.cancelRequestedNoticeTitle}
+              Cancellation requested
             </p>
             <p className="text-muted-foreground">
-              {en.account.orderDetail.cancelRequestedNoticeBody}
+              We have received your cancellation request and our team will
+              review it shortly.
             </p>
           </div>
         </div>
@@ -229,24 +246,20 @@ export function AccountOrderDetailComponent({
 
       <Card>
         <CardHeader>
-          <CardTitle>{en.account.orderDetail.itemsHeading}</CardTitle>
+          <CardTitle>Items</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase text-muted-foreground">
-                  <th className="py-2 pr-4 font-medium">
-                    {en.account.orderDetail.item}
-                  </th>
+                  <th className="py-2 pr-4 font-medium">Item</th>
                   <th className="px-3 py-2 text-right font-medium">
-                    {en.account.orderDetail.unitPrice}
+                    Unit price
                   </th>
-                  <th className="px-3 py-2 text-right font-medium">
-                    {en.account.orderDetail.qty}
-                  </th>
+                  <th className="px-3 py-2 text-right font-medium">Qty</th>
                   <th className="py-2 pl-3 text-right font-medium">
-                    {en.account.orderDetail.lineTotal}
+                    Line total
                   </th>
                 </tr>
               </thead>
@@ -279,42 +292,32 @@ export function AccountOrderDetailComponent({
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>{en.account.orderDetail.deliveryHeading}</CardTitle>
+            <CardTitle>Delivery details</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <div className="flex justify-between gap-4">
-              <span className="text-muted-foreground">
-                {en.account.orderDetail.recipient}
-              </span>
+              <span className="text-muted-foreground">Recipient</span>
               <span className="text-right font-medium text-foreground">
                 {order.name}
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-muted-foreground">
-                {en.account.orderDetail.phone}
-              </span>
+              <span className="text-muted-foreground">Phone</span>
               <span className="text-right text-foreground">{order.phone}</span>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-muted-foreground">
-                {en.account.orderDetail.location}
-              </span>
+              <span className="text-muted-foreground">District / Thana</span>
               <span className="text-right text-foreground">
                 {order.district}, {order.thana}
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-muted-foreground">
-                {en.account.orderDetail.address}
-              </span>
+              <span className="text-muted-foreground">Address</span>
               <span className="text-right text-foreground">{order.address}</span>
             </div>
             {order.note ? (
               <div className="flex justify-between gap-4 border-t border-border pt-2">
-                <span className="text-muted-foreground">
-                  {en.account.orderDetail.note}
-                </span>
+                <span className="text-muted-foreground">Delivery note</span>
                 <span className="text-right text-foreground">{order.note}</span>
               </div>
             ) : null}
@@ -323,22 +326,18 @@ export function AccountOrderDetailComponent({
 
         <Card>
           <CardHeader>
-            <CardTitle>{en.account.orderDetail.billingHeading}</CardTitle>
+            <CardTitle>Order summary</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <div className="flex justify-between gap-4">
-              <span className="text-muted-foreground">
-                {en.account.orderDetail.subtotal}
-              </span>
+              <span className="text-muted-foreground">Subtotal</span>
               <span className="text-foreground">{formatBdt(order.subtotal)}</span>
             </div>
             {discountBreakdown.couponDiscountPaisa > 0 ? (
               <>
                 {discountBreakdown.offerDiscountPaisa > 0 ? (
                   <div className="flex justify-between gap-4">
-                    <span className="text-muted-foreground">
-                      {en.account.orderDetail.offerDiscount}
-                    </span>
+                    <span className="text-muted-foreground">Offer discount</span>
                     <span className="text-foreground">
                       −{formatBdt(discountBreakdown.offerDiscount)}
                     </span>
@@ -346,7 +345,7 @@ export function AccountOrderDetailComponent({
                 ) : null}
                 <div className="flex justify-between gap-4 text-emerald-700 dark:text-emerald-400">
                   <span>
-                    {en.account.orderDetail.couponDiscount}
+                    Coupon discount
                     {order.coupon_code ? ` (${order.coupon_code})` : ""}
                   </span>
                   <span>−{formatBdt(discountBreakdown.couponDiscount)}</span>
@@ -354,9 +353,7 @@ export function AccountOrderDetailComponent({
               </>
             ) : Number(order.discount) > 0 ? (
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">
-                  {en.account.orderDetail.discount}
-                </span>
+                <span className="text-muted-foreground">Discount</span>
                 <span className="text-foreground">
                   −{formatBdt(order.discount)}
                 </span>
@@ -364,21 +361,19 @@ export function AccountOrderDetailComponent({
             ) : null}
             <div className="flex justify-between gap-4">
               <span className="text-muted-foreground">
-                {en.account.orderDetail.delivery} ({deliveryReasonLabel})
+                Delivery charge ({deliveryReasonLabel})
               </span>
               <span className="text-foreground">
                 {formatBdt(order.delivery_charge)}
               </span>
             </div>
             <div className="flex justify-between gap-4 border-t border-border pt-2 text-base font-semibold">
-              <span className="text-foreground">
-                {en.account.orderDetail.total}
-              </span>
+              <span className="text-foreground">Total</span>
               <span className="text-foreground">{formatBdt(order.total)}</span>
             </div>
             <div className="flex justify-between gap-4 pt-1 text-xs text-muted-foreground">
-              <span>{en.account.orderDetail.paymentMethod}</span>
-              <span>{en.account.orderDetail.cod}</span>
+              <span>Payment method</span>
+              <span>Cash on Delivery</span>
             </div>
           </CardContent>
         </Card>
@@ -386,21 +381,20 @@ export function AccountOrderDetailComponent({
 
       <Card>
         <CardHeader>
-          <CardTitle>{en.account.orderDetail.timelineHeading}</CardTitle>
+          <CardTitle>Order timeline</CardTitle>
         </CardHeader>
         <CardContent>
           {order.timeline.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              {en.account.orderDetail.timelineEmpty}
+              No status updates yet.
             </p>
           ) : (
             <ol className="flex flex-col gap-3">
               {order.timeline.map((entry) => {
                 const toLabel =
-                  en.account.orders.statusLabels[entry.to_status] ??
-                  entry.to_status;
+                  ORDER_STATUS_LABELS[entry.to_status] ?? entry.to_status;
                 const fromLabel = entry.from_status
-                  ? (en.account.orders.statusLabels[entry.from_status] ??
+                  ? (ORDER_STATUS_LABELS[entry.from_status] ??
                     entry.from_status)
                   : null;
 
@@ -438,9 +432,10 @@ export function AccountOrderDetailComponent({
       {order.can_request_cancel ? (
         <Card>
           <CardHeader>
-            <CardTitle>{en.account.orderDetail.cancelHeading}</CardTitle>
+            <CardTitle>Cancellation request</CardTitle>
             <CardDescription>
-              {en.account.orderDetail.cancelDescription}
+              Need to cancel this order? Send a request and our team will review
+              it.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -465,12 +460,12 @@ export function AccountOrderDetailComponent({
 
               <div className="flex flex-col gap-2">
                 <Label htmlFor="order-cancel-reason">
-                  {en.account.orderDetail.cancelReasonLabel}
+                  Reason for cancellation (optional)
                 </Label>
                 <textarea
                   id="order-cancel-reason"
                   rows={3}
-                  placeholder={en.account.orderDetail.cancelReasonPlaceholder}
+                  placeholder="Let us know why you would like to cancel"
                   aria-invalid={Boolean(errors.reason)}
                   disabled={isRequestingCancel}
                   className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive"
@@ -490,8 +485,8 @@ export function AccountOrderDetailComponent({
                 className="w-full sm:w-fit"
               >
                 {isRequestingCancel
-                  ? en.account.orderDetail.cancelSubmittingButton
-                  : en.account.orderDetail.cancelSubmitButton}
+                  ? "Sending request..."
+                  : "Request cancellation"}
               </Button>
             </form>
           </CardContent>

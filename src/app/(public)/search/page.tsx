@@ -7,7 +7,6 @@ import {
   getPublicCategories,
   getPublicProducts,
 } from "@/lib/api/server/storefront";
-import { en } from "@/lib/i18n/en";
 import { storefrontMetadata } from "@/lib/seo/storefrontMetadata";
 import type { StorefrontSearchParams } from "@/lib/types/storefrontTypes";
 
@@ -21,10 +20,10 @@ export async function generateMetadata({
   const query = await searchParams;
   const value = query.q;
   const search = (Array.isArray(value) ? value[0] : value)?.trim();
-  const title = search ? en.seo.searchResultsTitle(search) : en.seo.searchTitle;
+  const title = search ? `${search} — Search results` : "Search electronics";
   return storefrontMetadata({
     title,
-    description: en.seo.searchDescription,
+    description: "Search the AetherTech electronics catalog.",
     path: "/search",
   });
 }
@@ -54,10 +53,8 @@ export default async function SearchPage({
 
   return (
     <ProductListingComponent
-      title={
-        searchValue ? en.catalog.searchResultsHeading(searchValue) : en.catalog.searchTitle
-      }
-      description={en.catalog.searchDescription}
+      title={searchValue ? `Search results: ${searchValue}` : "Search results"}
+      description="Find products across the AetherTech catalog."
       basePath="/search"
       data={data}
       params={params}
@@ -65,7 +62,7 @@ export default async function SearchPage({
       categories={categoryData ?? []}
       brands={brandResult.items}
       attributes={attributes}
-      breadcrumbs={[{ label: en.catalog.searchTitle }]}
+      breadcrumbs={[{ label: "Search results" }]}
       searchField="q"
       searchValue={searchValue}
     />

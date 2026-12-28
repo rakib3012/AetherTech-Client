@@ -3,7 +3,6 @@
 import Link from "next/link";
 
 import { Button, buttonVariants } from "@/Components/ui/button";
-import { en } from "@/lib/i18n/en";
 
 export default function AccountOrderDetailError({
   reset,
@@ -14,14 +13,14 @@ export default function AccountOrderDetailError({
   return (
     <div role="alert" className="mx-auto max-w-lg py-20 text-center">
       <h1 className="font-heading text-2xl font-semibold">
-        {en.common.somethingWentWrong}
+        Something went wrong
       </h1>
       <p className="mt-2 text-muted-foreground">
-        {en.account.orderDetail.loadError}
+        Could not load this order. Please try again.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Button className="min-h-11" onClick={reset}>
-          {en.common.retry}
+          Try again
         </Button>
         <Link
           href="/account"
@@ -30,7 +29,7 @@ export default function AccountOrderDetailError({
             className: "min-h-11",
           })}
         >
-          {en.account.orderDetail.backToAccount}
+          Back to my account
         </Link>
       </div>
     </div>

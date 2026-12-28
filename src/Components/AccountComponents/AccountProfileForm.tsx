@@ -18,7 +18,6 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useUpdateCustomerProfile } from "@/lib/hooks/api/account/updateProfile";
-import { en } from "@/lib/i18n/en";
 import type { CustomerUser } from "@/lib/types/authTypes";
 import {
   customerProfileUpdateSchema,
@@ -59,7 +58,7 @@ export function AccountProfileForm({ customer }: AccountProfileFormProps) {
         name: updated.name,
         email: updated.email ?? "",
       });
-      toast.success(en.account.profile.saveSuccess);
+      toast.success("Profile updated successfully.");
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.fieldErrors.name) {
@@ -68,21 +67,25 @@ export function AccountProfileForm({ customer }: AccountProfileFormProps) {
         if (error.fieldErrors.email) {
           setError("email", { message: error.fieldErrors.email });
         }
-        const message = error.detail || en.account.profile.saveError;
+        const message =
+          error.detail || "Could not update your profile. Please try again.";
         setFormError(message);
         toast.error(message);
         return;
       }
-      setFormError(en.account.profile.saveError);
-      toast.error(en.account.profile.saveError);
+      setFormError("Could not update your profile. Please try again.");
+      toast.error("Could not update your profile. Please try again.");
     }
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{en.account.profile.heading}</CardTitle>
-        <CardDescription>{en.account.profile.description}</CardDescription>
+        <CardTitle>Profile details</CardTitle>
+        <CardDescription>
+          Update your name or email address. Your phone number cannot be
+          changed.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -101,14 +104,12 @@ export function AccountProfileForm({ customer }: AccountProfileFormProps) {
           ) : null}
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="account-profile-name">
-              {en.account.profile.nameLabel}
-            </Label>
+            <Label htmlFor="account-profile-name">Full name</Label>
             <Input
               id="account-profile-name"
               type="text"
               autoComplete="name"
-              placeholder={en.account.profile.namePlaceholder}
+              placeholder="Rakib Hasan"
               aria-invalid={Boolean(errors.name)}
               disabled={isPending}
               {...register("name")}
@@ -119,9 +120,7 @@ export function AccountProfileForm({ customer }: AccountProfileFormProps) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="account-profile-phone">
-              {en.account.profile.phoneLabel}
-            </Label>
+            <Label htmlFor="account-profile-phone">Phone number</Label>
             <Input
               id="account-profile-phone"
               type="tel"
@@ -134,19 +133,17 @@ export function AccountProfileForm({ customer }: AccountProfileFormProps) {
               id="account-profile-phone-hint"
               className="text-xs text-muted-foreground"
             >
-              {en.account.profile.phoneReadOnlyHint}
+              Phone number is used for account identity and cannot be edited.
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="account-profile-email">
-              {en.account.profile.emailLabel}
-            </Label>
+            <Label htmlFor="account-profile-email">Email (optional)</Label>
             <Input
               id="account-profile-email"
               type="email"
               autoComplete="email"
-              placeholder={en.account.profile.emailPlaceholder}
+              placeholder="you@example.com"
               aria-invalid={Boolean(errors.email)}
               disabled={isPending}
               {...register("email")}
@@ -161,9 +158,7 @@ export function AccountProfileForm({ customer }: AccountProfileFormProps) {
             disabled={isPending || !isDirty}
             className="mt-1 w-full sm:w-fit"
           >
-            {isPending
-              ? en.account.profile.savingButton
-              : en.account.profile.saveButton}
+            {isPending ? "Saving..." : "Save changes"}
           </Button>
         </form>
       </CardContent>

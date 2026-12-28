@@ -14,7 +14,6 @@ import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useCustomerRegister } from "@/lib/hooks/api/auth/register";
 import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
-import { en } from "@/lib/i18n/en";
 import {
   customerRegisterSchema,
   getSafeCustomerRedirect,
@@ -57,7 +56,7 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
         email: trimmedEmail === "" ? null : trimmedEmail,
         password: values.password,
       });
-      toast.success(en.customerAuth.registerSuccess);
+      toast.success("Account created successfully.");
       router.replace(getSafeCustomerRedirect(nextPath));
       router.refresh();
     } catch (error) {
@@ -74,10 +73,12 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
         if (error.fieldErrors.password) {
           setError("password", { message: error.fieldErrors.password });
         }
-        setFormError(error.detail || en.errors.unexpected);
+        setFormError(
+          error.detail || "An unexpected error occurred. Please try again.",
+        );
         return;
       }
-      setFormError(en.errors.unexpected);
+      setFormError("An unexpected error occurred. Please try again.");
     }
   };
 
@@ -94,12 +95,12 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="register-name">{en.customerAuth.nameLabel}</Label>
+        <Label htmlFor="register-name">Full name</Label>
         <Input
           id="register-name"
           type="text"
           autoComplete="name"
-          placeholder={en.customerAuth.namePlaceholder}
+          placeholder="Rakib Hasan"
           aria-invalid={Boolean(errors.name)}
           disabled={isPending}
           {...register("name")}
@@ -110,29 +111,31 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="register-phone">{en.customerAuth.phoneLabel}</Label>
+        <Label htmlFor="register-phone">Phone number</Label>
         <Input
           id="register-phone"
           type="tel"
           autoComplete="tel"
-          placeholder={en.customerAuth.phonePlaceholder}
+          placeholder="01712345678"
           aria-invalid={Boolean(errors.phone)}
           disabled={isPending}
           {...register("phone")}
         />
-        <p className="text-xs text-muted-foreground">{en.customerAuth.phoneHint}</p>
+        <p className="text-xs text-muted-foreground">
+          11-digit Bangladesh mobile number (e.g. 017XXXXXXXX).
+        </p>
         {errors.phone?.message ? (
           <p className="text-sm text-destructive">{errors.phone.message}</p>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="register-email">{en.customerAuth.emailLabel}</Label>
+        <Label htmlFor="register-email">Email (optional)</Label>
         <Input
           id="register-email"
           type="email"
           autoComplete="email"
-          placeholder={en.customerAuth.emailPlaceholder}
+          placeholder="you@example.com"
           aria-invalid={Boolean(errors.email)}
           disabled={isPending}
           {...register("email")}
@@ -143,12 +146,12 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="register-password">{en.customerAuth.passwordLabel}</Label>
+        <Label htmlFor="register-password">Password</Label>
         <Input
           id="register-password"
           type="password"
           autoComplete="new-password"
-          placeholder={en.customerAuth.passwordPlaceholder}
+          placeholder="At least 8 characters"
           aria-invalid={Boolean(errors.password)}
           disabled={isPending}
           {...register("password")}
@@ -164,7 +167,7 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
         disabled={!isHydrated || isPending}
         className="mt-1 w-full"
       >
-        {isPending ? en.customerAuth.registeringButton : en.customerAuth.registerButton}
+        {isPending ? "Creating account..." : "Create account"}
       </Button>
     </form>
   );

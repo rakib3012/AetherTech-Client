@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { en } from "@/lib/i18n/en";
 import { isValidBdPhone } from "@/lib/validation/authSchemas";
 
 const optionalPositiveNumberString = z
@@ -107,11 +106,13 @@ export const adminReviewFormSchema = z.object({
 export type AdminReviewFormValues = z.infer<typeof adminReviewFormSchema>;
 
 export const contactFormSchema = z.object({
-  name: z.string().trim().min(2, en.errors.invalidName).max(120),
+  name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
   phone: z
     .string()
     .trim()
-    .refine(isValidBdPhone, { message: en.errors.invalidPhone }),
+    .refine(isValidBdPhone, {
+      message: "Enter a valid 11-digit Bangladesh phone number (01XXXXXXXXX).",
+    }),
   message: z
     .string()
     .trim()

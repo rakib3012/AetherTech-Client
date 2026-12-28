@@ -31,7 +31,6 @@ import { useCreateCustomerAddress } from "@/lib/hooks/api/account/createAddress"
 import { useDeleteCustomerAddress } from "@/lib/hooks/api/account/deleteAddress";
 import { useGetCustomerAddresses } from "@/lib/hooks/api/account/getAddresses";
 import { useUpdateCustomerAddress } from "@/lib/hooks/api/account/updateAddress";
-import { en } from "@/lib/i18n/en";
 import type { CustomerAddress } from "@/lib/types/accountTypes";
 import {
   customerAddressSchema,
@@ -115,13 +114,13 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
     try {
       if (mode.kind === "create") {
         await createMutation.mutateAsync(payload);
-        toast.success(en.account.addresses.createSuccess);
+        toast.success("Address saved.");
       } else {
         await updateMutation.mutateAsync({
           addressId: mode.address.id,
           payload,
         });
-        toast.success(en.account.addresses.updateSuccess);
+        toast.success("Address updated.");
       }
       onComplete();
     } catch (error) {
@@ -135,13 +134,14 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
         if (error.fieldErrors.address) {
           setError("address", { message: error.fieldErrors.address });
         }
-        const message = error.detail || en.account.addresses.saveError;
+        const message =
+          error.detail || "Could not save the address. Please try again.";
         setFormError(message);
         toast.error(message);
         return;
       }
-      setFormError(en.account.addresses.saveError);
-      toast.error(en.account.addresses.saveError);
+      setFormError("Could not save the address. Please try again.");
+      toast.error("Could not save the address. Please try again.");
     }
   };
 
@@ -153,8 +153,8 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
     >
       <h3 className="text-sm font-semibold text-foreground">
         {mode.kind === "create"
-          ? en.account.addresses.formAddTitle
-          : en.account.addresses.formEditTitle}
+          ? "Add a delivery address"
+          : "Edit delivery address"}
       </h3>
 
       {formError ? (
@@ -169,9 +169,7 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="account-address-district">
-            {en.account.addresses.districtLabel}
-          </Label>
+          <Label htmlFor="account-address-district">District</Label>
           <Select
             value={selectedDistrict || null}
             items={districtItems}
@@ -189,9 +187,7 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
               id="account-address-district"
               aria-invalid={Boolean(errors.district)}
             >
-              <SelectValue
-                placeholder={en.account.addresses.districtPlaceholder}
-              />
+              <SelectValue placeholder="Search or enter district" />
             </SelectTrigger>
             <SelectContent>
               {districtItems.map((item) => (
@@ -207,9 +203,7 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="account-address-thana">
-            {en.account.addresses.thanaLabel}
-          </Label>
+          <Label htmlFor="account-address-thana">Thana / Upazila</Label>
           <Select
             value={selectedThana || null}
             items={thanaItems}
@@ -227,7 +221,7 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
               aria-invalid={Boolean(errors.thana)}
               aria-describedby="account-address-thana-hint"
             >
-              <SelectValue placeholder={en.account.addresses.thanaPlaceholder} />
+              <SelectValue placeholder="Search or enter thana" />
             </SelectTrigger>
             <SelectContent>
               {thanaItems.map((item) => (
@@ -241,7 +235,7 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
             id="account-address-thana-hint"
             className="text-xs text-muted-foreground"
           >
-            {en.account.addresses.thanaHint}
+            Select a district to see thana suggestions.
           </p>
           {errors.thana?.message ? (
             <p className="text-sm text-destructive">{errors.thana.message}</p>
@@ -250,13 +244,11 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="account-address-line">
-          {en.account.addresses.addressLabel}
-        </Label>
+        <Label htmlFor="account-address-line">Full address</Label>
         <textarea
           id="account-address-line"
           rows={3}
-          placeholder={en.account.addresses.addressPlaceholder}
+          placeholder="House, road, area"
           aria-invalid={Boolean(errors.address)}
           disabled={isPending}
           className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive"
@@ -274,14 +266,12 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
           disabled={isPending}
           {...register("is_default")}
         />
-        <span>{en.account.addresses.isDefaultLabel}</span>
+        <span>Set as default delivery address</span>
       </label>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" disabled={isPending}>
-          {isPending
-            ? en.account.addresses.savingButton
-            : en.account.addresses.saveButton}
+          {isPending ? "Saving..." : "Save address"}
         </Button>
         <Button
           type="button"
@@ -290,7 +280,7 @@ function AddressForm({ mode, onCancel, onComplete }: AddressFormProps) {
           disabled={isPending}
           onClick={onCancel}
         >
-          {en.account.addresses.cancelButton}
+          Cancel
         </Button>
       </div>
     </form>
@@ -318,12 +308,12 @@ export function AccountAddressesSection() {
         addressId,
         payload: { is_default: true },
       });
-      toast.success(en.account.addresses.defaultSuccess);
+      toast.success("Default address updated.");
     } catch (error) {
       const message =
         error instanceof ApiError
-          ? error.detail || en.account.addresses.saveError
-          : en.account.addresses.saveError;
+          ? error.detail || "Could not save the address. Please try again."
+          : "Could not save the address. Please try again.";
       toast.error(message);
     } finally {
       setSettingDefaultId(null);
@@ -337,12 +327,12 @@ export function AccountAddressesSection() {
       if (formMode.kind === "edit" && formMode.address.id === addressId) {
         setFormMode({ kind: "closed" });
       }
-      toast.success(en.account.addresses.deleteSuccess);
+      toast.success("Address deleted.");
     } catch (error) {
       const message =
         error instanceof ApiError
-          ? error.detail || en.account.addresses.deleteError
-          : en.account.addresses.deleteError;
+          ? error.detail || "Could not delete the address. Please try again."
+          : "Could not delete the address. Please try again.";
       toast.error(message);
     }
   };
@@ -350,8 +340,10 @@ export function AccountAddressesSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{en.account.addresses.heading}</CardTitle>
-        <CardDescription>{en.account.addresses.description}</CardDescription>
+        <CardTitle>Saved addresses</CardTitle>
+        <CardDescription>
+          Keep your delivery addresses ready for faster checkout.
+        </CardDescription>
         {formMode.kind === "closed" ? (
           <CardAction>
             <Button
@@ -364,7 +356,7 @@ export function AccountAddressesSection() {
               }}
             >
               <Plus size={16} aria-hidden="true" />
-              {en.account.addresses.addButton}
+              Add address
             </Button>
           </CardAction>
         ) : null}
@@ -390,14 +382,14 @@ export function AccountAddressesSection() {
             role="alert"
             className="flex flex-col items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
           >
-            <p>{en.account.addresses.loadError}</p>
+            <p>Could not load your saved addresses. Please try again.</p>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => void refetch()}
             >
-              {en.common.retry}
+              Try again
             </Button>
           </div>
         ) : !addresses || addresses.length === 0 ? (
@@ -408,10 +400,10 @@ export function AccountAddressesSection() {
               aria-hidden="true"
             />
             <p className="font-medium text-foreground">
-              {en.account.addresses.emptyTitle}
+              No saved addresses yet
             </p>
             <p className="text-sm text-muted-foreground">
-              {en.account.addresses.emptyDescription}
+              Add a delivery address to reuse it on future orders.
             </p>
           </div>
         ) : (
@@ -432,9 +424,7 @@ export function AccountAddressesSection() {
                           {item.district}, {item.thana}
                         </span>
                         {item.is_default ? (
-                          <Badge variant="secondary">
-                            {en.account.addresses.defaultBadge}
-                          </Badge>
+                          <Badge variant="secondary">Default</Badge>
                         ) : null}
                       </div>
                       <p className="text-sm text-muted-foreground">
@@ -451,9 +441,7 @@ export function AccountAddressesSection() {
                           disabled={isSettingThisDefault || updateMutation.isPending}
                           onClick={() => void handleSetDefault(item.id)}
                         >
-                          {isSettingThisDefault
-                            ? en.account.addresses.settingDefaultButton
-                            : en.account.addresses.setDefaultButton}
+                          {isSettingThisDefault ? "Updating..." : "Set as default"}
                         </Button>
                       ) : null}
                       <Button
@@ -466,7 +454,7 @@ export function AccountAddressesSection() {
                         }}
                       >
                         <Pencil size={14} aria-hidden="true" />
-                        {en.account.addresses.editButton}
+                        Edit
                       </Button>
                       <Button
                         type="button"
@@ -475,7 +463,7 @@ export function AccountAddressesSection() {
                         onClick={() => setConfirmDeleteId(item.id)}
                       >
                         <Trash2 size={14} aria-hidden="true" />
-                        {en.account.addresses.deleteButton}
+                        Delete
                       </Button>
                     </div>
                   </div>
@@ -486,7 +474,7 @@ export function AccountAddressesSection() {
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm"
                     >
                       <span className="text-destructive">
-                        {en.account.addresses.confirmDeletePrompt}
+                        Delete this saved address?
                       </span>
                       <div className="flex items-center gap-2">
                         <Button
@@ -496,7 +484,7 @@ export function AccountAddressesSection() {
                           disabled={deleteMutation.isPending}
                           onClick={() => void handleDelete(item.id)}
                         >
-                          {en.account.addresses.confirmDeleteButton}
+                          Confirm delete
                         </Button>
                         <Button
                           type="button"
@@ -505,7 +493,7 @@ export function AccountAddressesSection() {
                           disabled={deleteMutation.isPending}
                           onClick={() => setConfirmDeleteId(null)}
                         >
-                          {en.account.addresses.cancelDeleteButton}
+                          Cancel
                         </Button>
                       </div>
                     </div>

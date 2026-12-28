@@ -3,7 +3,6 @@
 import { Moon, Sun } from "lucide-react";
 
 import { Button } from "@/Components/ui/button";
-import { en } from "@/lib/i18n/en";
 
 const THEME_STORAGE_KEY = "aethertech-theme";
 
@@ -24,7 +23,7 @@ export function ThemeToggle() {
       variant="outline"
       size="icon"
       className="rounded-full bg-card"
-      aria-label={en.nav.toggleTheme}
+      aria-label="Toggle color theme"
       onClick={toggleTheme}
     >
       <span className="dark:hidden">

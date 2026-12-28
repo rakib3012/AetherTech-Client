@@ -3,11 +3,10 @@ import { redirect } from "next/navigation";
 
 import { AccountDashboardComponent } from "@/Components/AccountComponents/AccountDashboardComponent";
 import { getServerCustomerSession } from "@/lib/api/server/customerAuth";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
-  title: en.account.metaTitle,
-  description: en.account.metaDescription,
+  title: "My account",
+  description: "Manage your AetherTech profile, saved addresses, and orders.",
   robots: {
     index: false,
     follow: false,

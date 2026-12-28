@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 
 import { AccountOrderDetailComponent } from "@/Components/AccountComponents/AccountOrderDetailComponent";
 import { getServerCustomerSession } from "@/lib/api/server/customerAuth";
-import { en } from "@/lib/i18n/en";
 
 interface AccountOrderDetailPageProps {
   params: Promise<{
@@ -18,8 +17,8 @@ export async function generateMetadata({
   const decodedOrderNumber = decodeURIComponent(orderNumber);
 
   return {
-    title: en.account.orderDetailMetaTitle(decodedOrderNumber),
-    description: en.account.orderDetailMetaDescription,
+    title: `Order ${decodedOrderNumber}`,
+    description: "View your AetherTech order details and status timeline.",
     robots: {
       index: false,
       follow: false,

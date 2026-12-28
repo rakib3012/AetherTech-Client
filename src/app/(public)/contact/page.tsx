@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import { CmsPageComponent } from "@/Components/CmsComponents/CmsPageComponent";
 import { ContactFormComponent } from "@/Components/CmsComponents/ContactFormComponent";
 import { getPublicPage } from "@/lib/api/server/cms";
-import { en } from "@/lib/i18n/en";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublicPage("contact");
-  const title = page?.title || en.cmsPages.defaults.contact.title;
-  const description = en.cmsPages.defaults.contact.description;
+  const title = page?.title || "Contact Us";
+  const description =
+    "Get in touch with AetherTech support for orders, product questions, and warranty help.";
   return {
     title,
     description,
@@ -23,7 +23,7 @@ export default async function ContactPage() {
     <div className="mx-auto max-w-4xl space-y-8 pb-12">
       <CmsPageComponent
         page={page}
-        fallbackTitle={en.cmsPages.defaults.contact.title}
+        fallbackTitle="Contact Us"
       />
       <ContactFormComponent />
     </div>

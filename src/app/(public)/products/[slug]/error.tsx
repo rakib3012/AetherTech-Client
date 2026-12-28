@@ -1,15 +1,16 @@
 "use client";
 
 import { Button } from "@/Components/ui/button";
-import { en } from "@/lib/i18n/en";
 
 export default function ProductError({ reset }: { reset: () => void }) {
   return (
     <div role="alert" className="mx-auto max-w-lg py-20 text-center">
-      <h1 className="text-2xl font-semibold">{en.common.somethingWentWrong}</h1>
-      <p className="mt-2 text-muted-foreground">{en.common.somethingWentWrongDescription}</p>
+      <h1 className="text-2xl font-semibold">Something went wrong</h1>
+      <p className="mt-2 text-muted-foreground">
+        We could not complete your request right now. Please try again.
+      </p>
       <Button className="mt-6 min-h-11" onClick={reset}>
-        {en.common.retry}
+        Try again
       </Button>
     </div>
   );

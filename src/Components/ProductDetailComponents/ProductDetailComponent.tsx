@@ -2,7 +2,6 @@ import { StorefrontBreadcrumbs } from "@/Components/StorefrontComponents/Storefr
 import { JsonLd } from "@/Components/seo/JsonLd";
 import { ProductGallery } from "@/Components/ProductDetailComponents/ProductGallery";
 import { ProductPurchasePanel } from "@/Components/ProductDetailComponents/ProductPurchasePanel";
-import { en } from "@/lib/i18n/en";
 import { getSiteUrl } from "@/lib/api/env";
 import type { PublicProductDetail } from "@/lib/types/storefrontTypes";
 
@@ -58,14 +57,14 @@ export function ProductDetailComponent({
     .filter((entry): entry is { name: string; value: string } => entry.value !== null);
   const warranty = [
     product.warranty_type,
-    product.warranty_months ? en.productDetail.warrantyMonths(product.warranty_months) : null,
+    product.warranty_months ? `${product.warranty_months} months` : null,
   ].filter(Boolean);
 
   return (
     <>
       <StorefrontBreadcrumbs
         items={[
-          { label: en.catalog.shopBreadcrumb, href: "/shop" },
+          { label: "Shop", href: "/shop" },
           { label: product.name },
         ]}
       />
@@ -90,7 +89,7 @@ export function ProductDetailComponent({
 
         {product.description ? (
           <section className="max-w-3xl space-y-3 border-t border-border pt-6">
-            <h2 className="text-xl font-semibold">{en.productDetail.productDescription}</h2>
+            <h2 className="text-xl font-semibold">Product description</h2>
             <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
               {product.description}
             </p>
@@ -98,7 +97,7 @@ export function ProductDetailComponent({
         ) : null}
 
         <section className="space-y-3 border-t border-border pt-6">
-          <h2 className="text-xl font-semibold">{en.productDetail.specifications}</h2>
+          <h2 className="text-xl font-semibold">Specifications</h2>
           {specifications.length > 0 ? (
             <dl className="divide-y divide-border rounded-lg border border-border">
               {specifications.map(({ name, value }) => (
@@ -112,13 +111,13 @@ export function ProductDetailComponent({
               ))}
             </dl>
           ) : (
-            <p className="text-sm text-muted-foreground">{en.productDetail.noSpecifications}</p>
+            <p className="text-sm text-muted-foreground">Specifications are not available.</p>
           )}
         </section>
 
         {warranty.length > 0 ? (
           <section className="space-y-2 border-t border-border pt-6">
-            <h2 className="text-xl font-semibold">{en.productDetail.warranty}</h2>
+            <h2 className="text-xl font-semibold">Warranty</h2>
             <p className="text-sm text-muted-foreground">{warranty.join(" · ")}</p>
           </section>
         ) : null}

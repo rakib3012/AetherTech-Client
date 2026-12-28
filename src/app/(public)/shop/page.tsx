@@ -7,15 +7,14 @@ import {
   getPublicCategories,
   getPublicProducts,
 } from "@/lib/api/server/storefront";
-import { en } from "@/lib/i18n/en";
 import { storefrontMetadata } from "@/lib/seo/storefrontMetadata";
 import type { StorefrontSearchParams } from "@/lib/types/storefrontTypes";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = storefrontMetadata({
-  title: en.seo.shopTitle,
-  description: en.seo.shopDescription,
+  title: "Shop electronics",
+  description: "Browse tech, PC gear, and accessories at AetherTech in Bangladesh.",
   path: "/shop",
 });
 
@@ -42,8 +41,8 @@ export default async function ShopPage({
 
   return (
     <ProductListingComponent
-      title={en.catalog.shopTitle}
-      description={en.catalog.shopDescription}
+      title="Shop electronics"
+      description="Browse our latest tech, accessories, and electronics."
       basePath="/shop"
       data={data}
       params={params}
@@ -51,7 +50,7 @@ export default async function ShopPage({
       categories={categoryData ?? []}
       brands={brandResult.items}
       attributes={attributes}
-      breadcrumbs={[{ label: en.catalog.shopBreadcrumb }]}
+      breadcrumbs={[{ label: "Shop" }]}
     />
   );
 }

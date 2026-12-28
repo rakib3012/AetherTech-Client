@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/Components/ui/button";
 import { apiFetch } from "@/lib/api/client";
-import { en } from "@/lib/i18n/en";
 import { useCartStore } from "@/lib/store/cartStore";
 import type { PublicProductDetail } from "@/lib/types/storefrontTypes";
 import { cn } from "@/lib/utils";
@@ -78,7 +77,7 @@ export function ProductCardActions({
           <ShoppingCart className="size-4" aria-hidden="true" />
         )}
         <span className="truncate">
-          {isAdding ? "Adding..." : en.productDetail.addToCart}
+          {isAdding ? "Adding..." : "Add to cart"}
         </span>
       </Button>
       <Link

@@ -1,9 +1,7 @@
-import { en } from "@/lib/i18n/en";
-
 export const NAV_LINKS = [
-  { href: "/", label: en.nav.home },
-  { href: "/shop", label: en.nav.shop },
-  { href: "/offers", label: en.nav.offers },
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop" },
+  { href: "/offers", label: "Offers" },
 ] as const;
 
 export function isNavLinkActive(pathname: string, href: string): boolean {

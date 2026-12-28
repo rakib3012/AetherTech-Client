@@ -3,11 +3,10 @@ import { redirect } from "next/navigation";
 
 import { CustomerLoginComponent } from "@/Components/AuthComponents/CustomerLoginComponent";
 import { getServerCustomerSession } from "@/lib/api/server/customerAuth";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
-  title: en.customerAuth.loginTitle,
-  description: en.customerAuth.loginSubtitle,
+  title: "Sign in to your account",
+  description: "Enter your Bangladesh phone number or email to continue.",
   robots: {
     index: false,
     follow: false,

@@ -1,12 +1,11 @@
 import { ProductCard } from "@/Components/StorefrontComponents/ProductCard";
-import { en } from "@/lib/i18n/en";
 import type { ProductCard as ProductCardData } from "@/lib/types/storefrontTypes";
 
 export function ProductGrid({
   products,
   columns = 4,
-  emptyTitle = en.catalog.emptyTitle,
-  emptyDescription = en.catalog.emptyDescription,
+  emptyTitle = "No products found",
+  emptyDescription = "Try changing or clearing your filters.",
 }: {
   products: ProductCardData[];
   columns?: 3 | 4;

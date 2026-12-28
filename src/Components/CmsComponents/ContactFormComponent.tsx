@@ -17,7 +17,6 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useSubmitContactMessage } from "@/lib/hooks/api/cms/submitContactMessage";
-import { en } from "@/lib/i18n/en";
 import { normalizeBdPhoneInput } from "@/lib/validation/authSchemas";
 import {
   contactFormSchema,
@@ -54,7 +53,9 @@ export function ContactFormComponent() {
         message: values.message.trim(),
         website: values.website ?? "",
       });
-      const message = response.message || en.contact.successDefault;
+      const message =
+        response.message ||
+        "Thank you for your message. We will get back to you shortly.";
       setSuccessMessage(message);
       toast.success(message);
       reset();
@@ -62,7 +63,7 @@ export function ContactFormComponent() {
       const message =
         error instanceof ApiError && error.detail
           ? error.detail
-          : en.contact.submitError;
+          : "Could not send your message. Please try again.";
       setFormError(message);
       toast.error(message);
     }
@@ -72,9 +73,12 @@ export function ContactFormComponent() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>{en.contact.formTitle}</h2>
+          <h2>Send us a message</h2>
         </CardTitle>
-        <CardDescription>{en.contact.formSubtitle}</CardDescription>
+        <CardDescription>
+          Have a question about a product, order, or warranty? Send us a message
+          and our team will get back to you.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -97,12 +101,12 @@ export function ContactFormComponent() {
           ) : null}
 
           <div className="space-y-1.5">
-            <Label htmlFor="contact-name">{en.contact.nameLabel}</Label>
+            <Label htmlFor="contact-name">Full name</Label>
             <Input
               id="contact-name"
               type="text"
               autoComplete="name"
-              placeholder={en.contact.namePlaceholder}
+              placeholder="Rakib Hasan"
               aria-invalid={Boolean(errors.name)}
               disabled={submitContact.isPending}
               {...register("name")}
@@ -113,28 +117,30 @@ export function ContactFormComponent() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="contact-phone">{en.contact.phoneLabel}</Label>
+            <Label htmlFor="contact-phone">Phone number</Label>
             <Input
               id="contact-phone"
               type="tel"
               autoComplete="tel"
-              placeholder={en.contact.phonePlaceholder}
+              placeholder="01712345678"
               aria-invalid={Boolean(errors.phone)}
               disabled={submitContact.isPending}
               {...register("phone")}
             />
-            <p className="text-xs text-muted-foreground">{en.contact.phoneHint}</p>
+            <p className="text-xs text-muted-foreground">
+              11-digit Bangladesh mobile number (e.g. 017XXXXXXXX).
+            </p>
             {errors.phone?.message ? (
               <p className="text-xs text-destructive">{errors.phone.message}</p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="contact-message">{en.contact.messageLabel}</Label>
+            <Label htmlFor="contact-message">Message</Label>
             <textarea
               id="contact-message"
               rows={5}
-              placeholder={en.contact.messagePlaceholder}
+              placeholder="How can we help you?"
               aria-invalid={Boolean(errors.message)}
               disabled={submitContact.isPending}
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
@@ -147,7 +153,7 @@ export function ContactFormComponent() {
 
           {/* Honeypot field to catch automated spam without affecting real users */}
           <div className="sr-only" aria-hidden="true">
-            <label htmlFor="contact-website">{en.contact.websiteLabel}</label>
+            <label htmlFor="contact-website">Website</label>
             <input
               id="contact-website"
               type="text"
@@ -163,9 +169,7 @@ export function ContactFormComponent() {
             disabled={submitContact.isPending}
             className="min-h-11 w-full sm:w-auto"
           >
-            {submitContact.isPending
-              ? en.contact.submittingButton
-              : en.contact.submitButton}
+            {submitContact.isPending ? "Sending..." : "Send message"}
           </Button>
         </form>
       </CardContent>

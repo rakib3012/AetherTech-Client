@@ -1,15 +1,14 @@
 import { z } from "zod";
 
 import { findDistrict } from "@/lib/data/bdLocations";
-import { en } from "@/lib/i18n/en";
 import { getBdPhoneValidationError } from "@/lib/validation/authSchemas";
 
 export const checkoutSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, en.errors.invalidName)
-    .max(120, en.checkout.errors.nameMax),
+    .min(2, "Name must be at least 2 characters.")
+    .max(120, "Name must be 120 characters or fewer."),
   phone: z
     .string()
     .trim()
@@ -23,19 +22,19 @@ export const checkoutSchema = z.object({
     .string()
     .trim()
     .refine((value) => findDistrict(value) !== null, {
-      message: en.checkout.errors.district,
+      message: "Choose a district from the list.",
     }),
   thana: z
     .string()
     .trim()
-    .min(1, en.checkout.errors.thana)
-    .max(120, en.checkout.errors.thanaMax),
+    .min(1, "Thana or upazila is required.")
+    .max(120, "Thana must be 120 characters or fewer."),
   address: z
     .string()
     .trim()
-    .min(1, en.checkout.errors.address)
-    .max(1000, en.checkout.errors.addressMax),
-  note: z.string().trim().max(1000, en.checkout.errors.noteMax),
+    .min(1, "Full address is required.")
+    .max(1000, "Address must be 1000 characters or fewer."),
+  note: z.string().trim().max(1000, "Note must be 1000 characters or fewer."),
   offersOptIn: z.boolean(),
 });
 

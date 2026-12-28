@@ -30,7 +30,6 @@ import {
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
 import { useCreateOrder } from "@/lib/hooks/api/order/createOrder";
 import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
-import { en } from "@/lib/i18n/en";
 import { useCartStore } from "@/lib/store/cartStore";
 import {
   createCartValidationPayload,
@@ -48,6 +47,12 @@ import {
   normalizeBdPhoneInput,
   sanitizeBdPhoneInput,
 } from "@/lib/validation/authSchemas";
+
+const DELIVERY_REASON_LABELS = {
+  zone_rate: "Standard area rate",
+  product_rate: "Product delivery rate",
+  free: "Free delivery",
+} as const;
 
 function newIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -161,7 +166,7 @@ export function CheckoutComponent() {
       setCouponError(
         error instanceof ApiError && error.detail
           ? error.detail
-          : en.cart.couponError,
+          : "This coupon code could not be applied.",
       );
       validate(createCartValidationPayload(items, zone, null));
     } finally {
@@ -187,7 +192,7 @@ export function CheckoutComponent() {
       router.replace(`/checkout/success/${encodeURIComponent(order.order_number)}`);
     } catch (error) {
       if (!(error instanceof ApiError)) {
-        setFormError(en.errors.unexpected);
+        setFormError("An unexpected error occurred. Please try again.");
         return;
       }
 
@@ -214,7 +219,9 @@ export function CheckoutComponent() {
         setError("address", { message: error.fieldErrors.address });
       }
       if (error.fieldErrors.note) setError("note", { message: error.fieldErrors.note });
-      setFormError(error.detail || en.checkout.placeOrderError);
+      setFormError(
+        error.detail || "We could not place your order. Please try again.",
+      );
     }
   };
 
@@ -267,7 +274,7 @@ export function CheckoutComponent() {
     return (
       <section className="py-10">
         <p role="status" className="text-sm text-muted-foreground">
-          {en.common.loading}
+          Loading...
         </p>
       </section>
     );
@@ -276,10 +283,12 @@ export function CheckoutComponent() {
   if (items.length === 0) {
     return (
       <section className="mx-auto flex max-w-lg flex-col items-center gap-3 py-16 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">{en.checkout.emptyTitle}</h1>
-        <p className="text-sm text-muted-foreground">{en.checkout.emptyDescription}</p>
+        <h1 className="text-2xl font-bold tracking-tight">Your cart is empty</h1>
+        <p className="text-sm text-muted-foreground">
+          Add a product to your cart before checking out.
+        </p>
         <Link href="/shop" className={cn(buttonVariants({ size: "lg" }), "mt-2 min-h-11")}>
-          {en.cart.continueShopping}
+          Continue shopping
         </Link>
       </section>
     );
@@ -288,8 +297,10 @@ export function CheckoutComponent() {
   return (
     <section className="space-y-6 py-8">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{en.checkout.title}</h1>
-        <p className="text-sm text-muted-foreground">{en.checkout.subtitle}</p>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Checkout</h1>
+        <p className="text-sm text-muted-foreground">
+          Cash on Delivery anywhere in Bangladesh. No account needed.
+        </p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -298,7 +309,7 @@ export function CheckoutComponent() {
           className="space-y-6 rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6"
           noValidate
         >
-          <h2 className="text-lg font-semibold">{en.checkout.contactHeading}</h2>
+          <h2 className="text-lg font-semibold">Contact and delivery</h2>
 
           {formError ? (
             <div
@@ -311,12 +322,12 @@ export function CheckoutComponent() {
           ) : null}
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="checkout-name">{en.checkout.nameLabel}</Label>
+            <Label htmlFor="checkout-name">Full name</Label>
             <Input
               id="checkout-name"
               type="text"
               autoComplete="name"
-              placeholder={en.checkout.namePlaceholder}
+              placeholder="Rakib Hasan"
               aria-invalid={Boolean(errors.name)}
               disabled={submitting}
               {...register("name")}
@@ -327,7 +338,7 @@ export function CheckoutComponent() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="checkout-phone">{en.checkout.phoneLabel}</Label>
+            <Label htmlFor="checkout-phone">Phone number</Label>
             <Input
               id="checkout-phone"
               type="tel"
@@ -335,7 +346,7 @@ export function CheckoutComponent() {
               maxLength={11}
               pattern="01[3-9][0-9]{8}"
               autoComplete="tel"
-              placeholder={en.checkout.phonePlaceholder}
+              placeholder="01712345678"
               aria-invalid={Boolean(phoneError)}
               disabled={submitting}
               {...phoneField}
@@ -345,7 +356,9 @@ export function CheckoutComponent() {
                 void phoneField.onChange(event);
               }}
             />
-            <p className="text-xs text-muted-foreground">{en.checkout.phoneHint}</p>
+            <p className="text-xs text-muted-foreground">
+              11-digit Bangladesh mobile number (e.g. 017XXXXXXXX).
+            </p>
             {phoneError ? (
               <p role="alert" className="text-sm text-destructive">
                 {phoneError}
@@ -355,7 +368,7 @@ export function CheckoutComponent() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="checkout-district">{en.checkout.districtLabel}</Label>
+              <Label htmlFor="checkout-district">District</Label>
               <Select
                 value={districtValue || null}
                 onValueChange={(value) => {
@@ -372,7 +385,7 @@ export function CheckoutComponent() {
                   id="checkout-district"
                   aria-invalid={Boolean(errors.district)}
                 >
-                  <SelectValue placeholder={en.checkout.districtPlaceholder} />
+                  <SelectValue placeholder="Search district" />
                 </SelectTrigger>
                 <SelectContent>
                   {BD_DISTRICTS.map((district) => (
@@ -388,7 +401,7 @@ export function CheckoutComponent() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="checkout-thana">{en.checkout.thanaLabel}</Label>
+              <Label htmlFor="checkout-thana">Thana / Upazila</Label>
               <Select
                 value={thanaValue || null}
                 onValueChange={(value) => {
@@ -404,7 +417,7 @@ export function CheckoutComponent() {
                   id="checkout-thana"
                   aria-invalid={Boolean(errors.thana)}
                 >
-                  <SelectValue placeholder={en.checkout.thanaPlaceholder} />
+                  <SelectValue placeholder="Search thana" />
                 </SelectTrigger>
                 <SelectContent>
                   {selectableThanas.map((thana) => (
@@ -417,27 +430,29 @@ export function CheckoutComponent() {
               {errors.thana?.message ? (
                 <p className="text-sm text-destructive">{errors.thana.message}</p>
               ) : !districtValue ? (
-                <p className="text-xs text-muted-foreground">{en.checkout.thanaHint}</p>
+                <p className="text-xs text-muted-foreground">
+                  Select a district first to see thana suggestions.
+                </p>
               ) : null}
             </div>
           </div>
 
           {knownDistrict ? (
             <p className="text-xs text-muted-foreground">
-              {en.checkout.deliveryZoneLabel}:{" "}
+              Delivery area:{" "}
               <span className="font-medium text-foreground">
-                {zone === "dhaka" ? en.cart.dhaka : en.cart.outsideDhaka}
+                {zone === "dhaka" ? "Dhaka" : "Outside Dhaka"}
               </span>
             </p>
           ) : null}
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="checkout-address">{en.checkout.addressLabel}</Label>
+            <Label htmlFor="checkout-address">Full address</Label>
             <textarea
               id="checkout-address"
               rows={3}
               autoComplete="street-address"
-              placeholder={en.checkout.addressPlaceholder}
+              placeholder="House, road, area"
               aria-invalid={Boolean(errors.address)}
               disabled={submitting}
               className="min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm dark:bg-input/30"
@@ -449,11 +464,11 @@ export function CheckoutComponent() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="checkout-note">{en.checkout.noteLabel}</Label>
+            <Label htmlFor="checkout-note">Delivery note (optional)</Label>
             <textarea
               id="checkout-note"
               rows={2}
-              placeholder={en.checkout.notePlaceholder}
+              placeholder="Any instruction for the delivery person"
               aria-invalid={Boolean(errors.note)}
               disabled={submitting}
               className="min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm dark:bg-input/30"
@@ -465,7 +480,7 @@ export function CheckoutComponent() {
           </div>
 
           <fieldset className="space-y-2 rounded-lg border border-border p-4">
-            <legend className="px-1 text-sm font-medium">{en.checkout.paymentLabel}</legend>
+            <legend className="px-1 text-sm font-medium">Payment method</legend>
             <div className="flex items-start gap-3">
               <input
                 id="checkout-payment-cod"
@@ -476,8 +491,10 @@ export function CheckoutComponent() {
                 className="mt-1 size-4 accent-primary"
               />
               <div className="space-y-0.5">
-                <Label htmlFor="checkout-payment-cod">{en.checkout.paymentCod}</Label>
-                <p className="text-xs text-muted-foreground">{en.checkout.paymentCodHint}</p>
+                <Label htmlFor="checkout-payment-cod">Cash on Delivery</Label>
+                <p className="text-xs text-muted-foreground">
+                  Pay the delivery person when your order arrives.
+                </p>
               </div>
             </div>
           </fieldset>
@@ -491,7 +508,7 @@ export function CheckoutComponent() {
               {...register("offersOptIn")}
             />
             <Label htmlFor="checkout-offers-opt-in" className="font-normal">
-              {en.checkout.offersOptIn}
+              Send me offers and updates on WhatsApp
             </Label>
           </div>
 
@@ -501,8 +518,10 @@ export function CheckoutComponent() {
               className="space-y-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3.5 py-3 text-sm"
             >
               <div className="space-y-1">
-                <p className="font-semibold">{en.checkout.duplicateTitle}</p>
-                <p>{en.checkout.duplicateBody}</p>
+                <p className="font-semibold">Possible duplicate order</p>
+                <p>
+                  We found a recent order for this phone number and product:
+                </p>
                 <p className="font-mono text-xs break-words">{duplicateWarning.details}</p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -513,7 +532,7 @@ export function CheckoutComponent() {
                   disabled={submitting}
                   onClick={handleDuplicateOverride}
                 >
-                  {submitting ? en.checkout.submitting : en.checkout.duplicateOverride}
+                  {submitting ? "Placing your order..." : "Place order anyway"}
                 </Button>
                 <Button
                   type="button"
@@ -522,7 +541,7 @@ export function CheckoutComponent() {
                   disabled={submitting}
                   onClick={() => setDuplicateWarning(null)}
                 >
-                  {en.checkout.duplicateCancel}
+                  Go back and edit
                 </Button>
               </div>
             </div>
@@ -534,23 +553,24 @@ export function CheckoutComponent() {
             disabled={!validatedCart || submitting || Boolean(duplicateWarning)}
             className="min-h-12 w-full"
           >
-            {submitting ? en.checkout.submitting : en.checkout.submit}
+            {submitting ? "Placing your order..." : "Place order"}
           </Button>
         </form>
 
         <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs lg:sticky lg:top-6">
-          <h2 className="text-lg font-semibold">{en.checkout.summaryTitle}</h2>
+          <h2 className="text-lg font-semibold">Order summary</h2>
 
           {validationPending ? (
             <p role="status" className="text-sm text-muted-foreground">
-              {en.checkout.validating}
+              Checking prices and stock...
             </p>
           ) : null}
 
           {validationFailed ? (
             <div role="alert" className="space-y-2">
               <p className="text-sm text-destructive">
-                {validateCart.error?.detail || en.checkout.validationError}
+                {validateCart.error?.detail ||
+                  "We could not check your cart right now. Please try again."}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -561,7 +581,7 @@ export function CheckoutComponent() {
                     if (signature && validationPayload) validate(validationPayload);
                   }}
                 >
-                  {en.checkout.retry}
+                  Try again
                 </Button>
                 {appliedCoupon ? (
                   <Button
@@ -570,7 +590,7 @@ export function CheckoutComponent() {
                     className="min-h-11"
                     onClick={handleRemoveCoupon}
                   >
-                    {en.cart.removeCoupon}
+                    Remove
                   </Button>
                 ) : null}
               </div>
@@ -595,19 +615,19 @@ export function CheckoutComponent() {
 
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between gap-4">
-                  <span>{en.cart.subtotal}</span>
+                  <span>Subtotal</span>
                   <span>{formatMoney(validatedCart.subtotal)}</span>
                 </div>
                 {discountBreakdown && discountBreakdown.offerDiscountPaisa > 0 ? (
                   <div className="flex justify-between gap-4">
-                    <span>{en.cart.offerDiscount}</span>
+                    <span>Offer discount</span>
                     <span>−{formatMoney(discountBreakdown.offerDiscount)}</span>
                   </div>
                 ) : null}
                 {discountBreakdown && discountBreakdown.couponDiscountPaisa > 0 ? (
                   <div className="flex justify-between gap-4 text-emerald-700 dark:text-emerald-400">
                     <span>
-                      {en.cart.couponDiscount}
+                      Coupon discount
                       {validatedCart.coupon_code
                         ? ` (${validatedCart.coupon_code})`
                         : ""}
@@ -617,15 +637,15 @@ export function CheckoutComponent() {
                 ) : null}
                 <div className="flex justify-between gap-4">
                   <span>
-                    {en.cart.delivery}{" "}
+                    Delivery{" "}
                     <span className="text-xs text-muted-foreground">
-                      ({en.productDetail.deliveryReasons[validatedCart.delivery_reason]})
+                      ({DELIVERY_REASON_LABELS[validatedCart.delivery_reason]})
                     </span>
                   </span>
                   <span>{formatMoney(validatedCart.delivery_charge)}</span>
                 </div>
                 <div className="flex justify-between gap-4 border-t border-border pt-3 text-base font-semibold">
-                  <span>{en.cart.total}</span>
+                  <span>Total</span>
                   <span>{formatMoney(validatedCart.total)}</span>
                 </div>
               </div>
@@ -634,7 +654,7 @@ export function CheckoutComponent() {
 
           <div className="space-y-2 border-t border-border pt-4">
             <Label htmlFor="checkout-coupon" className="text-sm font-medium">
-              {en.cart.coupon}
+              Coupon code
             </Label>
             <div className="flex gap-2">
               <Input
@@ -645,7 +665,7 @@ export function CheckoutComponent() {
                   setCouponInput(event.target.value);
                   if (couponError) setCouponError(null);
                 }}
-                placeholder={en.cart.couponPlaceholder}
+                placeholder="Enter coupon code"
                 disabled={applyingCoupon || submitting}
                 className="min-h-11"
               />
@@ -657,7 +677,7 @@ export function CheckoutComponent() {
                   disabled={submitting}
                   onClick={handleRemoveCoupon}
                 >
-                  {en.cart.removeCoupon}
+                  Remove
                 </Button>
               ) : (
                 <Button
@@ -667,13 +687,13 @@ export function CheckoutComponent() {
                   disabled={applyingCoupon || submitting || couponInput.trim() === ""}
                   onClick={handleApplyCoupon}
                 >
-                  {applyingCoupon ? en.cart.applyingCoupon : en.cart.applyCoupon}
+                  {applyingCoupon ? "Applying..." : "Apply"}
                 </Button>
               )}
             </div>
             {appliedCoupon && validatedCart?.coupon_code ? (
               <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                {en.cart.couponApplied(validatedCart.coupon_code)}
+                Coupon {validatedCart.coupon_code} applied
               </p>
             ) : null}
             {couponError ? (

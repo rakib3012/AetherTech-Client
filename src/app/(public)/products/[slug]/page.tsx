@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { ProductDetailComponent } from "@/Components/ProductDetailComponents/ProductDetailComponent";
 import { getPublicProductDetail } from "@/lib/api/server/storefront";
-import { en } from "@/lib/i18n/en";
 import { getSiteUrl } from "@/lib/api/env";
 
 type Props = {
@@ -17,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getPublicProductDetail(slug);
   if (!product) {
     return {
-      title: en.common.notFoundTitle,
+      title: "Page not found",
       robots: { index: false, follow: false },
     };
   }
@@ -26,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     product.seo?.description ||
     product.short_description ||
-    en.seo.productDescription(product.name);
+    `Shop ${product.name} at AetherTech in Bangladesh.`;
   const canonical = product.seo?.canonical_url || `/products/${encodeURIComponent(slug)}`;
   const image = product.seo?.og_image_url || product.images?.[0]?.url;
   const canonicalUrl = new URL(canonical, getSiteUrl()).toString();

@@ -9,7 +9,6 @@ import {
   getPublicBrand,
   getPublicProducts,
 } from "@/lib/api/server/storefront";
-import { en } from "@/lib/i18n/en";
 import { storefrontMetadata } from "@/lib/seo/storefrontMetadata";
 import type { StorefrontSearchParams } from "@/lib/types/storefrontTypes";
 
@@ -24,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const brand = await getPublicBrand(slug);
   if (!brand) {
-    return { title: en.common.notFoundTitle, robots: { index: false } };
+    return { title: "Page not found", robots: { index: false } };
   }
   return storefrontMetadata({
-    title: en.catalog.brandTitle(brand.name),
-    description: en.seo.brandDescription(brand.name),
+    title: `${brand.name} products`,
+    description: `Shop ${brand.name} products at AetherTech.`,
     path: `/brands/${encodeURIComponent(slug)}`,
   });
 }
@@ -55,8 +54,8 @@ export default async function BrandPage({ params: routeParams, searchParams }: P
 
   return (
     <ProductListingComponent
-      title={en.catalog.brandTitle(brand.name)}
-      description={en.seo.brandDescription(brand.name)}
+      title={`${brand.name} products`}
+      description={`Shop ${brand.name} products at AetherTech.`}
       basePath={`/brands/${encodeURIComponent(slug)}`}
       data={data}
       params={params}
@@ -65,7 +64,7 @@ export default async function BrandPage({ params: routeParams, searchParams }: P
       brands={brandResult.items}
       attributes={attributes}
       breadcrumbs={[
-        { label: en.catalog.shopBreadcrumb, href: "/shop" },
+        { label: "Shop", href: "/shop" },
         { label: brand.name },
       ]}
       lockedBrandId={brand.id}

@@ -3,11 +3,10 @@ import { redirect } from "next/navigation";
 
 import { CustomerRegisterComponent } from "@/Components/AuthComponents/CustomerRegisterComponent";
 import { getServerCustomerSession } from "@/lib/api/server/customerAuth";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
-  title: en.customerAuth.registerTitle,
-  description: en.customerAuth.registerSubtitle,
+  title: "Create your AetherTech account",
+  description: "Faster repeat orders and your order history in one place.",
   robots: {
     index: false,
     follow: false,

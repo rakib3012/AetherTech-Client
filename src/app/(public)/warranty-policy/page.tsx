@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 
 import { CmsPageComponent } from "@/Components/CmsComponents/CmsPageComponent";
 import { getPublicPage } from "@/lib/api/server/cms";
-import { en } from "@/lib/i18n/en";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublicPage("warranty-policy");
-  const title = page?.title || en.cmsPages.defaults["warranty-policy"].title;
-  const description = en.cmsPages.defaults["warranty-policy"].description;
+  const title = page?.title || "Warranty Policy";
+  const description =
+    "Read the AetherTech product warranty coverage and claim guidelines.";
   return {
     title,
     description,
@@ -21,7 +21,7 @@ export default async function WarrantyPolicyPage() {
   return (
     <CmsPageComponent
       page={page}
-      fallbackTitle={en.cmsPages.defaults["warranty-policy"].title}
+      fallbackTitle="Warranty Policy"
     />
   );
 }

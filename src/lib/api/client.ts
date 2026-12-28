@@ -1,6 +1,5 @@
 import { CSRF_HEADER_NAME, getBrowserCsrfToken, type ApiScope } from "@/lib/api/csrf";
 import { getApiOrigin } from "@/lib/api/env";
-import { en } from "@/lib/i18n/en";
 
 export type QueryParamValue =
   | string
@@ -169,7 +168,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     throw new ApiError({
       status: 0,
       code: "network_error",
-      detail: en.errors.network,
+      detail: "Could not reach the server. Check your connection and try again.",
     });
   }
 

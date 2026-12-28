@@ -7,9 +7,13 @@ import { AccountOrdersSection } from "@/Components/AccountComponents/AccountOrde
 import { AccountProfileForm } from "@/Components/AccountComponents/AccountProfileForm";
 import { Badge } from "@/Components/ui/badge";
 import { useCustomerMe } from "@/lib/hooks/api/auth/me";
-import { en } from "@/lib/i18n/en";
 import type { CustomerUser } from "@/lib/types/authTypes";
 import { getVisibleTrustBadge } from "@/lib/validation/accountSchemas";
+
+const TRUST_BADGE_LABELS = {
+  Trusted: "Trusted customer",
+  VIP: "VIP customer",
+} as const;
 
 interface AccountDashboardComponentProps {
   initialCustomer: CustomerUser;
@@ -35,7 +39,7 @@ export function AccountDashboardComponent({
               className="gap-1"
             >
               <ShieldCheck size={14} aria-hidden="true" />
-              {en.account.trustBadges[visibleBadge]}
+              {TRUST_BADGE_LABELS[visibleBadge]}
             </Badge>
           ) : null}
         </div>
@@ -43,7 +47,10 @@ export function AccountDashboardComponent({
           {customer.phone}
           {customer.email ? ` · ${customer.email}` : ""}
         </p>
-        <p className="text-sm text-muted-foreground">{en.account.subtitle}</p>
+        <p className="text-sm text-muted-foreground">
+          Manage your profile, saved delivery addresses, and orders placed while
+          signed in.
+        </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">

@@ -7,7 +7,6 @@ import {
   StorefrontBreadcrumbs,
   type BreadcrumbItem,
 } from "@/Components/StorefrontComponents/StorefrontBreadcrumbs";
-import { en } from "@/lib/i18n/en";
 import type {
   ProductListParams,
   ProductListResponse,
@@ -160,7 +159,7 @@ export function ProductListingComponent({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
         <aside
-          aria-label={en.catalog.filters}
+          aria-label="Filters"
           className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1"
         >
           <ProductFilters
@@ -179,16 +178,16 @@ export function ProductListingComponent({
 
         <div className="min-w-0 space-y-4">
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {en.catalog.resultsCount(data.total)}
+            {`${data.total} products`}
           </p>
           <ProductGrid products={data.items} columns={3} />
           {pageCount > 1 ? (
             <nav
-              aria-label={en.catalog.pagination}
+              aria-label="Product pages"
               className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"
             >
               <span className="text-sm text-muted-foreground">
-                {en.catalog.page} {data.page} {en.catalog.of} {pageCount}
+                Page {data.page} of {pageCount}
               </span>
               <div className="flex gap-2">
                 {data.page > 1 ? (
@@ -200,7 +199,7 @@ export function ProductListingComponent({
                     )}
                     className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted"
                   >
-                    {en.catalog.previous}
+                    Previous
                   </Link>
                 ) : null}
                 {data.page < pageCount ? (
@@ -212,7 +211,7 @@ export function ProductListingComponent({
                     )}
                     className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted"
                   >
-                    {en.catalog.next}
+                    Next
                   </Link>
                 ) : null}
               </div>

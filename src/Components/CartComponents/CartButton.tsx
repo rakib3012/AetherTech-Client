@@ -3,7 +3,6 @@
 import { ShoppingCart } from "lucide-react";
 
 import { Button } from "@/Components/ui/button";
-import { en } from "@/lib/i18n/en";
 import { useCartStore } from "@/lib/store/cartStore";
 
 export function CartButton() {
@@ -19,7 +18,7 @@ export function CartButton() {
       variant="ghost"
       size="icon"
       className="relative rounded-full"
-      aria-label={`${en.nav.cart}: ${en.cart.itemCount(count)}`}
+      aria-label={`Cart: ${count} items`}
       onClick={open}
     >
       <ShoppingCart size={20} aria-hidden="true" />

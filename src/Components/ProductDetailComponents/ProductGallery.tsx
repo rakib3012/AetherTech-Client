@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useState } from "react";
 
 import { resolveMediaUrl } from "@/lib/api/media";
-import { en } from "@/lib/i18n/en";
 import type { PublicProductDetail } from "@/lib/types/storefrontTypes";
 
 type ProductImages = NonNullable<PublicProductDetail["images"]>;
@@ -25,9 +24,9 @@ export function ProductGallery({
       <div
         className="flex aspect-square items-center justify-center rounded-xl bg-muted px-5 text-center text-sm text-muted-foreground"
         role="img"
-        aria-label={en.productDetail.noImages}
+        aria-label="No product images available"
       >
-        {en.productDetail.noImages}
+        No product images available
       </div>
     );
   }

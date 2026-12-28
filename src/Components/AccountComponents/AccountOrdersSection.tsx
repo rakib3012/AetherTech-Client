@@ -15,10 +15,21 @@ import {
 } from "@/Components/ui/card";
 import { Skeleton } from "@/Components/ui/skeleton";
 import { useGetMyOrders } from "@/lib/hooks/api/account/getMyOrders";
-import { en } from "@/lib/i18n/en";
 import { formatBdt, formatDhakaDateTime } from "@/lib/orders/adminOrderState";
 
 const PAGE_SIZE = 10;
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  Pending: "Pending",
+  Confirmed: "Confirmed",
+  Hold: "Hold",
+  "Sent to courier": "Sent to courier",
+  Shipped: "Shipped",
+  Delivered: "Delivered",
+  Returned: "Returned",
+  Cancelled: "Cancelled",
+  Fake: "Cancelled",
+};
 
 function getOrderStatusVariant(
   status: string,
@@ -54,8 +65,10 @@ export function AccountOrdersSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{en.account.orders.heading}</CardTitle>
-        <CardDescription>{en.account.orders.description}</CardDescription>
+        <CardTitle>My orders</CardTitle>
+        <CardDescription>
+          Orders placed while signed in to this account.
+        </CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
@@ -70,14 +83,14 @@ export function AccountOrdersSection() {
             role="alert"
             className="flex flex-col items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
           >
-            <p>{en.account.orders.loadError}</p>
+            <p>Could not load your orders. Please try again.</p>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => void refetch()}
             >
-              {en.common.retry}
+              Try again
             </Button>
           </div>
         ) : !data || data.items.length === 0 ? (
@@ -88,15 +101,13 @@ export function AccountOrdersSection() {
               aria-hidden="true"
             />
             <div className="flex flex-col gap-1">
-              <p className="font-medium text-foreground">
-                {en.account.orders.emptyTitle}
-              </p>
+              <p className="font-medium text-foreground">No orders yet</p>
               <p className="text-sm text-muted-foreground">
-                {en.account.orders.emptyDescription}
+                Orders you place while signed in will appear here.
               </p>
             </div>
             <Link href="/shop" className={buttonVariants({ size: "sm" })}>
-              {en.account.orders.browseShopCta}
+              Browse the shop
             </Link>
           </div>
         ) : (
@@ -110,7 +121,7 @@ export function AccountOrdersSection() {
             >
               {data.items.map((order) => {
                 const statusLabel =
-                  en.account.orders.statusLabels[order.status] ?? order.status;
+                  ORDER_STATUS_LABELS[order.status] ?? order.status;
 
                 return (
                   <li key={order.id}>
@@ -129,7 +140,9 @@ export function AccountOrdersSection() {
                         </div>
                         <p className="text-xs text-muted-foreground">
                           {formatDhakaDateTime(order.created_at)} ·{" "}
-                          {en.account.orders.itemCount(order.item_count)}
+                          {order.item_count === 1
+                            ? "1 item"
+                            : `${order.item_count} items`}
                         </p>
                       </div>
 
@@ -138,7 +151,7 @@ export function AccountOrdersSection() {
                           {formatBdt(order.total)}
                         </span>
                         <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-                          {en.account.orders.viewDetails}
+                          View details
                           <ChevronRight size={16} aria-hidden="true" />
                         </span>
                       </div>
@@ -151,8 +164,8 @@ export function AccountOrdersSection() {
             {totalPages > 1 ? (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm">
                 <span className="text-muted-foreground">
-                  {en.account.orders.totalOrders(data.total)} ·{" "}
-                  {en.account.orders.pageOf(page, totalPages)}
+                  {data.total === 1 ? "1 order" : `${data.total} orders`} · Page{" "}
+                  {page} of {totalPages}
                 </span>
                 <div className="flex items-center gap-2">
                   <Button
@@ -162,7 +175,7 @@ export function AccountOrdersSection() {
                     disabled={page <= 1 || isPlaceholderData}
                     onClick={() => setPage((current) => Math.max(1, current - 1))}
                   >
-                    {en.account.orders.previous}
+                    Previous
                   </Button>
                   <Button
                     type="button"
@@ -173,7 +186,7 @@ export function AccountOrdersSection() {
                       setPage((current) => Math.min(totalPages, current + 1))
                     }
                   >
-                    {en.account.orders.next}
+                    Next
                   </Button>
                 </div>
               </div>

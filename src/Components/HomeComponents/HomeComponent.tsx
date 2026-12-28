@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { ProductGrid } from "@/Components/StorefrontComponents/ProductGrid";
 import { buttonVariants } from "@/Components/ui/button";
-import { en } from "@/lib/i18n/en";
 import type {
   AutomaticProductGroup,
   ProductCard,
@@ -35,7 +34,7 @@ function CatalogSection({
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
         <Link href={href} className="min-h-11 inline-flex items-center text-sm font-medium text-primary">
-          {en.home.viewAll}
+          View all
         </Link>
       </div>
       <ProductGrid products={products} />
@@ -62,18 +61,20 @@ export function HomeComponent({
     <div className="space-y-10 py-6 sm:space-y-14 sm:py-10">
       <section className="rounded-2xl bg-primary/5 px-5 py-10 sm:px-10 sm:py-14">
         <div className="max-w-3xl space-y-5">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{en.home.title}</h1>
-          <p className="text-base text-muted-foreground sm:text-lg">{en.home.subtitle}</p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Welcome to AetherTech</h1>
+          <p className="text-base text-muted-foreground sm:text-lg">
+            Authentic tech gadgets, PC gear, and accessories across Bangladesh with Cash on Delivery.
+          </p>
           <Link href="/shop" className={buttonVariants({ variant: "default", size: "lg" })}>
-            {en.home.browseCta}
+            Browse the shop
           </Link>
         </div>
       </section>
 
       {categoryChips.length > 0 ? (
         <section className="space-y-4">
-          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{en.home.categoryHeading}</h2>
-          <nav aria-label={en.home.categoryHeading} className="flex gap-3 overflow-x-auto pb-2">
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Browse categories</h2>
+          <nav aria-label="Browse categories" className="flex gap-3 overflow-x-auto pb-2">
             {categoryChips.map((category) => (
               <Link
                 key={category.id}
@@ -88,24 +89,24 @@ export function HomeComponent({
       ) : null}
 
       <CatalogSection
-        title={newArrivals.title || en.home.newArrivalsHeading}
+        title={newArrivals.title || "New arrivals"}
         href="/shop?sort=newest"
         products={newArrivals.items}
       />
       <CatalogSection
-        title={bestSelling.title || en.home.bestSellingHeading}
+        title={bestSelling.title || "Best selling"}
         href="/shop?sort=popular"
         products={bestSelling.items}
       />
       <CatalogSection
-        title={offers.title || en.home.offersHeading}
+        title={offers.title || "Offers"}
         href="/offers"
         products={offers.items}
       />
 
       {collections.length > 0 ? (
         <section className="space-y-6">
-          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{en.home.collectionHeading}</h2>
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Featured collections</h2>
           <div className="space-y-10">
             {collections.map(({ collection, products }) => (
               <section key={collection.id} className="space-y-4">
@@ -120,13 +121,13 @@ export function HomeComponent({
                     href={`/collections/${encodeURIComponent(collection.slug)}`}
                     className="min-h-11 inline-flex shrink-0 items-center text-sm font-medium text-primary"
                   >
-                    {en.home.viewCollection}
+                    View collection
                   </Link>
                 </div>
                 {collection.banner_url ? (
                   <Link
                     href={`/collections/${encodeURIComponent(collection.slug)}`}
-                    aria-label={`${en.home.viewCollection}: ${collection.name}`}
+                    aria-label={`View collection: ${collection.name}`}
                     className="relative block aspect-[16/5] overflow-hidden rounded-xl bg-muted"
                   >
                     <Image
@@ -145,7 +146,7 @@ export function HomeComponent({
         </section>
       ) : (
         <p className="rounded-xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
-          {en.home.noCollections}
+          New collections are coming soon.
         </p>
       )}
     </div>

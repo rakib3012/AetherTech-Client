@@ -14,7 +14,6 @@ import {
   SelectValue,
 } from "@/Components/ui/select";
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
-import { en } from "@/lib/i18n/en";
 import { useCartStore } from "@/lib/store/cartStore";
 import {
   createCartValidationPayload,
@@ -24,6 +23,12 @@ import {
 import type { PublicProductDetail } from "@/lib/types/storefrontTypes";
 
 type ProductVariant = NonNullable<PublicProductDetail["variants"]>[number];
+
+const DELIVERY_REASONS = {
+  zone_rate: "Standard area rate",
+  product_rate: "Product delivery rate",
+  free: "Free delivery",
+} as const;
 
 function getVariantLabel(variant: ProductVariant): string {
   const options = Object.entries(variant.options)
@@ -91,8 +96,8 @@ export function ProductPurchasePanel({
     label: getVariantLabel(variant),
   }));
   const deliveryZoneItems: Record<DeliveryZone, string> = {
-    dhaka: en.productDetail.dhaka,
-    outside_dhaka: en.productDetail.outsideDhaka,
+    dhaka: "Dhaka",
+    outside_dhaka: "Outside Dhaka",
   };
 
   const addToCart = () => {
@@ -112,14 +117,14 @@ export function ProductPurchasePanel({
       <div className="space-y-2">
         {hasOffer ? (
           <>
-            <p className="text-sm font-medium text-primary">{en.productDetail.offerPrice}</p>
+            <p className="text-sm font-medium text-primary">Offer price</p>
             <p className="flex flex-wrap items-baseline gap-2">
               <span className="text-2xl font-bold">{formatMoney(product.offer_price ?? variantPrice)}</span>
               <span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
-                {en.productDetail.discountPercent(discountPercent)}
+                {`${discountPercent}% off`}
               </span>
               <del className="text-sm text-muted-foreground">
-                <span className="sr-only">{en.productDetail.originalPrice}: </span>
+                <span className="sr-only">Regular price: </span>
                 {formatMoney(variantPrice)}
               </del>
             </p>
@@ -131,7 +136,7 @@ export function ProductPurchasePanel({
 
       <div className="space-y-2">
         <label htmlFor="product-variant" className="text-sm font-medium">
-          {en.productDetail.variant}
+          Variant
         </label>
         <Select
           value={selectedVariantId !== null ? String(selectedVariantId) : null}
@@ -144,7 +149,7 @@ export function ProductPurchasePanel({
           }}
         >
           <SelectTrigger id="product-variant" className="min-h-11">
-            <SelectValue placeholder={en.productDetail.selectVariant} />
+            <SelectValue placeholder="Choose an option" />
           </SelectTrigger>
           <SelectContent>
             {variantItems.map((item) => (
@@ -164,16 +169,16 @@ export function ProductPurchasePanel({
           aria-live="polite"
         >
           {!isAvailable
-            ? en.productDetail.outOfStock
+            ? "Out of stock"
             : isLowStock
-              ? en.productDetail.onlyLeft(availableStock ?? 0)
-              : en.productDetail.inStock}
+              ? `Only ${availableStock ?? 0} left`
+              : "In stock"}
         </p>
       ) : null}
 
       <div className="space-y-2">
         <label htmlFor="product-delivery-zone" className="text-sm font-medium">
-          {en.productDetail.deliveryZone}
+          Delivery area
         </label>
         <Select
           value={deliveryZone}
@@ -188,20 +193,20 @@ export function ProductPurchasePanel({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="dhaka">{en.productDetail.dhaka}</SelectItem>
-            <SelectItem value="outside_dhaka">{en.productDetail.outsideDhaka}</SelectItem>
+            <SelectItem value="dhaka">Dhaka</SelectItem>
+            <SelectItem value="outside_dhaka">Outside Dhaka</SelectItem>
           </SelectContent>
         </Select>
         <div aria-live="polite" className="min-h-6 text-sm text-muted-foreground">
           {mutationMatchesPreview && validateCart.isPending ? (
-            <span>{en.common.loading}</span>
+            <span>Loading...</span>
           ) : mutationMatchesPreview && validateCart.isError ? (
-            <span role="alert">{en.cart.validationError}</span>
+            <span role="alert">We could not validate the cart right now. Please try again.</span>
           ) : preview ? (
             <span>
-              {en.productDetail.deliveryCharge}:{" "}
+              Delivery:{" "}
               <strong className="text-foreground">{formatMoney(preview.delivery_charge)}</strong>{" "}
-              <span>({en.productDetail.deliveryReasons[preview.delivery_reason]})</span>
+              <span>({DELIVERY_REASONS[preview.delivery_reason]})</span>
             </span>
           ) : null}
         </div>
@@ -213,7 +218,7 @@ export function ProductPurchasePanel({
         disabled={!selectedVariant || !isAvailable || !hydrated}
         onClick={addToCart}
       >
-        {en.productDetail.addToCart}
+        Add to cart
       </Button>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
@@ -223,7 +228,7 @@ export function ProductPurchasePanel({
           disabled={!selectedVariant || !isAvailable || !hydrated}
           onClick={orderNow}
         >
-          {en.productDetail.orderNow}
+          Order now
         </Button>
       </div>
     </div>

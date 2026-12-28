@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/Components/ui/card";
-import { en } from "@/lib/i18n/en";
 
 interface CustomerRegisterComponentProps {
   nextPath?: string;
@@ -21,20 +20,22 @@ export function CustomerRegisterComponent({ nextPath }: CustomerRegisterComponen
       <Card className="p-2 shadow-sm">
         <CardHeader className="pb-2">
           <CardTitle className="text-xl">
-            <h1>{en.customerAuth.registerTitle}</h1>
+            <h1>Create your AetherTech account</h1>
           </CardTitle>
-          <CardDescription>{en.customerAuth.registerSubtitle}</CardDescription>
+          <CardDescription>
+            Faster repeat orders and your order history in one place.
+          </CardDescription>
         </CardHeader>
         <CardContent className="pt-2">
           <CustomerRegisterForm nextPath={nextPath} />
         </CardContent>
         <CardFooter className="justify-center border-t border-border pt-4 text-sm text-muted-foreground">
-          <span>{en.customerAuth.haveAccountPrompt}&nbsp;</span>
+          <span>Already have an account?&nbsp;</span>
           <Link
             href="/login"
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            {en.customerAuth.signInLink}
+            Sign in
           </Link>
         </CardFooter>
       </Card>

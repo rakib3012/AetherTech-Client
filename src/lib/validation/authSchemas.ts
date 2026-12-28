@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { en } from "@/lib/i18n/en";
-
 const BD_PHONE_PATTERN = /^01[3-9]\d{8}$/;
 
 export function sanitizeBdPhoneInput(raw: string): string {
@@ -41,32 +39,34 @@ export function isValidBdPhone(raw: string): boolean {
 }
 
 export const adminLoginSchema = z.object({
-  email: z.string().trim().email(en.errors.invalidEmail),
-  password: z.string().min(1, en.errors.requiredPassword),
+  email: z.string().trim().email("Enter a valid email address."),
+  password: z.string().min(1, "Password is required."),
 });
 
 export type AdminLoginFormValues = z.infer<typeof adminLoginSchema>;
 
 export const customerLoginSchema = z.object({
-  identifier: z.string().trim().min(3, en.errors.invalidIdentifier),
-  password: z.string().min(1, en.errors.requiredPassword),
+  identifier: z.string().trim().min(3, "Enter your phone number or email address."),
+  password: z.string().min(1, "Password is required."),
 });
 
 export type CustomerLoginFormValues = z.infer<typeof customerLoginSchema>;
 
 export const customerRegisterSchema = z.object({
-  name: z.string().trim().min(2, en.errors.invalidName).max(120),
+  name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
   phone: z
     .string()
     .trim()
-    .refine(isValidBdPhone, { message: en.errors.invalidPhone }),
+    .refine(isValidBdPhone, {
+      message: "Enter a valid 11-digit Bangladesh phone number (01XXXXXXXXX).",
+    }),
   email: z
     .string()
     .trim()
     .refine((value) => value === "" || z.string().email().safeParse(value).success, {
-      message: en.errors.invalidEmail,
+      message: "Enter a valid email address.",
     }),
-  password: z.string().min(8, en.errors.invalidPassword).max(72),
+  password: z.string().min(8, "Password must be at least 8 characters.").max(72),
 });
 
 export type CustomerRegisterFormValues = z.infer<typeof customerRegisterSchema>;

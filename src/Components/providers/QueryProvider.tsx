@@ -13,7 +13,6 @@ import { toast, Toaster } from "sonner";
 import { ApiError } from "@/lib/api/client";
 import { adminAuthKeys } from "@/lib/hooks/api/adminAuth/keys";
 import { authKeys } from "@/lib/hooks/api/auth/keys";
-import { en } from "@/lib/i18n/en";
 
 function isPassiveAuthProbe(queryKey: readonly unknown[]): boolean {
   return (
@@ -45,7 +44,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
         typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
 
       if (error.status === 401) {
-        toast.error(error.detail || en.errors.sessionExpired);
+        toast.error(error.detail || "Session expired. Please sign in again.");
         if (isAdminPath && window.location.pathname !== "/admin/login") {
           router.replace("/admin/login?reason=expired");
         }
@@ -53,7 +52,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
       }
 
       if (error.status === 403) {
-        toast.error(error.detail || en.errors.forbidden);
+        toast.error(error.detail || "You do not have permission for this action.");
         if (isAdminPath && window.location.pathname !== "/admin/forbidden") {
           router.replace("/admin/forbidden");
         }

@@ -4,14 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { NAV_LINKS, isNavLinkActive } from "@/Components/HeaderComponents/navConfig";
-import { en } from "@/lib/i18n/en";
 import { cn } from "@/lib/utils";
 
 export function NavLinks() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={en.nav.menu} className="hidden items-center gap-1 md:flex">
+    <nav aria-label="Main menu" className="hidden items-center gap-1 md:flex">
       {NAV_LINKS.map((link) => {
         const active = isNavLinkActive(pathname, link.href);
 

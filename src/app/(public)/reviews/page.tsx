@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 
 import { ReviewsPageComponent } from "@/Components/CmsComponents/ReviewsPageComponent";
 import { getPublicReviews } from "@/lib/api/server/cms";
-import { en } from "@/lib/i18n/en";
 
 export const metadata: Metadata = {
-  title: en.reviews.metaTitle,
-  description: en.reviews.metaDescription,
+  title: "Customer Reviews",
+  description: "Read verified customer reviews for tech and electronics at AetherTech.",
   alternates: { canonical: "/reviews" },
   openGraph: {
-    title: en.reviews.metaTitle,
-    description: en.reviews.metaDescription,
+    title: "Customer Reviews",
+    description: "Read verified customer reviews for tech and electronics at AetherTech.",
     url: "/reviews",
   },
 };
