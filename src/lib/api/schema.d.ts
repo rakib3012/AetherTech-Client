@@ -1724,6 +1724,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/risk/blacklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Blacklist
+         * @description List paginated blacklisted phone numbers.
+         */
+        get: operations["list_blacklist_api_v1_admin_risk_blacklist_get"];
+        put?: never;
+        /**
+         * Add Blacklist
+         * @description Add or move a phone number to the blacklist.
+         */
+        post: operations["add_blacklist_api_v1_admin_risk_blacklist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/risk/blacklist/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Blacklist
+         * @description Remove a phone number from the blacklist.
+         */
+        delete: operations["remove_blacklist_api_v1_admin_risk_blacklist__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/risk/whitelist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Whitelist
+         * @description List paginated whitelisted phone numbers.
+         */
+        get: operations["list_whitelist_api_v1_admin_risk_whitelist_get"];
+        put?: never;
+        /**
+         * Add Whitelist
+         * @description Add or move a phone number to the whitelist.
+         */
+        post: operations["add_whitelist_api_v1_admin_risk_whitelist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/risk/whitelist/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Whitelist
+         * @description Remove a phone number from the whitelist.
+         */
+        delete: operations["remove_whitelist_api_v1_admin_risk_whitelist__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/risk/blacklist-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Blacklist Suggestions
+         * @description List phones meeting the Fake-order threshold that are not yet blacklisted.
+         */
+        get: operations["list_blacklist_suggestions_api_v1_admin_risk_blacklist_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/risk/flagged-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flagged Orders
+         * @description List flagged orders (default High and Medium bands) with risk reasons.
+         */
+        get: operations["list_flagged_orders_api_v1_admin_risk_flagged_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/risk/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Risk Rules
+         * @description Return configurable PRD 6.5 risk weights and thresholds (Super Admin only).
+         */
+        get: operations["get_risk_rules_api_v1_admin_risk_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Risk Rules
+         * @description Partially update risk weights and thresholds (Super Admin only, audited).
+         */
+        patch: operations["update_risk_rules_api_v1_admin_risk_rules_patch"];
+        trace?: never;
+    };
     "/api/v1/admin/coupons": {
         parameters: {
             query?: never;
@@ -3010,6 +3162,85 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
+        /**
+         * BlacklistEntryCreateRequest
+         * @description Payload to add or move a phone number to the blacklist or whitelist.
+         */
+        BlacklistEntryCreateRequest: {
+            /** Phone */
+            phone: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * BlacklistEntryResponse
+         * @description Serialized blacklist or whitelist entry.
+         */
+        BlacklistEntryResponse: {
+            /** Id */
+            id: number;
+            /** Phone */
+            phone: string;
+            /** Is Whitelisted */
+            is_whitelisted: boolean;
+            /** Reason */
+            reason: string;
+            /** Added By */
+            added_by: number | null;
+            /** Added By Name */
+            added_by_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * BlacklistListResponse
+         * @description Paginated blacklist or whitelist response.
+         */
+        BlacklistListResponse: {
+            /** Items */
+            items: components["schemas"]["BlacklistEntryResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * BlacklistSuggestionItem
+         * @description Phone suggested for blacklisting based on repeated Fake orders.
+         */
+        BlacklistSuggestionItem: {
+            /** Phone */
+            phone: string;
+            /** Latest Name */
+            latest_name: string;
+            /** Fake Count */
+            fake_count: number;
+            /**
+             * Last Fake At
+             * Format: date-time
+             */
+            last_fake_at: string;
+        };
+        /**
+         * BlacklistSuggestionListResponse
+         * @description List of phones meeting or exceeding the Fake-order blacklist suggestion threshold.
+         */
+        BlacklistSuggestionListResponse: {
+            /** Items */
+            items: components["schemas"]["BlacklistSuggestionItem"][];
+            /** Threshold */
+            threshold: number;
+        };
         /** Body_upload_product_image_api_v1_admin_products__product_id__images_post */
         Body_upload_product_image_api_v1_admin_products__product_id__images_post: {
             /** File */
@@ -4043,6 +4274,64 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
+        /**
+         * FlaggedOrderItem
+         * @description Flagged order summary with stored risk score, band, and reasons.
+         */
+        FlaggedOrderItem: {
+            /** Order Id */
+            order_id: number;
+            /** Order Number */
+            order_number: string;
+            /** Status */
+            status: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Phone */
+            phone: string;
+            /** Total */
+            total: string;
+            /** Score */
+            score: number;
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "Low" | "Medium" | "High";
+            /** Reasons */
+            reasons: components["schemas"]["FlaggedOrderReasonItem"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * FlaggedOrderListResponse
+         * @description Paginated list of flagged orders for the Risk Center.
+         */
+        FlaggedOrderListResponse: {
+            /** Items */
+            items: components["schemas"]["FlaggedOrderItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * FlaggedOrderReasonItem
+         * @description Single readable risk reason attached to a flagged order.
+         */
+        FlaggedOrderReasonItem: {
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+            /** Points */
+            points: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -5016,6 +5305,118 @@ export interface components {
             order_id?: number | null;
             /** Is Active */
             is_active?: boolean | null;
+        };
+        /**
+         * RiskRulesResponse
+         * @description Configurable PRD 6.5 risk weights, band thresholds, and suggestion threshold.
+         */
+        RiskRulesResponse: {
+            /** Base Score */
+            base_score: number;
+            /** Delivered Order Delta */
+            delivered_order_delta: number;
+            /** Delivered Floor */
+            delivered_floor: number;
+            /** Returned Or Fake Delta */
+            returned_or_fake_delta: number;
+            /** Returned Or Fake Cap */
+            returned_or_fake_cap: number;
+            /** New Customer High Value Points */
+            new_customer_high_value_points: number;
+            /** Phone Multi Address Threshold */
+            phone_multi_address_threshold: number;
+            /** Phone Multi Address Points */
+            phone_multi_address_points: number;
+            /** Address Multi Phone Threshold */
+            address_multi_phone_threshold: number;
+            /** Address Multi Phone Points */
+            address_multi_phone_points: number;
+            /** District Mismatch Points */
+            district_mismatch_points: number;
+            /** Quantity Limit */
+            quantity_limit: number;
+            /** High Quantity Points */
+            high_quantity_points: number;
+            /** Late Night Min Items */
+            late_night_min_items: number;
+            /** Late Night Points */
+            late_night_points: number;
+            /** Ip Multi Phone Threshold */
+            ip_multi_phone_threshold: number;
+            /** Ip Multi Phone Points */
+            ip_multi_phone_points: number;
+            /** External Ratio Threshold */
+            external_ratio_threshold: string;
+            /** Low External Ratio Points */
+            low_external_ratio_points: number;
+            /** Strict Mode */
+            strict_mode: boolean;
+            /** Strict Mode No Record Points */
+            strict_mode_no_record_points: number;
+            /** Duplicate Override Points */
+            duplicate_override_points: number;
+            /** Low Band Max */
+            low_band_max: number;
+            /** Medium Band Max */
+            medium_band_max: number;
+            /** Fake Blacklist Threshold */
+            fake_blacklist_threshold: number;
+        };
+        /**
+         * RiskRulesUpdateRequest
+         * @description Partial update payload for configurable PRD 6.5 risk rules (Super Admin only).
+         */
+        RiskRulesUpdateRequest: {
+            /** Base Score */
+            base_score?: number | null;
+            /** Delivered Order Delta */
+            delivered_order_delta?: number | null;
+            /** Delivered Floor */
+            delivered_floor?: number | null;
+            /** Returned Or Fake Delta */
+            returned_or_fake_delta?: number | null;
+            /** Returned Or Fake Cap */
+            returned_or_fake_cap?: number | null;
+            /** New Customer High Value Points */
+            new_customer_high_value_points?: number | null;
+            /** Phone Multi Address Threshold */
+            phone_multi_address_threshold?: number | null;
+            /** Phone Multi Address Points */
+            phone_multi_address_points?: number | null;
+            /** Address Multi Phone Threshold */
+            address_multi_phone_threshold?: number | null;
+            /** Address Multi Phone Points */
+            address_multi_phone_points?: number | null;
+            /** District Mismatch Points */
+            district_mismatch_points?: number | null;
+            /** Quantity Limit */
+            quantity_limit?: number | null;
+            /** High Quantity Points */
+            high_quantity_points?: number | null;
+            /** Late Night Min Items */
+            late_night_min_items?: number | null;
+            /** Late Night Points */
+            late_night_points?: number | null;
+            /** Ip Multi Phone Threshold */
+            ip_multi_phone_threshold?: number | null;
+            /** Ip Multi Phone Points */
+            ip_multi_phone_points?: number | null;
+            /** External Ratio Threshold */
+            external_ratio_threshold?: number | string | null;
+            /** Low External Ratio Points */
+            low_external_ratio_points?: number | null;
+            /** Strict Mode */
+            strict_mode?: boolean | null;
+            /** Strict Mode No Record Points */
+            strict_mode_no_record_points?: number | null;
+            /** Duplicate Override Points */
+            duplicate_override_points?: number | null;
+            /** Low Band Max */
+            low_band_max?: number | null;
+            /** Medium Band Max */
+            medium_band_max?: number | null;
+            /** Fake Blacklist Threshold */
+            fake_blacklist_threshold?: number | null;
         };
         /**
          * SkuConsistencyIssue
@@ -8707,6 +9108,313 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_blacklist_api_v1_admin_risk_blacklist_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlacklistListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_blacklist_api_v1_admin_risk_blacklist_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlacklistEntryCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlacklistEntryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_blacklist_api_v1_admin_risk_blacklist__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_whitelist_api_v1_admin_risk_whitelist_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlacklistListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_whitelist_api_v1_admin_risk_whitelist_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlacklistEntryCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlacklistEntryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_whitelist_api_v1_admin_risk_whitelist__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_blacklist_suggestions_api_v1_admin_risk_blacklist_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlacklistSuggestionListResponse"];
+                };
+            };
+        };
+    };
+    list_flagged_orders_api_v1_admin_risk_flagged_orders_get: {
+        parameters: {
+            query?: {
+                band?: ("Low" | "Medium" | "High") | null;
+                page?: number;
+                page_size?: number;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlaggedOrderListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_risk_rules_api_v1_admin_risk_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskRulesResponse"];
+                };
+            };
+        };
+    };
+    update_risk_rules_api_v1_admin_risk_rules_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiskRulesUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskRulesResponse"];
                 };
             };
             /** @description Validation Error */

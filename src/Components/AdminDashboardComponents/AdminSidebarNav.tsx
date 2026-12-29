@@ -9,7 +9,7 @@ import {
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ShieldAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -23,7 +23,8 @@ interface AdminSidebarNavProps {
 interface SidebarNavItem {
   href: string;
   label: string;
-  icon: IconSvgElement;
+  icon?: IconSvgElement;
+  lucideIcon?: LucideIcon;
   visible: boolean;
 }
 
@@ -72,6 +73,11 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
     permissions.includes("user:manage_admins") ||
     permissions.includes("account:change_own_password");
 
+  const canAccessRiskCenter =
+    permissions.includes("customer:block") ||
+    permissions.includes("settings:manage") ||
+    permissions.includes("order:view");
+
   const primaryItems: SidebarNavItem[] = [
     {
       href: "/admin",
@@ -84,6 +90,12 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
       label: "Orders",
       icon: ClipboardListIcon,
       visible: permissions.includes("order:view"),
+    },
+    {
+      href: "/admin/risk",
+      label: "Risk Center",
+      lucideIcon: ShieldAlert,
+      visible: canAccessRiskCenter,
     },
     {
       href: "/admin/products",
@@ -167,6 +179,7 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
 
   const renderNavLink = (item: SidebarNavItem) => {
     const active = isSidebarItemActive(pathname, item.href);
+    const LucideIconComponent = item.lucideIcon;
 
     return (
       <Link
@@ -180,7 +193,11 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
             : "font-medium text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
         )}
       >
-        <HugeiconsIcon icon={item.icon} size={18} />
+        {LucideIconComponent ? (
+          <LucideIconComponent aria-hidden="true" className="size-[18px] shrink-0" />
+        ) : item.icon ? (
+          <HugeiconsIcon icon={item.icon} size={18} />
+        ) : null}
         <span>{item.label}</span>
       </Link>
     );
