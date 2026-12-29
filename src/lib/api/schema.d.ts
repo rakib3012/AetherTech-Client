@@ -2525,6 +2525,10 @@ export interface components {
              * @default false
              */
             cancel_requested: boolean;
+            /** Risk Score */
+            risk_score?: number | null;
+            /** External Ratio */
+            external_ratio?: string | null;
             /**
              * Created At
              * Format: date-time

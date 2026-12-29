@@ -14,6 +14,16 @@ import { Card, CardContent, CardHeader } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+  getPaginationRange,
+} from "@/Components/ui/pagination";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -57,7 +67,33 @@ const STATUS_LABELS: Record<AdminOrderStatus, string> = {
   Fake: "Fake",
 };
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
+const PAGE_SIZE_ITEMS: Record<string, string> = {
+  "10": "10",
+  "20": "20",
+  "50": "50",
+  "100": "100",
+};
+
+function getRiskScoreBadgeClass(score: number): string {
+  if (score <= 30) {
+    return "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
+  }
+  if (score <= 65) {
+    return "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400";
+  }
+  return "border-destructive/30 bg-destructive/10 text-destructive";
+}
+
+function formatDeliveryRatio(value: string | null | undefined): string {
+  if (value == null) return "—";
+  const trimmed = value.trim();
+  if (!/^-?\d+(\.\d+)?$/.test(trimmed)) return "—";
+  const cleaned = trimmed
+    .replace(/(\.\d*?[1-9])0+$/, "$1")
+    .replace(/\.0+$/, "");
+  return `${cleaned}%`;
+}
 
 export function AdminOrdersComponent({
   permissions,
@@ -71,8 +107,11 @@ export function AdminOrdersComponent({
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [productIdInput, setProductIdInput] = useState("");
-  const [appliedProductId, setAppliedProductId] = useState<number | undefined>(undefined);
+  const [appliedProductId, setAppliedProductId] = useState<number | undefined>(
+    undefined,
+  );
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(20);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [showCustomForm, setShowCustomForm] = useState(false);
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
@@ -97,7 +136,7 @@ export function AdminOrdersComponent({
     search: debouncedSearch || undefined,
     product_id: appliedProductId,
     page,
-    page_size: PAGE_SIZE,
+    page_size: pageSize,
   };
 
   const orders = useAdminOrders(listParams, { enabled: canView });
@@ -106,7 +145,10 @@ export function AdminOrdersComponent({
 
   if (!canView) {
     return (
-      <section role="alert" className="rounded-lg border border-border bg-card p-6">
+      <section
+        role="alert"
+        className="rounded-lg border border-border bg-card p-6"
+      >
         <h1 className="text-xl font-semibold">Orders</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           You do not have permission to view orders.
@@ -121,14 +163,19 @@ export function AdminOrdersComponent({
 
   if (orders.isError || !orders.data) {
     return (
-      <section role="alert" className="space-y-4 rounded-lg border border-destructive/30 p-6">
+      <section
+        role="alert"
+        className="space-y-4 rounded-lg border border-destructive/30 p-6"
+      >
         <h1 className="text-xl font-semibold">
           Orders could not be loaded. Please try again.
         </h1>
         <p className="text-sm text-muted-foreground">Please try again.</p>
         <Button
           variant="outline"
-          onClick={() => void queryClient.invalidateQueries({ queryKey: ["admin-orders"] })}
+          onClick={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin-orders"] })
+          }
         >
           Try again
         </Button>
@@ -138,8 +185,13 @@ export function AdminOrdersComponent({
 
   const data = orders.data;
   const totalPages = Math.max(1, Math.ceil(data.total / data.page_size));
+  const rangeStart =
+    data.total === 0 ? 0 : (data.page - 1) * data.page_size + 1;
+  const rangeEnd = Math.min(data.page * data.page_size, data.total);
+  const paginationRange = getPaginationRange(data.page, totalPages);
   const allPageSelected =
-    data.items.length > 0 && data.items.every((item) => selectedIds.has(item.id));
+    data.items.length > 0 &&
+    data.items.every((item) => selectedIds.has(item.id));
 
   const clearSelectionAndResetPage = () => {
     setSelectedIds(new Set());
@@ -164,7 +216,9 @@ export function AdminOrdersComponent({
   };
 
   const triggerDownload = (csv: string) => {
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(
+      new Blob([csv], { type: "text/csv;charset=utf-8" }),
+    );
     const link = document.createElement("a");
     link.href = url;
     link.download = "orders-export.csv";
@@ -184,11 +238,16 @@ export function AdminOrdersComponent({
     try {
       triggerDownload(await exportCsv.mutateAsync(params));
     } catch (error) {
-      setActionError(error instanceof ApiError ? error.detail : "Could not export orders.");
+      setActionError(
+        error instanceof ApiError ? error.detail : "Could not export orders.",
+      );
     }
   };
 
-  const handleInlineStatusChange = async (orderId: number, target: AdminOrderStatus) => {
+  const handleInlineStatusChange = async (
+    orderId: number,
+    target: AdminOrderStatus,
+  ) => {
     if (!target) return;
     setActionError(null);
     setStatusNotice(null);
@@ -208,7 +267,9 @@ export function AdminOrdersComponent({
       }
     } catch (error) {
       setActionError(
-        error instanceof ApiError ? error.detail : "Could not change the order status.",
+        error instanceof ApiError
+          ? error.detail
+          : "Could not change the order status.",
       );
     } finally {
       setUpdatingOrderId(null);
@@ -243,7 +304,9 @@ export function AdminOrdersComponent({
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Orders</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Orders
+          </h1>
           <p className="text-sm text-muted-foreground">
             View, confirm, hold, cancel, export and print orders by store rules.
           </p>
@@ -282,7 +345,11 @@ export function AdminOrdersComponent({
         />
       ) : null}
 
-      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Order status">
+      <div
+        className="flex gap-2 overflow-x-auto pb-1"
+        role="tablist"
+        aria-label="Order status"
+      >
         {(["all", ...ORDER_STATUSES] as const).map((status) => {
           const isActive = activeStatus === status;
           return (
@@ -310,12 +377,18 @@ export function AdminOrdersComponent({
       </div>
 
       {actionError ? (
-        <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+        >
           {actionError}
         </p>
       ) : null}
       {statusNotice ? (
-        <p role="status" className="rounded-md border border-border bg-muted/50 p-3 text-sm">
+        <p
+          role="status"
+          className="rounded-md border border-border bg-muted/50 p-3 text-sm"
+        >
           {statusNotice}
         </p>
       ) : null}
@@ -341,7 +414,9 @@ export function AdminOrdersComponent({
                   type="number"
                   min={1}
                   value={productIdInput}
-                  onChange={(event) => setProductIdInput(event.currentTarget.value)}
+                  onChange={(event) =>
+                    setProductIdInput(event.currentTarget.value)
+                  }
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();
@@ -350,7 +425,11 @@ export function AdminOrdersComponent({
                   }}
                   placeholder="Product ID"
                 />
-                <Button type="button" variant="outline" onClick={handleApplyProductFilter}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleApplyProductFilter}
+                >
                   Apply
                 </Button>
               </div>
@@ -377,10 +456,52 @@ export function AdminOrdersComponent({
                 Clear filters
               </Button>
             ) : null}
-            <span className="text-sm text-muted-foreground">{data.total} orders</span>
           </div>
         </CardHeader>
         <CardContent>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {data.total === 0
+                ? "0 orders"
+                : `Showing ${rangeStart}–${rangeEnd} of ${data.total} orders`}
+            </p>
+            <div className="flex items-center gap-2">
+              <Label
+                htmlFor="orders-page-size"
+                className="text-sm font-normal text-muted-foreground"
+              >
+                Rows per page
+              </Label>
+              <Select
+                value={String(pageSize)}
+                items={PAGE_SIZE_ITEMS}
+                onValueChange={(value) => {
+                  if (!value) return;
+                  const nextSize = Number(value);
+                  if (Number.isInteger(nextSize) && nextSize > 0) {
+                    setPageSize(nextSize);
+                    setPage(1);
+                    setSelectedIds(new Set());
+                  }
+                }}
+              >
+                <SelectTrigger
+                  id="orders-page-size"
+                  aria-label="Rows per page"
+                  className="h-8 w-20 px-2.5 text-sm"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end">
+                  {PAGE_SIZE_OPTIONS.map((option) => (
+                    <SelectItem key={option} value={String(option)}>
+                      {option}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
           {data.items.length === 0 ? (
             <p className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
               No orders match the current filters.
@@ -388,7 +509,7 @@ export function AdminOrdersComponent({
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[980px] text-left text-sm">
+                <table className="w-full min-w-[1080px] text-left text-sm">
                   <thead className="border-b border-border text-muted-foreground">
                     <tr>
                       <th scope="col" className="w-10 px-3 py-3">
@@ -414,6 +535,9 @@ export function AdminOrdersComponent({
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
                         Total
+                      </th>
+                      <th scope="col" className="px-3 py-3 font-medium">
+                        Risk Score
                       </th>
                       <th scope="col" className="px-3 py-3 font-medium">
                         Status
@@ -455,21 +579,45 @@ export function AdminOrdersComponent({
                           </td>
                           <td className="px-3 py-4">
                             <p className="font-medium">{item.name}</p>
-                            <p className="mt-1 text-xs text-muted-foreground">{item.phone}</p>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {item.phone}
+                            </p>
                           </td>
                           <td className="px-3 py-4">
                             <p>{item.district}</p>
-                            <p className="text-xs text-muted-foreground">{item.thana}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {item.thana}
+                            </p>
                           </td>
                           <td className="px-3 py-4">{item.item_count}</td>
-                          <td className="px-3 py-4 font-medium">{formatBdt(item.total)}</td>
+                          <td className="px-3 py-4 font-medium">
+                            {formatBdt(item.total)}
+                          </td>
+                          <td className="px-3 py-4">
+                            {item.risk_score != null ? (
+                              <span
+                                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${getRiskScoreBadgeClass(item.risk_score)}`}
+                              >
+                                {item.risk_score}%
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                —
+                              </span>
+                            )}
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                              Ratio: {formatDeliveryRatio(item.external_ratio)}
+                            </p>
+                          </td>
                           <td className="px-3 py-4">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <AdminOrderStatusBadge status={item.status} />
                               {item.cancel_requested &&
                               item.status !== "Cancelled" &&
                               item.status !== "Fake" ? (
-                                <Badge variant="destructive">Cancel requested</Badge>
+                                <Badge variant="destructive">
+                                  Cancel requested
+                                </Badge>
                               ) : null}
                             </div>
                             {transitions.length > 0 ? (
@@ -492,7 +640,9 @@ export function AdminOrdersComponent({
                                 >
                                   <SelectValue
                                     placeholder={
-                                      isUpdating ? "Updating..." : "Change status"
+                                      isUpdating
+                                        ? "Updating..."
+                                        : "Change status"
                                     }
                                   />
                                 </SelectTrigger>
@@ -509,7 +659,10 @@ export function AdminOrdersComponent({
                           <td className="px-3 py-4">
                             <Link
                               href={`/admin/orders/${item.id}`}
-                              className={buttonVariants({ variant: "outline", size: "sm" })}
+                              className={buttonVariants({
+                                variant: "outline",
+                                size: "sm",
+                              })}
                             >
                               View
                             </Link>
@@ -524,32 +677,53 @@ export function AdminOrdersComponent({
                 <p className="text-sm text-muted-foreground">
                   Page {data.page} of {totalPages}
                 </p>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={page <= 1}
-                    onClick={() => {
-                      setPage((current) => current - 1);
-                      setSelectedIds(new Set());
-                    }}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={page >= totalPages}
-                    onClick={() => {
-                      setPage((current) => current + 1);
-                      setSelectedIds(new Set());
-                    }}
-                  >
-                    Next
-                  </Button>
-                </div>
+                <Pagination className="mx-0 w-auto justify-end">
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        disabled={page <= 1}
+                        onClick={() => {
+                          setPage((current) => Math.max(1, current - 1));
+                          setSelectedIds(new Set());
+                        }}
+                      />
+                    </PaginationItem>
+                    {paginationRange.map((entry, index) => (
+                      <PaginationItem
+                        key={
+                          entry === "ellipsis"
+                            ? `ellipsis-${index}`
+                            : `page-${entry}`
+                        }
+                      >
+                        {entry === "ellipsis" ? (
+                          <PaginationEllipsis />
+                        ) : (
+                          <PaginationLink
+                            isActive={entry === data.page}
+                            onClick={() => {
+                              setPage(entry);
+                              setSelectedIds(new Set());
+                            }}
+                          >
+                            {entry}
+                          </PaginationLink>
+                        )}
+                      </PaginationItem>
+                    ))}
+                    <PaginationItem>
+                      <PaginationNext
+                        disabled={page >= totalPages}
+                        onClick={() => {
+                          setPage((current) =>
+                            Math.min(totalPages, current + 1),
+                          );
+                          setSelectedIds(new Set());
+                        }}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
               </div>
             </>
           )}
