@@ -28,9 +28,9 @@ export function ProductGrid({
 
   return (
     <ul className={gridClassName}>
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={product.id}>
-          <ProductCard product={product} />
+          <ProductCard product={product} priority={index === 0} />
         </li>
       ))}
     </ul>

@@ -13,7 +13,6 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useCustomerLogin } from "@/lib/hooks/api/auth/login";
-import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
 import {
   customerLoginSchema,
   getSafeCustomerRedirect,
@@ -26,7 +25,6 @@ interface CustomerLoginFormProps {
 
 export function CustomerLoginForm({ nextPath }: CustomerLoginFormProps) {
   const router = useRouter();
-  const isHydrated = useIsHydrated();
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: loginCustomer, isPending } = useCustomerLogin();
 
@@ -117,7 +115,7 @@ export function CustomerLoginForm({ nextPath }: CustomerLoginFormProps) {
       <Button
         type="submit"
         size="lg"
-        disabled={!isHydrated || isPending}
+        disabled={isPending}
         className="mt-1 w-full"
       >
         {isPending ? "Signing in..." : "Sign in"}

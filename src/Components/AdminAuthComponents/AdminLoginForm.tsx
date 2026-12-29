@@ -13,7 +13,6 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useAdminLogin } from "@/lib/hooks/api/adminAuth/login";
-import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
 import {
   adminLoginSchema,
   getSafeAdminRedirect,
@@ -27,11 +26,8 @@ interface AdminLoginFormProps {
 
 export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
   const router = useRouter();
-  const isHydrated = useIsHydrated();
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: loginAdmin, isPending } = useAdminLogin();
-
-  console.log("isHydrated>>>>", isHydrated);
 
   const {
     register,
@@ -144,7 +140,7 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
       <Button
         type="submit"
         size="lg"
-        disabled={!isHydrated || isPending}
+        disabled={isPending}
         className="mt-1 w-full"
       >
         {isPending ? "Signing in..." : "Sign in to admin"}

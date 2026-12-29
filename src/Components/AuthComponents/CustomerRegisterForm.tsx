@@ -13,7 +13,6 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { useCustomerRegister } from "@/lib/hooks/api/auth/register";
-import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
 import {
   customerRegisterSchema,
   getSafeCustomerRedirect,
@@ -27,7 +26,6 @@ interface CustomerRegisterFormProps {
 
 export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
   const router = useRouter();
-  const isHydrated = useIsHydrated();
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: registerCustomer, isPending } = useCustomerRegister();
 
@@ -164,7 +162,7 @@ export function CustomerRegisterForm({ nextPath }: CustomerRegisterFormProps) {
       <Button
         type="submit"
         size="lg"
-        disabled={!isHydrated || isPending}
+        disabled={isPending}
         className="mt-1 w-full"
       >
         {isPending ? "Creating account..." : "Create account"}

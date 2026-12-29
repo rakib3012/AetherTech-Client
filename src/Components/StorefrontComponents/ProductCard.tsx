@@ -43,7 +43,13 @@ function getStockStatus(product: ProductCardData): {
   };
 }
 
-export function ProductCard({ product }: { product: ProductCardData }) {
+export function ProductCard({
+  product,
+  priority = false,
+}: {
+  product: ProductCardData;
+  priority?: boolean;
+}) {
   const productHref = `/products/${encodeURIComponent(product.slug)}`;
   const stockStatus = getStockStatus(product);
   const imageUrl = resolveMediaUrl(product.primary_image_url);
@@ -61,6 +67,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               src={imageUrl}
               alt={product.name}
               fill
+              loading={priority ? "eager" : undefined}
               unoptimized={imageUrl.startsWith("/media/")}
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className="object-contain p-3 transition-transform duration-300 group-hover:scale-105"
