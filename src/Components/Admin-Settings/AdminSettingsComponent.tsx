@@ -45,6 +45,7 @@ function toFormValues(settings: AdminSettings): AdminSettingsFormValues {
     soft_lock_reserve_window_minutes: settings.soft_lock_reserve_window_minutes,
     soft_lock_low_stock_threshold: settings.soft_lock_low_stock_threshold,
     duplicate_order_window_hours: settings.duplicate_order_window_hours,
+    auto_confirm_low_risk: settings.auto_confirm_low_risk,
   };
 }
 
@@ -78,6 +79,7 @@ function AdminSettingsForm({
       soft_lock_reserve_window_minutes: values.soft_lock_reserve_window_minutes,
       soft_lock_low_stock_threshold: values.soft_lock_low_stock_threshold,
       duplicate_order_window_hours: values.duplicate_order_window_hours,
+      auto_confirm_low_risk: values.auto_confirm_low_risk,
     };
 
     if (values.delivery_rate_dhaka.trim() !== "") {
@@ -107,6 +109,7 @@ function AdminSettingsForm({
           "soft_lock_reserve_window_minutes",
           "soft_lock_low_stock_threshold",
           "duplicate_order_window_hours",
+          "auto_confirm_low_risk",
         ]);
         for (const [field, message] of Object.entries(error.fieldErrors)) {
           if (knownFields.has(field as keyof AdminSettingsFormValues)) {
@@ -347,80 +350,99 @@ function AdminSettingsForm({
             <h2>Soft Stock Lock & Duplicate Window</h2>
           </CardTitle>
           <CardDescription>
-            Control stock reservation windows and duplicate order detection.
+            Control stock reservation windows, duplicate order detection, and auto-confirmation rules.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="soft_lock_reserve_window_minutes">
-              Soft lock reserve window (minutes)
-            </Label>
-            <Input
-              id="soft_lock_reserve_window_minutes"
-              type="number"
-              min={1}
-              max={1440}
-              aria-invalid={Boolean(errors.soft_lock_reserve_window_minutes)}
-              {...register("soft_lock_reserve_window_minutes", {
-                valueAsNumber: true,
-              })}
-            />
-            <p className="text-xs text-muted-foreground">
-              Allowed range: 1 to 1440 minutes.
-            </p>
-            {errors.soft_lock_reserve_window_minutes ? (
-              <p className="text-xs text-destructive">
-                {errors.soft_lock_reserve_window_minutes.message}
+        <CardContent className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="soft_lock_reserve_window_minutes">
+                Soft lock reserve window (minutes)
+              </Label>
+              <Input
+                id="soft_lock_reserve_window_minutes"
+                type="number"
+                min={1}
+                max={1440}
+                aria-invalid={Boolean(errors.soft_lock_reserve_window_minutes)}
+                {...register("soft_lock_reserve_window_minutes", {
+                  valueAsNumber: true,
+                })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Allowed range: 1 to 1440 minutes.
               </p>
-            ) : null}
+              {errors.soft_lock_reserve_window_minutes ? (
+                <p className="text-xs text-destructive">
+                  {errors.soft_lock_reserve_window_minutes.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="soft_lock_low_stock_threshold">
+                Soft stock reserve threshold
+              </Label>
+              <Input
+                id="soft_lock_low_stock_threshold"
+                type="number"
+                min={0}
+                max={1000}
+                aria-invalid={Boolean(errors.soft_lock_low_stock_threshold)}
+                {...register("soft_lock_low_stock_threshold", {
+                  valueAsNumber: true,
+                })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Allowed range: 0 to 1000 units.
+              </p>
+              {errors.soft_lock_low_stock_threshold ? (
+                <p className="text-xs text-destructive">
+                  {errors.soft_lock_low_stock_threshold.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="duplicate_order_window_hours">
+                Duplicate order window (hours)
+              </Label>
+              <Input
+                id="duplicate_order_window_hours"
+                type="number"
+                min={1}
+                max={720}
+                aria-invalid={Boolean(errors.duplicate_order_window_hours)}
+                {...register("duplicate_order_window_hours", {
+                  valueAsNumber: true,
+                })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Allowed range: 1 to 720 hours.
+              </p>
+              {errors.duplicate_order_window_hours ? (
+                <p className="text-xs text-destructive">
+                  {errors.duplicate_order_window_hours.message}
+                </p>
+              ) : null}
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="soft_lock_low_stock_threshold">
-              Soft stock reserve threshold
-            </Label>
-            <Input
-              id="soft_lock_low_stock_threshold"
-              type="number"
-              min={0}
-              max={1000}
-              aria-invalid={Boolean(errors.soft_lock_low_stock_threshold)}
-              {...register("soft_lock_low_stock_threshold", {
-                valueAsNumber: true,
-              })}
-            />
-            <p className="text-xs text-muted-foreground">
-              Allowed range: 0 to 1000 units.
+          <div className="space-y-1.5 border-t border-border pt-4">
+            <div className="flex items-center gap-2.5">
+              <input
+                id="auto_confirm_low_risk"
+                type="checkbox"
+                className="h-4 w-4 rounded border-input accent-primary"
+                {...register("auto_confirm_low_risk")}
+              />
+              <Label htmlFor="auto_confirm_low_risk">
+                Auto-confirm Low-risk orders
+              </Label>
+            </div>
+            <p className="pl-6.5 text-xs text-muted-foreground">
+              Automatically confirm new orders in the Low risk band (0–30) and deduct stock immediately. Orders of ৳10,000 or more are never Low risk.
             </p>
-            {errors.soft_lock_low_stock_threshold ? (
-              <p className="text-xs text-destructive">
-                {errors.soft_lock_low_stock_threshold.message}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="duplicate_order_window_hours">
-              Duplicate order window (hours)
-            </Label>
-            <Input
-              id="duplicate_order_window_hours"
-              type="number"
-              min={1}
-              max={720}
-              aria-invalid={Boolean(errors.duplicate_order_window_hours)}
-              {...register("duplicate_order_window_hours", {
-                valueAsNumber: true,
-              })}
-            />
-            <p className="text-xs text-muted-foreground">
-              Allowed range: 1 to 720 hours.
-            </p>
-            {errors.duplicate_order_window_hours ? (
-              <p className="text-xs text-destructive">
-                {errors.duplicate_order_window_hours.message}
-              </p>
-            ) : null}
           </div>
         </CardContent>
       </Card>

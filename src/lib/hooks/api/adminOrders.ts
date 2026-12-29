@@ -10,6 +10,8 @@ import {
 
 import { apiFetch, type ApiError, type QueryParamValue } from "@/lib/api/client";
 import type {
+  AdminOrderCallLog,
+  AdminOrderCallLogCreatePayload,
   AdminOrderCustomCreatePayload,
   AdminOrderDetail,
   AdminOrderEditPayload,
@@ -28,6 +30,13 @@ const adminOrdersKey = ["admin-orders"] as const;
 const listKey = (params: AdminOrderListParams) => [...adminOrdersKey, "list", params] as const;
 const detailKey = (orderId: number) => [...adminOrdersKey, "detail", orderId] as const;
 const pickerProductKey = (slug: string) => [...adminOrdersKey, "picker-product", slug] as const;
+
+export const adminOrderKeys = {
+  all: adminOrdersKey,
+  lists: () => [...adminOrdersKey, "list"] as const,
+  list: listKey,
+  detail: detailKey,
+};
 
 async function fetchAdminOrders(params: AdminOrderListParams): Promise<AdminOrderListResponse> {
   return apiFetch<AdminOrderListResponse>("/api/v1/admin/orders", {
@@ -197,6 +206,39 @@ export function useAddAdminOrderNote(
     mutationFn: addNote,
     onSuccess: async (data, variables, onMutateResult, context) => {
       queryClient.setQueryData(detailKey(variables.orderId), data);
+      await options?.onSuccess?.(data, variables, onMutateResult, context);
+    },
+  });
+}
+
+async function addCallLog(
+  orderId: number,
+  payload: AdminOrderCallLogCreatePayload,
+): Promise<AdminOrderCallLog> {
+  return apiFetch<AdminOrderCallLog>(`/api/v1/admin/orders/${orderId}/call-logs`, {
+    method: "POST",
+    scope: "admin",
+    body: payload,
+  });
+}
+
+export function useAddAdminOrderCallLog(
+  orderId: number,
+  options?: Omit<
+    UseMutationOptions<AdminOrderCallLog, ApiError, AdminOrderCallLogCreatePayload>,
+    "mutationKey" | "mutationFn"
+  >,
+) {
+  const queryClient = useQueryClient();
+  return useMutation<AdminOrderCallLog, ApiError, AdminOrderCallLogCreatePayload>({
+    ...options,
+    mutationKey: [...adminOrdersKey, "call-log", orderId],
+    mutationFn: (payload) => addCallLog(orderId, payload),
+    onSuccess: async (data, variables, onMutateResult, context) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: adminOrderKeys.detail(orderId) }),
+        queryClient.invalidateQueries({ queryKey: adminOrderKeys.lists() }),
+      ]);
       await options?.onSuccess?.(data, variables, onMutateResult, context);
     },
   });

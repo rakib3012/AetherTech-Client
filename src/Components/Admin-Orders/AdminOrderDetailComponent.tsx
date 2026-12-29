@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { AdminOrderCallLogSection } from "@/Components/Admin-Orders/AdminOrderCallLogSection";
 import { AdminOrderEditForm } from "@/Components/Admin-Orders/AdminOrderEditForm";
 import { AdminOrderInvoice } from "@/Components/Admin-Orders/AdminOrderInvoice";
 import { AdminOrderNotesSection } from "@/Components/Admin-Orders/AdminOrderNotesSection";
@@ -12,6 +13,7 @@ import { AdminOrderReturnSection } from "@/Components/Admin-Orders/AdminOrderRet
 import { AdminOrderStatusActions } from "@/Components/Admin-Orders/AdminOrderStatusActions";
 import { AdminOrderStatusBadge } from "@/Components/Admin-Orders/AdminOrderStatusBadge";
 import { AdminOrderDetailSkeleton } from "@/Components/Admin-Orders/AdminOrdersSkeleton";
+import { Badge } from "@/Components/ui/badge";
 import { Button, buttonVariants } from "@/Components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
 import { ApiError } from "@/lib/api/client";
@@ -28,6 +30,12 @@ const DELIVERY_REASON_LABELS = {
   zone_rate: "Zone rate",
   product_rate: "Product rate",
   free: "Free delivery",
+} as const;
+
+const TIMELINE_EVENT_BADGES = {
+  status_change: { label: "Status", variant: "secondary" },
+  note: { label: "Note", variant: "outline" },
+  call_log: { label: "Call", variant: "default" },
 } as const;
 
 interface AdminOrderDetailComponentProps {
@@ -68,6 +76,7 @@ export function AdminOrderDetailComponent({
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const canView = permissions.includes("order:view");
+  const canUpdateStatus = permissions.includes("order:update_status");
   const canEdit = permissions.includes("order:edit");
   const canRecordReturn = permissions.includes("order:record_return");
   const canApproveRestock = permissions.includes("inventory:approve_restock");
@@ -367,6 +376,13 @@ export function AdminOrderDetailComponent({
 
           <AdminOrderStatusActions order={order} />
 
+          <AdminOrderCallLogSection
+            orderId={order.id}
+            callLogs={order.call_logs ?? []}
+            canLogCall={canUpdateStatus}
+            requiresCallLog={order.confirm_requires_call_log}
+          />
+
           {canEdit ? (
             <AdminOrderEditForm
               key={`${order.id}-${order.updated_at}`}
@@ -438,26 +454,32 @@ export function AdminOrderDetailComponent({
             </CardHeader>
             <CardContent>
               {order.timeline.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No status history yet.</p>
+                <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
               ) : (
                 <ol className="space-y-4">
-                  {[...order.timeline].reverse().map((entry) => (
-                    <li key={entry.id} className="border-l-2 border-border pl-3 text-sm">
-                      <p className="font-medium">
-                        {entry.from_status
-                          ? `${entry.from_status} → ${entry.to_status}`
-                          : entry.to_status}
-                      </p>
-                      {entry.note ? (
-                        <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
-                          {entry.note}
+                  {[...order.timeline].reverse().map((entry) => {
+                    const badgeConfig = TIMELINE_EVENT_BADGES[entry.event_type];
+                    return (
+                      <li
+                        key={`${entry.event_type}-${entry.id}`}
+                        className="border-l-2 border-border pl-3 text-sm"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant={badgeConfig.variant}>{badgeConfig.label}</Badge>
+                          <p className="font-medium">{entry.summary}</p>
+                        </div>
+                        {entry.detail ? (
+                          <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
+                            {entry.detail}
+                          </p>
+                        ) : null}
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {entry.actor_name ?? entry.admin_name ?? "System"} ·{" "}
+                          {formatDhakaDateTime(entry.created_at)}
                         </p>
-                      ) : null}
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {entry.admin_name ?? "System"} · {formatDhakaDateTime(entry.created_at)}
-                      </p>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ol>
               )}
             </CardContent>

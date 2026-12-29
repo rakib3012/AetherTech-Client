@@ -19,6 +19,7 @@ const VALID_INPUT: AdminSettingsFormValues = {
   soft_lock_reserve_window_minutes: 30,
   soft_lock_low_stock_threshold: 5,
   duplicate_order_window_hours: 24,
+  auto_confirm_low_risk: false,
 };
 
 describe("adminSettingsFormSchema", () => {
@@ -119,5 +120,21 @@ describe("adminSettingsFormSchema", () => {
       announcement_bar_text: "a".repeat(301),
     });
     expect(result.success).toBe(false);
+  });
+
+  it("validates auto_confirm_low_risk as a boolean", () => {
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        auto_confirm_low_risk: true,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        auto_confirm_low_risk: "true",
+      }).success,
+    ).toBe(false);
   });
 });

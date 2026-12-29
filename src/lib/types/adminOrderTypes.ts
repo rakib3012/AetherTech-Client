@@ -6,7 +6,13 @@ export type AdminOrderListResponse = components["schemas"]["AdminOrderListRespon
 export type AdminOrderDetail = components["schemas"]["AdminOrderDetailResponse"];
 export type AdminOrderItem = components["schemas"]["AdminOrderItemResponse"];
 export type AdminOrderNote = components["schemas"]["AdminOrderNoteResponse"];
-export type AdminOrderTimelineEntry = components["schemas"]["AdminOrderTimelineEntry"];
+export type AdminOrderCallLog = components["schemas"]["AdminOrderCallLogResponse"];
+export type AdminOrderCallLogCreatePayload =
+  components["schemas"]["AdminOrderCallLogCreateRequest"];
+export type AdminOrderCallLogOutcome =
+  components["schemas"]["AdminOrderCallLogResponse"]["outcome"];
+export type AdminOrderTimelineEvent =
+  components["schemas"]["AdminOrderTimelineEventResponse"];
 export type AdminOrderReturn = components["schemas"]["AdminOrderReturnResponse"];
 
 export type AdminOrderListParams = NonNullable<

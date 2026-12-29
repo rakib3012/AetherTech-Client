@@ -28,7 +28,10 @@ export function AdminOrderStatusActions({ order }: { order: AdminOrderDetail }) 
       });
       setNote("");
       if (target === "Confirmed" && updated.status === "Hold") {
-        const transitionNote = updated.timeline[updated.timeline.length - 1]?.note;
+        const latestStatusEvent = [...updated.timeline]
+          .reverse()
+          .find((entry) => entry.event_type === "status_change");
+        const transitionNote = latestStatusEvent?.detail ?? latestStatusEvent?.note;
         setNotice(
           transitionNote
             ? `Stock was not available, so the order stayed in Hold. ${transitionNote}`
@@ -71,13 +74,25 @@ export function AdminOrderStatusActions({ order }: { order: AdminOrderDetail }) 
                   key={target}
                   type="button"
                   variant={DESTRUCTIVE_TARGETS.includes(target) ? "destructive" : "outline"}
-                  disabled={updateStatus.isPending}
+                  disabled={
+                    updateStatus.isPending ||
+                    (target === "Confirmed" && order.confirm_requires_call_log)
+                  }
                   onClick={() => void handleTransition(target)}
                 >
                   {target}
                 </Button>
               ))}
             </div>
+            {order.confirm_requires_call_log ? (
+              <p
+                role="status"
+                className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200"
+              >
+                {order.confirm_blocked_reason ??
+                  "Log a confirmation call before confirming orders of ৳10,000 or more."}
+              </p>
+            ) : null}
           </>
         )}
         {updateStatus.isPending ? (

@@ -64,6 +64,7 @@ export const adminSettingsFormSchema = z.object({
     .int("Must be a whole number.")
     .min(1, "Must be at least 1 hour.")
     .max(720, "Must be 720 hours or fewer."),
+  auto_confirm_low_risk: z.boolean(),
 });
 
 export type AdminSettingsFormValues = z.infer<typeof adminSettingsFormSchema>;

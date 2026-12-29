@@ -1644,6 +1644,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{order_id}/call-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Order Call Log
+         * @description Log a confirmation call attempt against an order.
+         */
+        post: operations["add_order_call_log_api_v1_admin_orders__order_id__call_logs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{order_id}/returns": {
         parameters: {
             query?: never;
@@ -2096,6 +2116,50 @@ export interface components {
             password: string;
         };
         /**
+         * AdminOrderCallLogCreateRequest
+         * @description Record a staff confirmation call attempt against an order.
+         */
+        AdminOrderCallLogCreateRequest: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "confirmed" | "no_answer" | "unreachable" | "callback_requested" | "cancelled_by_customer" | "wrong_number";
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * AdminOrderCallLogResponse
+         * @description One immutable confirmation call log entry recorded by staff.
+         */
+        AdminOrderCallLogResponse: {
+            /** Id */
+            id: number;
+            /** Order Id */
+            order_id: number;
+            /** Admin Id */
+            admin_id: number;
+            /** Admin Name */
+            admin_name: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "confirmed" | "no_answer" | "unreachable" | "callback_requested" | "cancelled_by_customer" | "wrong_number";
+            /** Note */
+            note: string | null;
+            /**
+             * Called At
+             * Format: date-time
+             */
+            called_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
          * AdminOrderCustomCreateRequest
          * @description Staff-created COD order; totals are still computed by the server.
          */
@@ -2207,12 +2271,21 @@ export interface components {
             items: components["schemas"]["AdminOrderItemResponse"][];
             /** Notes */
             notes: components["schemas"]["AdminOrderNoteResponse"][];
+            /** Call Logs */
+            call_logs?: components["schemas"]["AdminOrderCallLogResponse"][];
             /** Timeline */
-            timeline: components["schemas"]["AdminOrderTimelineEntry"][];
+            timeline: components["schemas"]["AdminOrderTimelineEventResponse"][];
             /** Returns */
             returns: components["schemas"]["AdminOrderReturnResponse"][];
             /** Allowed Transitions */
             allowed_transitions: ("Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake")[];
+            /**
+             * Confirm Requires Call Log
+             * @default false
+             */
+            confirm_requires_call_log: boolean;
+            /** Confirm Blocked Reason */
+            confirm_blocked_reason?: string | null;
             /**
              * Cancel Requested
              * @default false
@@ -2238,6 +2311,10 @@ export interface components {
             address?: string | null;
             /** Note */
             note?: string | null;
+            /** Discount */
+            discount?: number | string | null;
+            /** Delivery Charge */
+            delivery_charge?: number | string | null;
         };
         /**
          * AdminOrderItemResponse
@@ -2432,27 +2509,40 @@ export interface components {
             note?: string | null;
         };
         /**
-         * AdminOrderTimelineEntry
-         * @description One status transition entry in the order timeline.
+         * AdminOrderTimelineEventResponse
+         * @description Unified chronological timeline event merging status changes, notes, and call logs.
          */
-        AdminOrderTimelineEntry: {
+        AdminOrderTimelineEventResponse: {
+            /**
+             * Event Type
+             * @enum {string}
+             */
+            event_type: "status_change" | "note" | "call_log";
             /** Id */
             id: number;
-            /** From Status */
-            from_status: string | null;
-            /** To Status */
-            to_status: string;
-            /** Admin Id */
-            admin_id: number | null;
-            /** Admin Name */
-            admin_name: string | null;
-            /** Note */
-            note: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Actor Name */
+            actor_name: string | null;
+            /** Summary */
+            summary: string;
+            /** Detail */
+            detail: string | null;
+            /** From Status */
+            from_status?: string | null;
+            /** To Status */
+            to_status?: string | null;
+            /** Outcome */
+            outcome?: string | null;
+            /** Admin Id */
+            admin_id?: number | null;
+            /** Admin Name */
+            admin_name?: string | null;
+            /** Note */
+            note?: string | null;
         };
         /**
          * AdminResetPasswordRequest
@@ -2516,7 +2606,7 @@ export interface components {
         };
         /**
          * AdminSettingsResponse
-         * @description Full M1 shop settings returned to Super Admin.
+         * @description Full shop settings returned to Super Admin.
          */
         AdminSettingsResponse: {
             /** Announcement Bar Enabled */
@@ -2545,6 +2635,11 @@ export interface components {
             soft_lock_low_stock_threshold: number;
             /** Duplicate Order Window Hours */
             duplicate_order_window_hours: number;
+            /**
+             * Auto Confirm Low Risk
+             * @default false
+             */
+            auto_confirm_low_risk: boolean;
         };
         /**
          * AdminSettingsUpdateRequest
@@ -2577,6 +2672,8 @@ export interface components {
             soft_lock_low_stock_threshold?: number | null;
             /** Duplicate Order Window Hours */
             duplicate_order_window_hours?: number | null;
+            /** Auto Confirm Low Risk */
+            auto_confirm_low_risk?: boolean | null;
         };
         /**
          * AdminUserCreateRequest
@@ -4175,9 +4272,9 @@ export interface components {
             order_number: string;
             /**
              * Status
-             * @constant
+             * @enum {string}
              */
-            status: "Pending";
+            status: "Pending" | "Confirmed" | "Hold";
             /** Subtotal */
             subtotal: string;
             /** Discount */
@@ -8464,6 +8561,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_order_call_log_api_v1_admin_orders__order_id__call_logs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderCallLogCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderCallLogResponse"];
                 };
             };
             /** @description Validation Error */
