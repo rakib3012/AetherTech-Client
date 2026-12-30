@@ -4,6 +4,7 @@ import {
   buildVariantLabel,
   buildWhatsAppUrl,
   canEditCustomerFields,
+  canTakeDuplicateQuickAction,
   formatBdt,
   formatDhakaDateTime,
   getAllowedTransitions,
@@ -97,5 +98,33 @@ describe("admin order presentation helpers", () => {
       "color: Black, Storage: 256GB · SKU-1",
     );
     expect(buildVariantLabel({}, "SKU-1")).toBe("SKU-1");
+  });
+
+  it("gates duplicate quick actions by status, duplicate link, and permission", () => {
+    expect(canTakeDuplicateQuickAction("Pending", 10, "AT-2026-00010", operatorPermissions)).toBe(
+      true,
+    );
+    expect(canTakeDuplicateQuickAction("Hold", 10, "AT-2026-00010", operatorPermissions)).toBe(
+      true,
+    );
+    expect(canTakeDuplicateQuickAction("Confirmed", 10, "AT-2026-00010", operatorPermissions)).toBe(
+      true,
+    );
+    expect(
+      canTakeDuplicateQuickAction("Sent to courier", 10, "AT-2026-00010", operatorPermissions),
+    ).toBe(false);
+    expect(canTakeDuplicateQuickAction("Cancelled", 10, "AT-2026-00010", operatorPermissions)).toBe(
+      false,
+    );
+    expect(canTakeDuplicateQuickAction("Pending", null, null, operatorPermissions)).toBe(false);
+    expect(canTakeDuplicateQuickAction("Pending", 10, "AT-2026-00010", ["order:view"])).toBe(
+      false,
+    );
+    expect(
+      canTakeDuplicateQuickAction("Pending", 10, "AT-2026-00010", ["order:update_status"]),
+    ).toBe(false);
+    expect(canTakeDuplicateQuickAction("Pending", 10, "AT-2026-00010", ["order:cancel"])).toBe(
+      false,
+    );
   });
 });

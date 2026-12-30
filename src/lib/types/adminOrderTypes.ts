@@ -19,6 +19,12 @@ export type AdminOrderRiskAssessmentResponse =
   components["schemas"]["AdminOrderRiskAssessmentResponse"];
 export type AdminOrderDeliveryTrustResponse =
   components["schemas"]["AdminOrderDeliveryTrustResponse"];
+export type AdminOrderLinkedDuplicateResponse =
+  components["schemas"]["AdminOrderLinkedDuplicateResponse"];
+export type AdminOrderDuplicateMergeRequest =
+  components["schemas"]["AdminOrderDuplicateMergeRequest"];
+export type AdminOrderDuplicateCancelRequest =
+  components["schemas"]["AdminOrderDuplicateCancelRequest"];
 
 export type AdminOrderListParams = NonNullable<
   paths["/api/v1/admin/orders"]["get"]["parameters"]["query"]

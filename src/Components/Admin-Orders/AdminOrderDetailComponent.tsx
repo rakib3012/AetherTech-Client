@@ -7,6 +7,10 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { AdminOrderCallLogSection } from "@/Components/Admin-Orders/AdminOrderCallLogSection";
 import { AdminOrderCourierCard } from "@/Components/Admin-Orders/AdminOrderCourierCard";
+import {
+  AdminOrderDuplicateActionModal,
+  type DuplicateActionTarget,
+} from "@/Components/Admin-Orders/AdminOrderDuplicateActionModal";
 import { AdminOrderEditForm } from "@/Components/Admin-Orders/AdminOrderEditForm";
 import { AdminOrderInvoice } from "@/Components/Admin-Orders/AdminOrderInvoice";
 import { AdminOrderNotesSection } from "@/Components/Admin-Orders/AdminOrderNotesSection";
@@ -23,6 +27,7 @@ import { useAdminOrderDetail, useDeleteAdminOrder } from "@/lib/hooks/api/adminO
 import {
   buildVariantLabel,
   buildWhatsAppUrl,
+  canTakeDuplicateQuickAction,
   formatBdt,
   formatDhakaDateTime,
 } from "@/lib/orders/adminOrderState";
@@ -76,6 +81,8 @@ export function AdminOrderDetailComponent({
   const queryClient = useQueryClient();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [duplicateAction, setDuplicateAction] =
+    useState<DuplicateActionTarget | null>(null);
 
   const canView = permissions.includes("order:view");
   const canUpdateStatus = permissions.includes("order:update_status");
@@ -132,6 +139,13 @@ export function AdminOrderDetailComponent({
   }
 
   const order = orderQuery.data;
+  const showDuplicateQuickActions = canTakeDuplicateQuickAction(
+    order.status,
+    order.duplicate_of_id,
+    order.duplicate_of_order_number,
+    permissions,
+  );
+  const linkedDuplicates = order.linked_duplicates ?? [];
 
   const handleDelete = async () => {
     setDeleteError(null);
@@ -215,6 +229,63 @@ export function AdminOrderDetailComponent({
           ) : null}
         </div>
       </div>
+
+      {showDuplicateQuickActions &&
+      order.duplicate_of_id != null &&
+      order.duplicate_of_order_number ? (
+        <div className="flex flex-col gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 print:hidden sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+              Duplicate quick actions
+            </p>
+            <p className="text-xs text-amber-900/80 dark:text-amber-200/80">
+              This order is flagged as a duplicate of{" "}
+              <Link
+                href={`/admin/orders/${order.duplicate_of_id}`}
+                className="font-mono font-medium underline underline-offset-2"
+              >
+                #{order.duplicate_of_order_number}
+              </Link>
+              .
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setDuplicateAction({
+                  orderId: order.id,
+                  orderNumber: order.order_number,
+                  targetOrderId: order.duplicate_of_id!,
+                  targetOrderNumber: order.duplicate_of_order_number!,
+                  mode: "merge",
+                })
+              }
+            >
+              Merge with #{order.duplicate_of_order_number}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={() =>
+                setDuplicateAction({
+                  orderId: order.id,
+                  orderNumber: order.order_number,
+                  targetOrderId: order.duplicate_of_id!,
+                  targetOrderNumber: order.duplicate_of_order_number!,
+                  mode: "cancel",
+                })
+              }
+            >
+              Cancel duplicate
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       {deleteError ? (
         <p
@@ -443,6 +514,42 @@ export function AdminOrderDetailComponent({
             deliveryTrust={order.delivery_trust}
           />
 
+          {linkedDuplicates.length > 0 ? (
+            <Card className="print:hidden">
+              <CardHeader>
+                <CardTitle className="text-lg">
+                  <h2>Linked duplicate orders</h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-3">
+                  {linkedDuplicates.map((dup) => (
+                    <li
+                      key={dup.id}
+                      className="flex flex-col gap-1.5 rounded-md border border-border p-3 text-sm"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Link
+                          href={`/admin/orders/${dup.id}`}
+                          className="font-mono font-semibold text-primary hover:underline"
+                        >
+                          {dup.order_number}
+                        </Link>
+                        <AdminOrderStatusBadge status={dup.status} />
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span className="font-medium text-foreground tabular-nums">
+                          {formatBdt(dup.total)}
+                        </span>
+                        <span>{formatDhakaDateTime(dup.created_at)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ) : null}
+
           <AdminOrderCourierCard order={order} canDispatch={canDispatch} />
 
           <Card className="print:hidden">
@@ -487,6 +594,11 @@ export function AdminOrderDetailComponent({
       </div>
 
       <AdminOrderInvoice order={order} />
+
+      <AdminOrderDuplicateActionModal
+        target={duplicateAction}
+        onClose={() => setDuplicateAction(null)}
+      />
     </section>
   );
 }

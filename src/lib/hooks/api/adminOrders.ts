@@ -9,11 +9,14 @@ import {
 } from "@tanstack/react-query";
 
 import { apiFetch, type ApiError, type QueryParamValue } from "@/lib/api/client";
+import { dashboardKeys } from "@/lib/hooks/api/dashboard/keys";
 import type {
   AdminOrderCallLog,
   AdminOrderCallLogCreatePayload,
   AdminOrderCustomCreatePayload,
   AdminOrderDetail,
+  AdminOrderDuplicateCancelRequest,
+  AdminOrderDuplicateMergeRequest,
   AdminOrderEditPayload,
   AdminOrderExportParams,
   AdminOrderListParams,
@@ -438,5 +441,108 @@ export function useAdminOrdersCsvExport(
     ...options,
     mutationKey: [...adminOrdersKey, "export"],
     mutationFn: exportOrders,
+  });
+}
+
+async function mergeDuplicateOrder({
+  orderId,
+  payload,
+}: {
+  orderId: number;
+  payload: AdminOrderDuplicateMergeRequest;
+}): Promise<AdminOrderDetail> {
+  return apiFetch<AdminOrderDetail>(`/api/v1/admin/orders/${orderId}/duplicate/merge`, {
+    method: "POST",
+    scope: "admin",
+    body: payload,
+  });
+}
+
+export function useMergeDuplicateOrder(
+  options?: Omit<
+    UseMutationOptions<
+      AdminOrderDetail,
+      ApiError,
+      { orderId: number; payload: AdminOrderDuplicateMergeRequest }
+    >,
+    "mutationKey" | "mutationFn"
+  >,
+) {
+  const queryClient = useQueryClient();
+  return useMutation<
+    AdminOrderDetail,
+    ApiError,
+    { orderId: number; payload: AdminOrderDuplicateMergeRequest }
+  >({
+    ...options,
+    mutationKey: [...adminOrdersKey, "duplicate-merge"],
+    mutationFn: mergeDuplicateOrder,
+    onSuccess: async (data, variables, onMutateResult, context) => {
+      queryClient.setQueryData(adminOrderKeys.detail(variables.orderId), data);
+      const targetOrderId = variables.payload.target_order_id ?? data.duplicate_of_id;
+      const invalidations = [
+        queryClient.invalidateQueries({ queryKey: adminOrderKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: adminOrderKeys.detail(variables.orderId) }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      ];
+      if (targetOrderId != null) {
+        invalidations.push(
+          queryClient.invalidateQueries({ queryKey: adminOrderKeys.detail(targetOrderId) }),
+        );
+      }
+      await Promise.all(invalidations);
+      await options?.onSuccess?.(data, variables, onMutateResult, context);
+    },
+  });
+}
+
+async function cancelDuplicateOrder({
+  orderId,
+  payload,
+}: {
+  orderId: number;
+  payload: AdminOrderDuplicateCancelRequest;
+}): Promise<AdminOrderDetail> {
+  return apiFetch<AdminOrderDetail>(`/api/v1/admin/orders/${orderId}/duplicate/cancel`, {
+    method: "POST",
+    scope: "admin",
+    body: payload,
+  });
+}
+
+export function useCancelDuplicateOrder(
+  options?: Omit<
+    UseMutationOptions<
+      AdminOrderDetail,
+      ApiError,
+      { orderId: number; payload: AdminOrderDuplicateCancelRequest }
+    >,
+    "mutationKey" | "mutationFn"
+  >,
+) {
+  const queryClient = useQueryClient();
+  return useMutation<
+    AdminOrderDetail,
+    ApiError,
+    { orderId: number; payload: AdminOrderDuplicateCancelRequest }
+  >({
+    ...options,
+    mutationKey: [...adminOrdersKey, "duplicate-cancel"],
+    mutationFn: cancelDuplicateOrder,
+    onSuccess: async (data, variables, onMutateResult, context) => {
+      queryClient.setQueryData(adminOrderKeys.detail(variables.orderId), data);
+      const invalidations = [
+        queryClient.invalidateQueries({ queryKey: adminOrderKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: adminOrderKeys.detail(variables.orderId) }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      ];
+      if (data.duplicate_of_id != null) {
+        invalidations.push(
+          queryClient.invalidateQueries({ queryKey: adminOrderKeys.detail(data.duplicate_of_id) }),
+        );
+      }
+      await Promise.all(invalidations);
+      await options?.onSuccess?.(data, variables, onMutateResult, context);
+    },
   });
 }

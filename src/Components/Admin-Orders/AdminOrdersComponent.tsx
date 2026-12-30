@@ -8,6 +8,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AdminIncompleteOrdersTab } from "@/Components/Admin-Orders/AdminIncompleteOrdersTab";
 import { AdminOrderCustomForm } from "@/Components/Admin-Orders/AdminOrderCustomForm";
 import {
+  AdminOrderDuplicateActionModal,
+  type DuplicateActionTarget,
+} from "@/Components/Admin-Orders/AdminOrderDuplicateActionModal";
+import {
   formatPercentRatio,
   getRiskBandBadgeClass,
 } from "@/Components/Admin-Orders/AdminOrderRiskAndTrustCards";
@@ -42,6 +46,7 @@ import {
   useUpdateAdminOrderStatus,
 } from "@/lib/hooks/api/adminOrders";
 import {
+  canTakeDuplicateQuickAction,
   formatBdt,
   formatDhakaDateTime,
   getAllowedTransitions,
@@ -102,6 +107,8 @@ export function AdminOrdersComponent({
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [duplicateAction, setDuplicateAction] =
+    useState<DuplicateActionTarget | null>(null);
 
   const canView = permissions.includes("order:view");
   const canExport = permissions.includes("order:export");
@@ -723,15 +730,63 @@ export function AdminOrdersComponent({
                             ) : null}
                           </td>
                           <td className="px-3 py-4">
-                            <Link
-                              href={`/admin/orders/${item.id}`}
-                              className={buttonVariants({
-                                variant: "outline",
-                                size: "sm",
-                              })}
-                            >
-                              View
-                            </Link>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Link
+                                href={`/admin/orders/${item.id}`}
+                                className={buttonVariants({
+                                  variant: "outline",
+                                  size: "sm",
+                                })}
+                              >
+                                View
+                              </Link>
+                              {canTakeDuplicateQuickAction(
+                                item.status,
+                                item.duplicate_of_id,
+                                item.duplicate_of_order_number,
+                                permissions,
+                              ) &&
+                              item.duplicate_of_id != null &&
+                              item.duplicate_of_order_number ? (
+                                <>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                      setDuplicateAction({
+                                        orderId: item.id,
+                                        orderNumber: item.order_number,
+                                        targetOrderId: item.duplicate_of_id!,
+                                        targetOrderNumber:
+                                          item.duplicate_of_order_number!,
+                                        mode: "merge",
+                                      })
+                                    }
+                                  >
+                                    Merge
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                    onClick={() =>
+                                      setDuplicateAction({
+                                        orderId: item.id,
+                                        orderNumber: item.order_number,
+                                        targetOrderId: item.duplicate_of_id!,
+                                        targetOrderNumber:
+                                          item.duplicate_of_order_number!,
+                                        mode: "cancel",
+                                      })
+                                    }
+                                  >
+                                    Cancel dup
+                                  </Button>
+                                </>
+                              ) : null}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -797,6 +852,11 @@ export function AdminOrdersComponent({
       </Card>
         </>
       )}
+
+      <AdminOrderDuplicateActionModal
+        target={duplicateAction}
+        onClose={() => setDuplicateAction(null)}
+      />
     </section>
   );
 }

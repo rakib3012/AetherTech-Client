@@ -37,6 +37,27 @@ const TARGET_PERMISSIONS: Partial<Record<AdminOrderStatus, string>> = {
 
 export const HIGH_VALUE_CONFIRM_THRESHOLD = 10000;
 
+export const DUPLICATE_ACTION_ALLOWED_STATUSES: readonly AdminOrderStatus[] = [
+  "Pending",
+  "Hold",
+  "Confirmed",
+];
+
+export function canTakeDuplicateQuickAction(
+  status: AdminOrderStatus,
+  duplicateOfId: number | null | undefined,
+  duplicateOfOrderNumber: string | null | undefined,
+  permissions: readonly string[],
+): boolean {
+  return (
+    duplicateOfId != null &&
+    Boolean(duplicateOfOrderNumber) &&
+    permissions.includes("order:update_status") &&
+    permissions.includes("order:cancel") &&
+    DUPLICATE_ACTION_ALLOWED_STATUSES.includes(status)
+  );
+}
+
 /**
  * Mirrors the backend's M1 state/value rules for rendering only.
  * The backend remains authoritative; editing totals is not allowed in the UI.

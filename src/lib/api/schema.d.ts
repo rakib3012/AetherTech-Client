@@ -1684,6 +1684,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{order_id}/duplicate/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge Duplicate Order
+         * @description Link a duplicate order to its original, note both timelines, and cancel it.
+         */
+        post: operations["merge_duplicate_order_api_v1_admin_orders__order_id__duplicate_merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}/duplicate/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Duplicate Order
+         * @description Cancel a flagged duplicate order through the state machine and stock rules.
+         */
+        post: operations["cancel_duplicate_order_api_v1_admin_orders__order_id__duplicate_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{order_id}/notes": {
         parameters: {
             query?: never;
@@ -2707,6 +2747,8 @@ export interface components {
             duplicate_of_id: number | null;
             /** Duplicate Of Order Number */
             duplicate_of_order_number: string | null;
+            /** Linked Duplicates */
+            linked_duplicates?: components["schemas"]["AdminOrderLinkedDuplicateResponse"][];
             /**
              * Created At
              * Format: date-time
@@ -2746,6 +2788,24 @@ export interface components {
             consignment?: components["schemas"]["ConsignmentRead"] | null;
             risk_assessment?: components["schemas"]["AdminOrderRiskAssessmentResponse"] | null;
             delivery_trust?: components["schemas"]["AdminOrderDeliveryTrustResponse"] | null;
+        };
+        /**
+         * AdminOrderDuplicateCancelRequest
+         * @description Cancel a duplicate order through the state machine and stock rules.
+         */
+        AdminOrderDuplicateCancelRequest: {
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * AdminOrderDuplicateMergeRequest
+         * @description Merge a duplicate order into an original order and cancel the duplicate.
+         */
+        AdminOrderDuplicateMergeRequest: {
+            /** Target Order Id */
+            target_order_id?: number | null;
+            /** Note */
+            note?: string | null;
         };
         /**
          * AdminOrderEditRequest
@@ -2792,6 +2852,28 @@ export interface components {
             qty: number;
             /** Line Total */
             line_total: string;
+        };
+        /**
+         * AdminOrderLinkedDuplicateResponse
+         * @description Summary of a duplicate order linked to this original order.
+         */
+        AdminOrderLinkedDuplicateResponse: {
+            /** Id */
+            id: number;
+            /** Order Number */
+            order_number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "Pending" | "Confirmed" | "Hold" | "Sent to courier" | "Shipped" | "Delivered" | "Returned" | "Cancelled" | "Fake";
+            /** Total */
+            total: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * AdminOrderListItem
@@ -9753,6 +9835,80 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AdminOrderStatusUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_duplicate_order_api_v1_admin_orders__order_id__duplicate_merge_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderDuplicateMergeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_duplicate_order_api_v1_admin_orders__order_id__duplicate_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminOrderDuplicateCancelRequest"];
             };
         };
         responses: {
