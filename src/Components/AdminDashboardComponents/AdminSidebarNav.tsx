@@ -9,7 +9,7 @@ import {
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { ChevronDown, ShieldAlert, type LucideIcon } from "lucide-react";
+import { ChevronDown, ShieldAlert, Truck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -90,6 +90,12 @@ export function AdminSidebarNav({ permissions }: AdminSidebarNavProps) {
       label: "Orders",
       icon: ClipboardListIcon,
       visible: permissions.includes("order:view"),
+    },
+    {
+      href: "/admin/courier",
+      label: "Courier",
+      lucideIcon: Truck,
+      visible: permissions.includes("courier:reconcile"),
     },
     {
       href: "/admin/risk",

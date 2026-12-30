@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { AdminOrderCallLogSection } from "@/Components/Admin-Orders/AdminOrderCallLogSection";
+import { AdminOrderCourierCard } from "@/Components/Admin-Orders/AdminOrderCourierCard";
 import { AdminOrderEditForm } from "@/Components/Admin-Orders/AdminOrderEditForm";
 import { AdminOrderInvoice } from "@/Components/Admin-Orders/AdminOrderInvoice";
 import { AdminOrderNotesSection } from "@/Components/Admin-Orders/AdminOrderNotesSection";
@@ -77,6 +78,7 @@ export function AdminOrderDetailComponent({
 
   const canView = permissions.includes("order:view");
   const canUpdateStatus = permissions.includes("order:update_status");
+  const canDispatch = permissions.includes("order:dispatch");
   const canEdit = permissions.includes("order:edit");
   const canRecordReturn = permissions.includes("order:record_return");
   const canApproveRestock = permissions.includes("inventory:approve_restock");
@@ -445,6 +447,8 @@ export function AdminOrderDetailComponent({
               </dl>
             </CardContent>
           </Card>
+
+          <AdminOrderCourierCard order={order} canDispatch={canDispatch} />
 
           <Card className="print:hidden">
             <CardHeader>

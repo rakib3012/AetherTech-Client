@@ -556,6 +556,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/courier/steadfast/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Steadfast Webhook
+         * @description Receive Bearer-authenticated Steadfast delivery status webhook updates.
+         */
+        post: operations["steadfast_webhook_api_v1_courier_steadfast_webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/banners": {
         parameters: {
             query?: never;
@@ -1724,6 +1744,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{order_id}/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dispatch Order
+         * @description Manually dispatch (or idempotently retry) a Confirmed order to Steadfast.
+         */
+        post: operations["dispatch_order_api_v1_admin_orders__order_id__dispatch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/courier/consignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Consignments
+         * @description List paginated courier consignments with COD reconciliation totals.
+         */
+        get: operations["list_consignments_api_v1_admin_courier_consignments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/courier/consignments/{consignment_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Consignment
+         * @description Poll Steadfast for a single consignment's latest delivery status.
+         */
+        post: operations["sync_consignment_api_v1_admin_courier_consignments__consignment_id__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/courier/sync-active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Active Consignments
+         * @description Poll Steadfast for all active (non-final) consignments.
+         */
+        post: operations["sync_active_consignments_api_v1_admin_courier_sync_active_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/courier/consignments/{consignment_id}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reconcile Consignment
+         * @description Record collected COD amount for a consignment (audited).
+         */
+        post: operations["reconcile_consignment_api_v1_admin_courier_consignments__consignment_id__reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/risk/blacklist": {
         parameters: {
             query?: never;
@@ -2445,6 +2565,7 @@ export interface components {
             cancel_requested: boolean;
             /** Cancel Request Note */
             cancel_request_note?: string | null;
+            consignment?: components["schemas"]["ConsignmentRead"] | null;
         };
         /**
          * AdminOrderEditRequest
@@ -3769,6 +3890,134 @@ export interface components {
             seo?: components["schemas"]["CollectionSeoSchema"] | null;
         };
         /**
+         * ConsignmentCodSummary
+         * @description Aggregate Decimal COD reconciliation totals for the current filtered list.
+         */
+        ConsignmentCodSummary: {
+            /** Total Cod Amount */
+            total_cod_amount: string;
+            /** Total Collected Amount */
+            total_collected_amount: string;
+            /** Pending Cod Amount */
+            pending_cod_amount: string;
+            /** Unreconciled Count */
+            unreconciled_count: number;
+            /** Reconciled Count */
+            reconciled_count: number;
+            /** Discrepancy Count */
+            discrepancy_count: number;
+        };
+        /**
+         * ConsignmentListItem
+         * @description Summary row for the admin courier & COD reconciliation table.
+         */
+        ConsignmentListItem: {
+            /** Id */
+            id: number;
+            /** Order Id */
+            order_id: number;
+            /** Order Number */
+            order_number: string;
+            /** Order Status */
+            order_status: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Customer Phone */
+            customer_phone: string;
+            /** Courier */
+            courier: string;
+            /** Consignment Id */
+            consignment_id: string;
+            /** Tracking Code */
+            tracking_code: string | null;
+            /** Raw Status */
+            raw_status: string;
+            /** Mapped Status */
+            mapped_status: string | null;
+            /** Cod Amount */
+            cod_amount: string;
+            /** Collected Amount */
+            collected_amount: string | null;
+            /** Discrepancy Amount */
+            discrepancy_amount: string | null;
+            /** Reconciled At */
+            reconciled_at: string | null;
+            /** Reconciled By Name */
+            reconciled_by_name: string | null;
+            /** Reconciliation Note */
+            reconciliation_note: string | null;
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ConsignmentListResponse
+         * @description Paginated consignment list with COD reconciliation summary.
+         */
+        ConsignmentListResponse: {
+            /** Items */
+            items: components["schemas"]["ConsignmentListItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            summary: components["schemas"]["ConsignmentCodSummary"];
+        };
+        /**
+         * ConsignmentRead
+         * @description Full consignment detail including COD reconciliation fields and courier event log.
+         */
+        ConsignmentRead: {
+            /** Id */
+            id: number;
+            /** Order Id */
+            order_id: number;
+            /** Courier */
+            courier: string;
+            /** Consignment Id */
+            consignment_id: string;
+            /** Tracking Code */
+            tracking_code: string | null;
+            /** Raw Status */
+            raw_status: string;
+            /** Mapped Status */
+            mapped_status: string | null;
+            /** Cod Amount */
+            cod_amount: string;
+            /** Collected Amount */
+            collected_amount: string | null;
+            /** Discrepancy Amount */
+            discrepancy_amount: string | null;
+            /** Reconciled At */
+            reconciled_at: string | null;
+            /** Reconciled By Admin Id */
+            reconciled_by_admin_id: number | null;
+            /** Reconciled By Name */
+            reconciled_by_name?: string | null;
+            /** Reconciliation Note */
+            reconciliation_note: string | null;
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Events */
+            events?: components["schemas"]["CourierEventRead"][];
+        };
+        /**
          * ContactMessageCreateRequest
          * @description Public contact form payload with hidden honeypot field.
          */
@@ -3901,6 +4150,34 @@ export interface components {
             expires_at?: string | null;
             /** Is Active */
             is_active?: boolean | null;
+        };
+        /**
+         * CourierEventRead
+         * @description One recorded courier event from consignment creation, webhook, or poll.
+         */
+        CourierEventRead: {
+            /** Id */
+            id: number;
+            /** Consignment Id */
+            consignment_id: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "create" | "webhook" | "poll";
+            /** Raw Status */
+            raw_status: string;
+            /** Mapped Status */
+            mapped_status: string | null;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
         };
         /**
          * CsrfResponse
@@ -5272,6 +5549,16 @@ export interface components {
             free_delivery_threshold: string;
         };
         /**
+         * ReconcileConsignmentRequest
+         * @description Record collected COD amount for a consignment.
+         */
+        ReconcileConsignmentRequest: {
+            /** Collected Amount */
+            collected_amount: number | string;
+            /** Note */
+            note?: string | null;
+        };
+        /**
          * ReviewCreateRequest
          * @description Payload for an admin-added product review.
          */
@@ -5444,6 +5731,48 @@ export interface components {
             detail: string;
         };
         /**
+         * SteadfastWebhookPayload
+         * @description Tolerant payload schema for Steadfast delivery status webhooks.
+         */
+        SteadfastWebhookPayload: {
+            /** Consignment Id */
+            consignment_id?: number | string | null;
+            /** Invoice */
+            invoice?: string | null;
+            /** Tracking Code */
+            tracking_code?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Delivery Status */
+            delivery_status?: string | null;
+            /** Cod Amount */
+            cod_amount?: number | string | null;
+            /** Delivery Charge */
+            delivery_charge?: number | string | null;
+            /** Tracking Message */
+            tracking_message?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * SteadfastWebhookResponse
+         * @description Acknowledgement returned to Steadfast after idempotent webhook processing.
+         */
+        SteadfastWebhookResponse: {
+            /** Status */
+            status: string;
+            /** Consignment Id */
+            consignment_id: string;
+            /** Raw Status */
+            raw_status: string;
+            /** Mapped Status */
+            mapped_status: string | null;
+            /** Order Status */
+            order_status: string;
+        };
+        /**
          * StockAdjustRequest
          * @description Super-Admin stock adjustment or damage entry with mandatory reason and note.
          */
@@ -5527,6 +5856,18 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /**
+         * SyncActiveResponse
+         * @description Summary counts from polling all active (non-final) consignments.
+         */
+        SyncActiveResponse: {
+            /** Checked */
+            checked: number;
+            /** Updated */
+            updated: number;
+            /** Failed */
+            failed: number;
         };
         /**
          * SyncSkusReportResponse
@@ -6540,6 +6881,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderCreateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    steadfast_webhook_api_v1_courier_steadfast_webhook_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                Authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SteadfastWebhookPayload"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SteadfastWebhookResponse"];
                 };
             };
             /** @description Validation Error */
@@ -9112,6 +9488,175 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dispatch_order_api_v1_admin_orders__order_id__dispatch_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsignmentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_consignments_api_v1_admin_courier_consignments_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                reconciled?: ("all" | "reconciled" | "unreconciled" | "discrepancy") | null;
+                search?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsignmentListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_consignment_api_v1_admin_courier_consignments__consignment_id__sync_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                consignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsignmentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_active_consignments_api_v1_admin_courier_sync_active_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncActiveResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reconcile_consignment_api_v1_admin_courier_consignments__consignment_id__reconcile_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                consignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReconcileConsignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsignmentRead"];
                 };
             };
             /** @description Validation Error */
