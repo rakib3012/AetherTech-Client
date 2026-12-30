@@ -7,6 +7,10 @@ import { toast } from "sonner";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { AdminModal } from "@/Components/ui/admin-modal";
+import {
+  AdminTablePagination,
+  AdminTableSummaryBar,
+} from "@/Components/ui/admin-table-pagination";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -88,6 +92,7 @@ export function AdminCouponsComponent({
 }) {
   const canManage = permissions.includes("coupon:manage");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "active" | "inactive">("all");
@@ -101,7 +106,7 @@ export function AdminCouponsComponent({
   const couponsQuery = useGetCoupons(
     {
       page,
-      page_size: 20,
+      page_size: pageSize,
       search: search || undefined,
       is_active: isActiveParam,
     },
@@ -231,6 +236,9 @@ export function AdminCouponsComponent({
     try {
       await deleteCoupon.mutateAsync(couponId);
       setConfirmDeleteId(null);
+      if (page > 1 && (couponsQuery.data?.items.length ?? 0) <= 1) {
+        setPage((current) => Math.max(1, current - 1));
+      }
       toast.success("Coupon deleted.");
     } catch (error) {
       toast.error(
@@ -489,6 +497,19 @@ export function AdminCouponsComponent({
             </Button>
           </form>
 
+          {data ? (
+            <AdminTableSummaryBar
+              total={data.total}
+              page={data.page}
+              pageSize={pageSize}
+              itemLabel="coupons"
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
+            />
+          ) : null}
+
           {couponsQuery.isPending ? (
             <div className="space-y-3">
               <Skeleton className="h-12 w-full" />
@@ -621,32 +642,13 @@ export function AdminCouponsComponent({
             </div>
           )}
 
-          {data && totalPages > 1 ? (
-            <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-              <span className="text-muted-foreground">
-                Page {page} of {totalPages}
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
+          {data && data.total > 0 ? (
+            <AdminTablePagination
+              page={data.page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              ariaLabel="Coupons pagination"
+            />
           ) : null}
         </CardContent>
       </Card>

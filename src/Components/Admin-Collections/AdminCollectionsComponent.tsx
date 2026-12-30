@@ -7,6 +7,10 @@ import { toast } from "sonner";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { AdminModal } from "@/Components/ui/admin-modal";
+import {
+  AdminTablePagination,
+  AdminTableSummaryBar,
+} from "@/Components/ui/admin-table-pagination";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -558,6 +562,7 @@ export function AdminCollectionsComponent({
     permissions.includes("inventory:view");
 
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "active" | "inactive">("all");
@@ -570,7 +575,7 @@ export function AdminCollectionsComponent({
   const collectionsQuery = useGetCollections(
     {
       page,
-      page_size: 20,
+      page_size: pageSize,
       search: search || undefined,
       is_active: activeFilter === "all" ? "all" : activeFilter === "active",
       show_on_home: homeFilter === "all" ? "all" : homeFilter === "yes",
@@ -608,6 +613,9 @@ export function AdminCollectionsComponent({
       setConfirmDeleteId(null);
       if (managingId === collectionId) {
         setManagingId(null);
+      }
+      if (page > 1 && (collectionsQuery.data?.items.length ?? 0) <= 1) {
+        setPage((current) => Math.max(1, current - 1));
       }
       toast.success("Collection deleted.");
     } catch (error) {
@@ -761,6 +769,18 @@ export function AdminCollectionsComponent({
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {data ? (
+            <AdminTableSummaryBar
+              total={data.total}
+              page={data.page}
+              pageSize={pageSize}
+              itemLabel="collections"
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
+            />
+          ) : null}
           {collectionsQuery.isPending ? (
             <div className="space-y-3">
               {Array.from({ length: 4 }, (_, idx) => (
@@ -895,32 +915,13 @@ export function AdminCollectionsComponent({
             </div>
           )}
 
-          {data && totalPages > 1 ? (
-            <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-sm">
-              <span className="text-muted-foreground">
-                Page {data.page} of {totalPages}
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
+          {data && data.total > 0 ? (
+            <AdminTablePagination
+              page={data.page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              ariaLabel="Collections pagination"
+            />
           ) : null}
         </CardContent>
       </Card>

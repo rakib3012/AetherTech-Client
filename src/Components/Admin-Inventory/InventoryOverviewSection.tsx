@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  AdminTablePagination,
+  AdminTableSummaryBar,
+} from "@/Components/ui/admin-table-pagination";
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
@@ -11,8 +15,9 @@ interface InventoryOverviewSectionProps {
   permissions: string[];
   search: string;
   onSearchChange: (value: string) => void;
-  page: number;
+  pageSize: number;
   onPageChange: (page: number) => void;
+  onPageSizeChange: (nextSize: number) => void;
 }
 
 export function InventoryOverviewSection({
@@ -20,8 +25,9 @@ export function InventoryOverviewSection({
   permissions,
   search,
   onSearchChange,
-  page,
+  pageSize,
   onPageChange,
+  onPageSizeChange,
 }: InventoryOverviewSectionProps) {
   const { kpis } = inventory;
   const canViewCost = permissions.includes("inventory:cost");
@@ -83,6 +89,13 @@ export function InventoryOverviewSection({
           </div>
         </CardHeader>
         <CardContent>
+          <AdminTableSummaryBar
+            total={inventory.total}
+            page={inventory.page}
+            pageSize={pageSize}
+            itemLabel="variants"
+            onPageSizeChange={onPageSizeChange}
+          />
           {inventory.items.length === 0 ? (
             <p className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
               No inventory variants match this search.
@@ -150,34 +163,14 @@ export function InventoryOverviewSection({
               </table>
             </div>
           )}
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              {inventory.total === 0
-                ? "No variants"
-                : `${(page - 1) * inventory.page_size + 1}–${Math.min(
-                    page * inventory.page_size,
-                    inventory.total,
-                  )} of ${inventory.total}`}
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="min-h-10 rounded-md border border-input px-3 text-sm disabled:opacity-50"
-                disabled={page <= 1}
-                onClick={() => onPageChange(page - 1)}
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                className="min-h-10 rounded-md border border-input px-3 text-sm disabled:opacity-50"
-                disabled={page >= totalPages}
-                onClick={() => onPageChange(page + 1)}
-              >
-                Next
-              </button>
-            </div>
-          </div>
+          {inventory.total > 0 ? (
+            <AdminTablePagination
+              page={inventory.page}
+              totalPages={totalPages}
+              onPageChange={onPageChange}
+              ariaLabel="Inventory overview pagination"
+            />
+          ) : null}
         </CardContent>
       </Card>
     </section>

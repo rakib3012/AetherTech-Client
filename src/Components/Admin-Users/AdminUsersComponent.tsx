@@ -7,6 +7,10 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { AdminModal } from "@/Components/ui/admin-modal";
+import {
+  AdminTablePagination,
+  AdminTableSummaryBar,
+} from "@/Components/ui/admin-table-pagination";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -518,6 +522,7 @@ export function AdminUsersComponent({
   );
 
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
@@ -534,7 +539,7 @@ export function AdminUsersComponent({
   const usersQuery = useAdminUsers(
     {
       page,
-      page_size: 20,
+      page_size: pageSize,
       search: search || undefined,
       role: canManageAdmins && roleFilter !== "all" ? roleFilter : undefined,
       is_active: isActiveParam,
@@ -808,6 +813,19 @@ export function AdminUsersComponent({
               </Button>
             </form>
 
+            {data ? (
+              <AdminTableSummaryBar
+                total={data.total}
+                page={data.page}
+                pageSize={pageSize}
+                itemLabel="staff users"
+                onPageSizeChange={(nextSize) => {
+                  setPageSize(nextSize);
+                  setPage(1);
+                }}
+              />
+            ) : null}
+
             {usersQuery.isPending ? (
               <div className="space-y-3">
                 <Skeleton className="h-12 w-full" />
@@ -931,32 +949,13 @@ export function AdminUsersComponent({
               </div>
             )}
 
-            {data && totalPages > 1 ? (
-              <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-                <span className="text-muted-foreground">
-                  Page {page} of {totalPages} ({data.total} total)
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={page <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={page >= totalPages}
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
+            {data && data.total > 0 ? (
+              <AdminTablePagination
+                page={data.page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+                ariaLabel="Admin users pagination"
+              />
             ) : null}
           </CardContent>
         </Card>

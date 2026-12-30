@@ -16,6 +16,10 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { AdminModal } from "@/Components/ui/admin-modal";
+import {
+  AdminTablePagination,
+  AdminTableSummaryBar,
+} from "@/Components/ui/admin-table-pagination";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -72,8 +76,6 @@ import {
 type RiskTabKey = "flagged" | "blacklist" | "whitelist" | "rules";
 type BandFilterValue = "all" | RiskBand;
 
-const PAGE_SIZE = 20;
-
 const TEXTAREA_CLASSES =
   "flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -109,48 +111,6 @@ function getErrorMessage(error: unknown, fallback: string): string {
     return error.detail || fallback;
   }
   return fallback;
-}
-
-function PaginationBar({
-  page,
-  pageSize,
-  total,
-  onPageChange,
-}: {
-  page: number;
-  pageSize: number;
-  total: number;
-  onPageChange: (nextPage: number) => void;
-}) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
-      <span>
-        Page {page} of {totalPages} ({total} total)
-      </span>
-      <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
-        >
-          Previous
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={page >= totalPages}
-          onClick={() => onPageChange(page + 1)}
-        >
-          Next
-        </Button>
-      </div>
-    </div>
-  );
 }
 
 function PhoneEntryModal({
@@ -326,11 +286,12 @@ function FlaggedOrdersSection() {
   const [searchInput, setSearchInput] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const query = useFlaggedOrders({
     band: band === "all" ? undefined : band,
     page,
-    page_size: PAGE_SIZE,
+    page_size: pageSize,
     search: appliedSearch || undefined,
   });
 
@@ -416,6 +377,18 @@ function FlaggedOrdersSection() {
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {query.data ? (
+          <AdminTableSummaryBar
+            total={query.data.total}
+            page={query.data.page}
+            pageSize={pageSize}
+            itemLabel="flagged orders"
+            onPageSizeChange={(nextSize) => {
+              setPageSize(nextSize);
+              setPage(1);
+            }}
+          />
+        ) : null}
         {query.isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }, (_, index) => (
@@ -434,8 +407,7 @@ function FlaggedOrdersSection() {
             No flagged orders match the current filter.
           </div>
         ) : (
-          <>
-            <div className="overflow-x-auto">
+          <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
@@ -516,16 +488,20 @@ function FlaggedOrdersSection() {
                   })}
                 </tbody>
               </table>
-            </div>
-
-            <PaginationBar
-              page={query.data.page}
-              pageSize={query.data.page_size}
-              total={query.data.total}
-              onPageChange={setPage}
-            />
-          </>
+          </div>
         )}
+
+        {query.data && query.data.total > 0 ? (
+          <AdminTablePagination
+            page={query.data.page}
+            totalPages={Math.max(
+              1,
+              Math.ceil(query.data.total / query.data.page_size),
+            )}
+            onPageChange={setPage}
+            ariaLabel="Flagged orders pagination"
+          />
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -535,6 +511,7 @@ function BlacklistSection() {
   const [searchInput, setSearchInput] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const [blacklistingPhone, setBlacklistingPhone] = useState<string | null>(
@@ -543,7 +520,7 @@ function BlacklistSection() {
 
   const listQuery = useBlacklist({
     page,
-    page_size: PAGE_SIZE,
+    page_size: pageSize,
     search: appliedSearch || undefined,
   });
   const suggestionsQuery = useBlacklistSuggestions();
@@ -575,6 +552,9 @@ function BlacklistSection() {
     try {
       await deleteBlacklist.mutateAsync(entryId);
       setConfirmingId(null);
+      if (page > 1 && (listQuery.data?.items.length ?? 0) <= 1) {
+        setPage((current) => Math.max(1, current - 1));
+      }
       toast.success(`Removed ${phone} from the blacklist.`);
     } catch (error) {
       toast.error(
@@ -714,6 +694,18 @@ function BlacklistSection() {
         </CardHeader>
 
         <CardContent className="space-y-4">
+          {listQuery.data ? (
+            <AdminTableSummaryBar
+              total={listQuery.data.total}
+              page={listQuery.data.page}
+              pageSize={pageSize}
+              itemLabel="blacklisted phones"
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
+            />
+          ) : null}
           {listQuery.isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 4 }, (_, index) => (
@@ -732,8 +724,7 @@ function BlacklistSection() {
               No blacklisted phone numbers found.
             </div>
           ) : (
-            <>
-              <div className="overflow-x-auto">
+            <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
@@ -800,16 +791,20 @@ function BlacklistSection() {
                     ))}
                   </tbody>
                 </table>
-              </div>
-
-              <PaginationBar
-                page={listQuery.data.page}
-                pageSize={listQuery.data.page_size}
-                total={listQuery.data.total}
-                onPageChange={setPage}
-              />
-            </>
+            </div>
           )}
+
+          {listQuery.data && listQuery.data.total > 0 ? (
+            <AdminTablePagination
+              page={listQuery.data.page}
+              totalPages={Math.max(
+                1,
+                Math.ceil(listQuery.data.total / listQuery.data.page_size),
+              )}
+              onPageChange={setPage}
+              ariaLabel="Blacklist pagination"
+            />
+          ) : null}
         </CardContent>
       </Card>
 
@@ -826,12 +821,13 @@ function WhitelistSection() {
   const [searchInput, setSearchInput] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
 
   const listQuery = useWhitelist({
     page,
-    page_size: PAGE_SIZE,
+    page_size: pageSize,
     search: appliedSearch || undefined,
   });
   const deleteWhitelist = useDeleteWhitelist();
@@ -846,6 +842,9 @@ function WhitelistSection() {
     try {
       await deleteWhitelist.mutateAsync(entryId);
       setConfirmingId(null);
+      if (page > 1 && (listQuery.data?.items.length ?? 0) <= 1) {
+        setPage((current) => Math.max(1, current - 1));
+      }
       toast.success(`Removed ${phone} from the whitelist.`);
     } catch (error) {
       toast.error(
@@ -909,6 +908,18 @@ function WhitelistSection() {
         </CardHeader>
 
         <CardContent className="space-y-4">
+          {listQuery.data ? (
+            <AdminTableSummaryBar
+              total={listQuery.data.total}
+              page={listQuery.data.page}
+              pageSize={pageSize}
+              itemLabel="whitelisted phones"
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
+            />
+          ) : null}
           {listQuery.isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 4 }, (_, index) => (
@@ -927,8 +938,7 @@ function WhitelistSection() {
               No whitelisted phone numbers found.
             </div>
           ) : (
-            <>
-              <div className="overflow-x-auto">
+            <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
@@ -995,16 +1005,20 @@ function WhitelistSection() {
                     ))}
                   </tbody>
                 </table>
-              </div>
-
-              <PaginationBar
-                page={listQuery.data.page}
-                pageSize={listQuery.data.page_size}
-                total={listQuery.data.total}
-                onPageChange={setPage}
-              />
-            </>
+            </div>
           )}
+
+          {listQuery.data && listQuery.data.total > 0 ? (
+            <AdminTablePagination
+              page={listQuery.data.page}
+              totalPages={Math.max(
+                1,
+                Math.ceil(listQuery.data.total / listQuery.data.page_size),
+              )}
+              onPageChange={setPage}
+              ariaLabel="Whitelist pagination"
+            />
+          ) : null}
         </CardContent>
       </Card>
 

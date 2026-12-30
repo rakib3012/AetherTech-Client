@@ -19,10 +19,11 @@ export function AdminInventoryLedgerComponent({
 }: AdminInventoryLedgerComponentProps) {
   const queryClient = useQueryClient();
   const [ledgerPage, setLedgerPage] = useState(1);
+  const [ledgerPageSize, setLedgerPageSize] = useState(20);
 
   const canView = permissions.includes("inventory:view");
   const ledger = useInventoryLedger(
-    { page: ledgerPage, page_size: 20 },
+    { page: ledgerPage, page_size: ledgerPageSize },
     { enabled: canView },
   );
 
@@ -78,8 +79,12 @@ export function AdminInventoryLedgerComponent({
 
       <InventoryLedgerSection
         ledger={ledger.data}
-        page={ledgerPage}
+        pageSize={ledgerPageSize}
         onPageChange={setLedgerPage}
+        onPageSizeChange={(nextSize) => {
+          setLedgerPageSize(nextSize);
+          setLedgerPage(1);
+        }}
       />
     </section>
   );

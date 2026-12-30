@@ -6,6 +6,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { AdminModal } from "@/Components/ui/admin-modal";
+import {
+  AdminTablePagination,
+  AdminTableSummaryBar,
+} from "@/Components/ui/admin-table-pagination";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
 import {
@@ -176,6 +180,7 @@ export function AdminBrandsComponent({
 }) {
   const canManage = permissions.includes("catalog:manage");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<
@@ -191,7 +196,7 @@ export function AdminBrandsComponent({
   const brandsQuery = useBrands(
     {
       page,
-      page_size: 20,
+      page_size: pageSize,
       search: search || undefined,
       is_active: isActiveParam,
     },
@@ -282,6 +287,9 @@ export function AdminBrandsComponent({
     try {
       await deleteBrand.mutateAsync(brandId);
       setConfirmDeleteId(null);
+      if (page > 1 && (brandsQuery.data?.items.length ?? 0) <= 1) {
+        setPage((current) => Math.max(1, current - 1));
+      }
       toast.success("Brand deleted.");
     } catch (error) {
       toast.error(
@@ -378,6 +386,19 @@ export function AdminBrandsComponent({
               Apply
             </Button>
           </form>
+
+          {data ? (
+            <AdminTableSummaryBar
+              total={data.total}
+              page={data.page}
+              pageSize={pageSize}
+              itemLabel="brands"
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
+            />
+          ) : null}
 
           {brandsQuery.isPending ? (
             <div className="space-y-3">
@@ -508,32 +529,13 @@ export function AdminBrandsComponent({
             </div>
           )}
 
-          {data && totalPages > 1 ? (
-            <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-              <span className="text-muted-foreground">
-                Page {page} of {totalPages} ({data.total} total)
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
+          {data && data.total > 0 ? (
+            <AdminTablePagination
+              page={data.page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              ariaLabel="Brands pagination"
+            />
           ) : null}
         </CardContent>
       </Card>

@@ -1,18 +1,24 @@
 "use client";
 
+import {
+  AdminTablePagination,
+  AdminTableSummaryBar,
+} from "@/Components/ui/admin-table-pagination";
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
 import type { InventoryLedger } from "@/lib/types/inventoryTypes";
 
 interface InventoryLedgerSectionProps {
   ledger: InventoryLedger;
-  page: number;
+  pageSize: number;
   onPageChange: (page: number) => void;
+  onPageSizeChange: (nextSize: number) => void;
 }
 
 export function InventoryLedgerSection({
   ledger,
-  page,
+  pageSize,
   onPageChange,
+  onPageSizeChange,
 }: InventoryLedgerSectionProps) {
   const totalPages = Math.max(1, Math.ceil(ledger.total / ledger.page_size));
 
@@ -22,6 +28,13 @@ export function InventoryLedgerSection({
         <CardTitle className="text-lg">Stock history ledger</CardTitle>
       </CardHeader>
       <CardContent>
+        <AdminTableSummaryBar
+          total={ledger.total}
+          page={ledger.page}
+          pageSize={pageSize}
+          itemLabel="entries"
+          onPageSizeChange={onPageSizeChange}
+        />
         {ledger.items.length === 0 ? (
           <p className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
             No stock changes have been recorded yet.
@@ -66,29 +79,14 @@ export function InventoryLedgerSection({
             </table>
           </div>
         )}
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            {ledger.total === 0 ? "No ledger entries" : `${ledger.total} ledger entries`}
-          </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className="min-h-10 rounded-md border border-input px-3 text-sm disabled:opacity-50"
-              disabled={page <= 1}
-              onClick={() => onPageChange(page - 1)}
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              className="min-h-10 rounded-md border border-input px-3 text-sm disabled:opacity-50"
-              disabled={page >= totalPages}
-              onClick={() => onPageChange(page + 1)}
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        {ledger.total > 0 ? (
+          <AdminTablePagination
+            page={ledger.page}
+            totalPages={totalPages}
+            onPageChange={onPageChange}
+            ariaLabel="Stock history ledger pagination"
+          />
+        ) : null}
       </CardContent>
     </Card>
   );

@@ -31,6 +31,7 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [overviewPage, setOverviewPage] = useState(1);
+  const [overviewPageSize, setOverviewPageSize] = useState(20);
   const [alertsPage, setAlertsPage] = useState(1);
   const [syncReport, setSyncReport] = useState<InventorySyncReport | null>(null);
 
@@ -49,7 +50,7 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
 
   const overviewParams = {
     page: overviewPage,
-    page_size: 20,
+    page_size: overviewPageSize,
     search: debouncedSearch || undefined,
   };
   const overview = useInventoryOverview(overviewParams, { enabled: canView });
@@ -258,8 +259,12 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
         permissions={permissions}
         search={search}
         onSearchChange={handleSearchChange}
-        page={overviewPage}
+        pageSize={overviewPageSize}
         onPageChange={setOverviewPage}
+        onPageSizeChange={(nextSize) => {
+          setOverviewPageSize(nextSize);
+          setOverviewPage(1);
+        }}
       />
 
       {settings.isError ? (
