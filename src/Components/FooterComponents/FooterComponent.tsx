@@ -47,6 +47,7 @@ const SHOP_LINKS = [
 ] as const;
 
 const SUPPORT_LINKS = [
+  { href: "/track-order", label: "Track Order" },
   { href: "/contact", label: "Contact Us" },
   { href: "/faq", label: "FAQ" },
   { href: "/return-policy", label: "Return Policy" },

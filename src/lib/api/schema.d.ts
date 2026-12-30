@@ -556,6 +556,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Track Order
+         * @description Track a COD order by order number and phone without login.
+         */
+        get: operations["track_order_api_v1_orders_track_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courier/steadfast/webhook": {
         parameters: {
             query?: never;
@@ -4871,6 +4891,49 @@ export interface components {
             duplicate_warnings?: components["schemas"]["DuplicateOrderWarning"][];
         };
         /**
+         * OrderTrackingResponse
+         * @description Privacy-safe public order tracking summary without raw PII or internal notes.
+         */
+        OrderTrackingResponse: {
+            /** Order Number */
+            order_number: string;
+            /** Status */
+            status: string;
+            /** Status Label */
+            status_label: string;
+            /** Masked Name */
+            masked_name: string;
+            /** Cod Amount */
+            cod_amount: string;
+            /**
+             * Placed At
+             * Format: date-time
+             */
+            placed_at: string;
+            /** Courier Name */
+            courier_name?: string | null;
+            /** Tracking Code */
+            tracking_code?: string | null;
+            /** Timeline */
+            timeline: components["schemas"]["OrderTrackingStep"][];
+        };
+        /**
+         * OrderTrackingStep
+         * @description Single customer-facing step in the public order tracking timeline.
+         */
+        OrderTrackingStep: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Completed */
+            completed: boolean;
+            /** Current */
+            current: boolean;
+            /** Timestamp */
+            timestamp?: string | null;
+        };
+        /**
          * PageListResponse
          * @description Paginated static page list response.
          */
@@ -6881,6 +6944,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderCreateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    track_order_api_v1_orders_track_get: {
+        parameters: {
+            query?: {
+                order_number?: string;
+                phone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderTrackingResponse"];
                 };
             };
             /** @description Validation Error */

@@ -41,9 +41,21 @@ export function CheckoutSuccess({ orderNumber }: { orderNumber: string }) {
           Open this page from the checkout confirmation to see your order
           number.
         </p>
-        <Link href="/" className={cn(buttonVariants({ size: "lg" }), "mt-2 min-h-11")}>
-          Back to home
-        </Link>
+        <div className="mt-2 flex flex-wrap justify-center gap-3">
+          <Link
+            href={
+              orderNumber
+                ? `/track-order?order=${encodeURIComponent(orderNumber)}`
+                : "/track-order"
+            }
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "min-h-11")}
+          >
+            Track order
+          </Link>
+          <Link href="/" className={cn(buttonVariants({ size: "lg" }), "min-h-11")}>
+            Back to home
+          </Link>
+        </div>
       </section>
     );
   }
@@ -109,7 +121,13 @@ export function CheckoutSuccess({ orderNumber }: { orderNumber: string }) {
         </p>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link
+          href={`/track-order?order=${encodeURIComponent(order.order_number)}`}
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }), "min-h-11")}
+        >
+          Track order
+        </Link>
         <Link href="/shop" className={cn(buttonVariants({ size: "lg" }), "min-h-11")}>
           Continue shopping
         </Link>
