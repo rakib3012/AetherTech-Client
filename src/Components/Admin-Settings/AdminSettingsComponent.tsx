@@ -46,6 +46,9 @@ function toFormValues(settings: AdminSettings): AdminSettingsFormValues {
     soft_lock_low_stock_threshold: settings.soft_lock_low_stock_threshold,
     duplicate_order_window_hours: settings.duplicate_order_window_hours,
     auto_confirm_low_risk: settings.auto_confirm_low_risk,
+    incomplete_order_throttle_seconds:
+      settings.incomplete_order_throttle_seconds,
+    incomplete_order_retention_days: settings.incomplete_order_retention_days,
   };
 }
 
@@ -80,6 +83,9 @@ function AdminSettingsForm({
       soft_lock_low_stock_threshold: values.soft_lock_low_stock_threshold,
       duplicate_order_window_hours: values.duplicate_order_window_hours,
       auto_confirm_low_risk: values.auto_confirm_low_risk,
+      incomplete_order_throttle_seconds:
+        values.incomplete_order_throttle_seconds,
+      incomplete_order_retention_days: values.incomplete_order_retention_days,
     };
 
     if (values.delivery_rate_dhaka.trim() !== "") {
@@ -110,6 +116,8 @@ function AdminSettingsForm({
           "soft_lock_low_stock_threshold",
           "duplicate_order_window_hours",
           "auto_confirm_low_risk",
+          "incomplete_order_throttle_seconds",
+          "incomplete_order_retention_days",
         ]);
         for (const [field, message] of Object.entries(error.fieldErrors)) {
           if (knownFields.has(field as keyof AdminSettingsFormValues)) {
@@ -443,6 +451,66 @@ function AdminSettingsForm({
             <p className="pl-6.5 text-xs text-muted-foreground">
               Automatically confirm new orders in the Low risk band (0–30) and deduct stock immediately. Orders of ৳10,000 or more are never Low risk.
             </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">
+            <h2>Incomplete Checkout Capture</h2>
+          </CardTitle>
+          <CardDescription>
+            Control how often unfinished checkouts update and how long unconverted records are retained for follow-up.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="incomplete_order_throttle_seconds">
+              Incomplete checkout update throttle (seconds)
+            </Label>
+            <Input
+              id="incomplete_order_throttle_seconds"
+              type="number"
+              min={3}
+              max={120}
+              aria-invalid={Boolean(errors.incomplete_order_throttle_seconds)}
+              {...register("incomplete_order_throttle_seconds", {
+                valueAsNumber: true,
+              })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Allowed range: 3 to 120 seconds (default: 10 seconds).
+            </p>
+            {errors.incomplete_order_throttle_seconds ? (
+              <p className="text-xs text-destructive">
+                {errors.incomplete_order_throttle_seconds.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="incomplete_order_retention_days">
+              Incomplete checkout retention (days)
+            </Label>
+            <Input
+              id="incomplete_order_retention_days"
+              type="number"
+              min={1}
+              max={365}
+              aria-invalid={Boolean(errors.incomplete_order_retention_days)}
+              {...register("incomplete_order_retention_days", {
+                valueAsNumber: true,
+              })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Allowed range: 1 to 365 days (default: 30 days).
+            </p>
+            {errors.incomplete_order_retention_days ? (
+              <p className="text-xs text-destructive">
+                {errors.incomplete_order_retention_days.message}
+              </p>
+            ) : null}
           </div>
         </CardContent>
       </Card>

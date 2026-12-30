@@ -29,6 +29,7 @@ import {
 } from "@/lib/data/bdLocations";
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
 import { useCreateOrder } from "@/lib/hooks/api/order/createOrder";
+import { useIncompleteOrderCapture } from "@/lib/hooks/useIncompleteOrderCapture";
 import { useIsHydrated } from "@/lib/hooks/useIsHydrated";
 import { useCartStore } from "@/lib/store/cartStore";
 import {
@@ -36,6 +37,7 @@ import {
   getCartValidationSignature,
   getDiscountBreakdown,
 } from "@/lib/store/cartValidation";
+import type { IncompleteOrderCartItem } from "@/lib/types/incompleteOrderTypes";
 import type { OrderCreatePayload } from "@/lib/types/orderTypes";
 import { cn } from "@/lib/utils";
 import {
@@ -66,7 +68,11 @@ type DuplicateWarning = {
   payload: OrderCreatePayload;
 };
 
-export function CheckoutComponent() {
+export function CheckoutComponent({
+  incompleteOrderThrottleSeconds,
+}: {
+  incompleteOrderThrottleSeconds?: number;
+} = {}) {
   const router = useRouter();
   const isClient = useIsHydrated();
   const items = useCartStore((state) => state.items);
@@ -85,6 +91,8 @@ export function CheckoutComponent() {
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [website, setWebsite] = useState("");
+  const [orderPlaced, setOrderPlaced] = useState(false);
 
   const {
     register,
@@ -106,8 +114,10 @@ export function CheckoutComponent() {
     },
   });
 
+  const nameValue = useWatch({ control, name: "name" }) ?? "";
   const districtValue = useWatch({ control, name: "district" }) ?? "";
   const thanaValue = useWatch({ control, name: "thana" }) ?? "";
+  const addressValue = useWatch({ control, name: "address" }) ?? "";
   const phoneValue = useWatch({ control, name: "phone" }) ?? "";
   const phoneLiveError =
     phoneValue.length > 0 ? getBdPhoneValidationError(phoneValue) : null;
@@ -152,6 +162,44 @@ export function CheckoutComponent() {
     : null;
   const submitting = createOrder.isPending;
 
+  const captureCart = useMemo<IncompleteOrderCartItem[]>(() => {
+    if (validatedCart?.items?.length) {
+      return validatedCart.items.map((item) => ({
+        variant_id: item.variant_id,
+        product_id: item.product_id,
+        product_name: item.product_name,
+        sku: item.sku,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+      }));
+    }
+    return items.map((item) => ({
+      variant_id: item.variantId,
+      product_id: null,
+      product_name: `Variant #${item.variantId}`,
+      sku: null,
+      quantity: item.quantity,
+      unit_price: null,
+    }));
+  }, [items, validatedCart]);
+
+  useIncompleteOrderCapture({
+    phone: phoneValue,
+    name: nameValue,
+    district: districtValue,
+    thana: thanaValue,
+    address: addressValue,
+    cart: captureCart,
+    website,
+    throttleSeconds: incompleteOrderThrottleSeconds,
+    disabled:
+      submitting ||
+      orderPlaced ||
+      !isClient ||
+      !cartHydrated ||
+      items.length === 0,
+  });
+
   const handleApplyCoupon = async () => {
     const code = couponInput.trim();
     if (!code || items.length === 0) return;
@@ -187,6 +235,7 @@ export function CheckoutComponent() {
         payload,
         idempotencyKey: key,
       });
+      setOrderPlaced(true);
       saveLastOrder(order);
       clearCart();
       router.replace(`/checkout/success/${encodeURIComponent(order.order_number)}`);
@@ -546,6 +595,21 @@ export function CheckoutComponent() {
               </div>
             </div>
           ) : null}
+
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(event) => setWebsite(event.currentTarget.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="sr-only"
+          />
+
+          <p className="text-xs text-muted-foreground">
+            We may save your unfinished checkout details so our team can call and help you complete your order.
+          </p>
 
           <Button
             type="submit"

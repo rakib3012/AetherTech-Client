@@ -576,6 +576,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/incomplete-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Capture Incomplete
+         * @description Capture or update an unfinished guest checkout draft for staff follow-up.
+         */
+        post: operations["capture_incomplete_api_v1_incomplete_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courier/steadfast/webhook": {
         parameters: {
             query?: never;
@@ -1764,6 +1784,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/incomplete-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Incomplete Orders
+         * @description Return paginated unconverted incomplete checkouts for staff follow-up.
+         */
+        get: operations["list_incomplete_orders_api_v1_admin_incomplete_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/incomplete-orders/cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cleanup Incomplete Orders
+         * @description Delete unconverted incomplete checkout rows older than the retention window.
+         */
+        post: operations["cleanup_incomplete_orders_api_v1_admin_incomplete_orders_cleanup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{order_id}/dispatch": {
         parameters: {
             query?: never;
@@ -2398,6 +2458,64 @@ export interface components {
             new_password: string;
         };
         /**
+         * AdminIncompleteOrderCleanupResponse
+         * @description Result of purging expired unconverted incomplete checkout records.
+         */
+        AdminIncompleteOrderCleanupResponse: {
+            /** Deleted Count */
+            deleted_count: number;
+            /** Retention Days */
+            retention_days: number;
+        };
+        /**
+         * AdminIncompleteOrderItem
+         * @description Admin follow-up view of a single unconverted incomplete checkout.
+         */
+        AdminIncompleteOrderItem: {
+            /** Id */
+            id: number;
+            /** Session Id */
+            session_id: string;
+            /** Phone */
+            phone: string;
+            /** Name */
+            name: string | null;
+            /** District */
+            district: string | null;
+            /** Thana */
+            thana: string | null;
+            /** Address */
+            address: string | null;
+            /** Cart */
+            cart: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * AdminIncompleteOrderListResponse
+         * @description Paginated list of unconverted incomplete checkouts for the Admin Incomplete tab.
+         */
+        AdminIncompleteOrderListResponse: {
+            /** Items */
+            items: components["schemas"]["AdminIncompleteOrderItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
          * AdminLoginRequest
          * @description Admin login payload (email and password).
          */
@@ -3007,6 +3125,11 @@ export interface components {
             delivery_rate_outside_dhaka: string | null;
             /** Free Delivery Threshold */
             free_delivery_threshold: string;
+            /**
+             * Incomplete Order Throttle Seconds
+             * @default 10
+             */
+            incomplete_order_throttle_seconds: number;
             /** Soft Lock Reserve Window Minutes */
             soft_lock_reserve_window_minutes: number;
             /** Soft Lock Low Stock Threshold */
@@ -3018,6 +3141,11 @@ export interface components {
              * @default false
              */
             auto_confirm_low_risk: boolean;
+            /**
+             * Incomplete Order Retention Days
+             * @default 30
+             */
+            incomplete_order_retention_days: number;
         };
         /**
          * AdminSettingsUpdateRequest
@@ -3052,6 +3180,10 @@ export interface components {
             duplicate_order_window_hours?: number | null;
             /** Auto Confirm Low Risk */
             auto_confirm_low_risk?: boolean | null;
+            /** Incomplete Order Throttle Seconds */
+            incomplete_order_throttle_seconds?: number | null;
+            /** Incomplete Order Retention Days */
+            incomplete_order_retention_days?: number | null;
         };
         /**
          * AdminUserCreateRequest
@@ -4787,6 +4919,59 @@ export interface components {
             status: string;
         };
         /**
+         * IncompleteOrderCaptureRequest
+         * @description Public checkout capture payload for unfinished checkouts.
+         */
+        IncompleteOrderCaptureRequest: {
+            /** Session Id */
+            session_id: string;
+            /** Phone */
+            phone: string;
+            /** Name */
+            name?: string | null;
+            /** District */
+            district?: string | null;
+            /** Thana */
+            thana?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Cart */
+            cart?: components["schemas"]["IncompleteOrderCartItem"][];
+            /** Website */
+            website?: string | null;
+        };
+        /**
+         * IncompleteOrderCaptureResponse
+         * @description Minimal acknowledgement for public incomplete checkout capture.
+         */
+        IncompleteOrderCaptureResponse: {
+            /** Saved */
+            saved: boolean;
+            /** Id */
+            id?: number | null;
+        };
+        /**
+         * IncompleteOrderCartItem
+         * @description Snapshot of a single cart line captured from an unfinished checkout.
+         */
+        IncompleteOrderCartItem: {
+            /** Variant Id */
+            variant_id?: number | null;
+            /** Product Id */
+            product_id?: number | null;
+            /** Product Name */
+            product_name: string;
+            /** Sku */
+            sku?: string | null;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /** Unit Price */
+            unit_price?: number | string | null;
+        };
+        /**
          * InventoryAlertListResponse
          * @description Paginated low-stock alert list.
          */
@@ -5750,6 +5935,11 @@ export interface components {
             delivery_rate_outside_dhaka: string | null;
             /** Free Delivery Threshold */
             free_delivery_threshold: string;
+            /**
+             * Incomplete Order Throttle Seconds
+             * @default 10
+             */
+            incomplete_order_throttle_seconds: number;
         };
         /**
          * ReconcileConsignmentRequest
@@ -7116,6 +7306,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderTrackingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    capture_incomplete_api_v1_incomplete_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncompleteOrderCaptureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncompleteOrderCaptureResponse"];
                 };
             };
             /** @description Validation Error */
@@ -9723,6 +9946,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_incomplete_orders_api_v1_admin_incomplete_orders_get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminIncompleteOrderListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cleanup_incomplete_orders_api_v1_admin_incomplete_orders_cleanup_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminIncompleteOrderCleanupResponse"];
                 };
             };
             /** @description Validation Error */

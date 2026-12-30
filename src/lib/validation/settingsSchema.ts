@@ -65,6 +65,16 @@ export const adminSettingsFormSchema = z.object({
     .min(1, "Must be at least 1 hour.")
     .max(720, "Must be 720 hours or fewer."),
   auto_confirm_low_risk: z.boolean(),
+  incomplete_order_throttle_seconds: z
+    .number({ message: "Enter a whole number between 3 and 120." })
+    .int("Must be a whole number.")
+    .min(3, "Must be at least 3 seconds.")
+    .max(120, "Must be 120 seconds or fewer."),
+  incomplete_order_retention_days: z
+    .number({ message: "Enter a whole number between 1 and 365." })
+    .int("Must be a whole number.")
+    .min(1, "Must be at least 1 day.")
+    .max(365, "Must be 365 days or fewer."),
 });
 
 export type AdminSettingsFormValues = z.infer<typeof adminSettingsFormSchema>;

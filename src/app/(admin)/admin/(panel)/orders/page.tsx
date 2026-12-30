@@ -46,14 +46,17 @@ export default async function AdminOrdersPage({
 
   const { status } = await searchParams;
   const rawStatus = Array.isArray(status) ? status[0] : status;
-  const validStatus = ORDER_STATUSES.find(
-    (entry): entry is AdminOrderStatus => entry === rawStatus,
-  );
+  const initialStatus =
+    rawStatus === "incomplete"
+      ? "incomplete"
+      : (ORDER_STATUSES.find(
+          (entry): entry is AdminOrderStatus => entry === rawStatus,
+        ) ?? "all");
 
   return (
     <AdminOrdersComponent
       permissions={session.admin.permissions}
-      initialStatus={validStatus ?? "all"}
+      initialStatus={initialStatus}
     />
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { AdminIncompleteOrdersTab } from "@/Components/Admin-Orders/AdminIncompleteOrdersTab";
 import { AdminOrderCustomForm } from "@/Components/Admin-Orders/AdminOrderCustomForm";
 import {
   formatPercentRatio,
@@ -52,7 +53,7 @@ import type {
   AdminOrderStatus,
 } from "@/lib/types/adminOrderTypes";
 
-type StatusTab = AdminOrderStatus | "all";
+type StatusTab = AdminOrderStatus | "all" | "incomplete";
 
 interface AdminOrdersComponentProps {
   permissions: string[];
@@ -115,15 +116,22 @@ export function AdminOrdersComponent({
     return () => clearTimeout(timer);
   }, [search]);
 
+  const isIncompleteTab = activeStatus === "incomplete";
+
   const listParams: AdminOrderListParams = {
-    status: activeStatus === "all" ? undefined : activeStatus,
+    status:
+      activeStatus === "all" || activeStatus === "incomplete"
+        ? undefined
+        : activeStatus,
     search: debouncedSearch || undefined,
     product_id: appliedProductId,
     page,
     page_size: pageSize,
   };
 
-  const orders = useAdminOrders(listParams, { enabled: canView });
+  const orders = useAdminOrders(listParams, {
+    enabled: canView && !isIncompleteTab,
+  });
   const updateStatus = useUpdateAdminOrderStatus();
   const exportCsv = useAdminOrdersCsvExport();
 
@@ -141,11 +149,11 @@ export function AdminOrdersComponent({
     );
   }
 
-  if (orders.isPending) {
+  if (!isIncompleteTab && orders.isPending) {
     return <AdminOrdersSkeleton />;
   }
 
-  if (orders.isError || !orders.data) {
+  if (!isIncompleteTab && (orders.isError || !orders.data)) {
     return (
       <section
         role="alert"
@@ -167,7 +175,12 @@ export function AdminOrdersComponent({
     );
   }
 
-  const data = orders.data;
+  const data = orders.data ?? {
+    items: [],
+    total: 0,
+    page: 1,
+    page_size: pageSize,
+  };
   const totalPages = Math.max(1, Math.ceil(data.total / data.page_size));
   const rangeStart =
     data.total === 0 ? 0 : (data.page - 1) * data.page_size + 1;
@@ -194,7 +207,10 @@ export function AdminOrdersComponent({
   };
 
   const filterList = {
-    status: activeStatus === "all" ? undefined : activeStatus,
+    status:
+      activeStatus === "all" || activeStatus === "incomplete"
+        ? undefined
+        : activeStatus,
     search: debouncedSearch || undefined,
     product_id: appliedProductId,
   };
@@ -295,32 +311,34 @@ export function AdminOrdersComponent({
             View, confirm, hold, cancel, export and print orders by store rules.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {canCreateCustom ? (
-            <Button
-              variant={showCustomForm ? "secondary" : "default"}
-              onClick={() => setShowCustomForm((current) => !current)}
-            >
-              {showCustomForm ? "Close" : "Custom order"}
-            </Button>
-          ) : null}
-          {canExport ? (
-            <Button
-              variant="outline"
-              disabled={exportCsv.isPending}
-              onClick={() => void handleExport()}
-            >
-              {exportCsv.isPending
-                ? "Preparing CSV..."
-                : selectedIds.size > 0
-                  ? `Export selected (${selectedIds.size})`
-                  : "Export CSV"}
-            </Button>
-          ) : null}
-        </div>
+        {!isIncompleteTab ? (
+          <div className="flex flex-wrap gap-2">
+            {canCreateCustom ? (
+              <Button
+                variant={showCustomForm ? "secondary" : "default"}
+                onClick={() => setShowCustomForm((current) => !current)}
+              >
+                {showCustomForm ? "Close" : "Custom order"}
+              </Button>
+            ) : null}
+            {canExport ? (
+              <Button
+                variant="outline"
+                disabled={exportCsv.isPending}
+                onClick={() => void handleExport()}
+              >
+                {exportCsv.isPending
+                  ? "Preparing CSV..."
+                  : selectedIds.size > 0
+                    ? `Export selected (${selectedIds.size})`
+                    : "Export CSV"}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      {showCustomForm && canCreateCustom ? (
+      {!isIncompleteTab && showCustomForm && canCreateCustom ? (
         <AdminOrderCustomForm
           onCancel={() => setShowCustomForm(false)}
           onCreated={(orderId) => {
@@ -334,8 +352,14 @@ export function AdminOrdersComponent({
         role="tablist"
         aria-label="Order status"
       >
-        {(["all", ...ORDER_STATUSES] as const).map((status) => {
+        {(["all", ...ORDER_STATUSES, "incomplete"] as const).map((status) => {
           const isActive = activeStatus === status;
+          const label =
+            status === "all"
+              ? "All"
+              : status === "incomplete"
+                ? "Incomplete"
+                : STATUS_LABELS[status];
           return (
             <button
               key={status}
@@ -354,11 +378,16 @@ export function AdminOrdersComponent({
                   : "border-border bg-card text-foreground hover:bg-muted"
               }`}
             >
-              {status === "all" ? "All" : STATUS_LABELS[status]}
+              {label}
             </button>
           );
         })}
       </div>
+
+      {isIncompleteTab ? (
+        <AdminIncompleteOrdersTab permissions={permissions} />
+      ) : (
+        <>
 
       {actionError ? (
         <p
@@ -766,6 +795,8 @@ export function AdminOrdersComponent({
           )}
         </CardContent>
       </Card>
+        </>
+      )}
     </section>
   );
 }

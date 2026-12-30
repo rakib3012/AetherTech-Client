@@ -20,6 +20,8 @@ const VALID_INPUT: AdminSettingsFormValues = {
   soft_lock_low_stock_threshold: 5,
   duplicate_order_window_hours: 24,
   auto_confirm_low_risk: false,
+  incomplete_order_throttle_seconds: 10,
+  incomplete_order_retention_days: 30,
 };
 
 describe("adminSettingsFormSchema", () => {
@@ -134,6 +136,36 @@ describe("adminSettingsFormSchema", () => {
       adminSettingsFormSchema.safeParse({
         ...VALID_INPUT,
         auto_confirm_low_risk: "true",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("enforces numeric ranges for incomplete checkout throttle and retention", () => {
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        incomplete_order_throttle_seconds: 2,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        incomplete_order_throttle_seconds: 121,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        incomplete_order_retention_days: 0,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        incomplete_order_retention_days: 366,
       }).success,
     ).toBe(false);
   });
