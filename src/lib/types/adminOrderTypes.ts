@@ -14,6 +14,11 @@ export type AdminOrderCallLogOutcome =
 export type AdminOrderTimelineEvent =
   components["schemas"]["AdminOrderTimelineEventResponse"];
 export type AdminOrderReturn = components["schemas"]["AdminOrderReturnResponse"];
+export type AdminOrderRiskReason = components["schemas"]["AdminOrderRiskReason"];
+export type AdminOrderRiskAssessmentResponse =
+  components["schemas"]["AdminOrderRiskAssessmentResponse"];
+export type AdminOrderDeliveryTrustResponse =
+  components["schemas"]["AdminOrderDeliveryTrustResponse"];
 
 export type AdminOrderListParams = NonNullable<
   paths["/api/v1/admin/orders"]["get"]["parameters"]["query"]

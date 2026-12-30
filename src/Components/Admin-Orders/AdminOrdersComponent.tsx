@@ -6,6 +6,10 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { AdminOrderCustomForm } from "@/Components/Admin-Orders/AdminOrderCustomForm";
+import {
+  formatPercentRatio,
+  getRiskBandBadgeClass,
+} from "@/Components/Admin-Orders/AdminOrderRiskAndTrustCards";
 import { AdminOrdersSkeleton } from "@/Components/Admin-Orders/AdminOrdersSkeleton";
 import { AdminOrderStatusBadge } from "@/Components/Admin-Orders/AdminOrderStatusBadge";
 import { Badge } from "@/Components/ui/badge";
@@ -74,26 +78,6 @@ const PAGE_SIZE_ITEMS: Record<string, string> = {
   "50": "50",
   "100": "100",
 };
-
-function getRiskScoreBadgeClass(score: number): string {
-  if (score <= 30) {
-    return "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
-  }
-  if (score <= 65) {
-    return "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400";
-  }
-  return "border-destructive/30 bg-destructive/10 text-destructive";
-}
-
-function formatDeliveryRatio(value: string | null | undefined): string {
-  if (value == null) return "—";
-  const trimmed = value.trim();
-  if (!/^-?\d+(\.\d+)?$/.test(trimmed)) return "—";
-  const cleaned = trimmed
-    .replace(/(\.\d*?[1-9])0+$/, "$1")
-    .replace(/\.0+$/, "");
-  return `${cleaned}%`;
-}
 
 export function AdminOrdersComponent({
   permissions,
@@ -573,6 +557,17 @@ export function AdminOrdersComponent({
                             >
                               {item.order_number}
                             </Link>
+                            {item.duplicate_of_id != null &&
+                            item.duplicate_of_order_number ? (
+                              <div className="mt-1">
+                                <Link
+                                  href={`/admin/orders/${item.duplicate_of_id}`}
+                                  className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
+                                >
+                                  Duplicate of #{item.duplicate_of_order_number}
+                                </Link>
+                              </div>
+                            ) : null}
                             <p className="mt-1 text-xs text-muted-foreground">
                               {formatDhakaDateTime(item.created_at)}
                             </p>
@@ -595,18 +590,60 @@ export function AdminOrdersComponent({
                           </td>
                           <td className="px-3 py-4">
                             {item.risk_score != null ? (
-                              <span
-                                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${getRiskScoreBadgeClass(item.risk_score)}`}
-                              >
-                                {item.risk_score}%
-                              </span>
+                              (() => {
+                                const reasons = item.risk_reasons ?? [];
+                                const badgeClass = getRiskBandBadgeClass(
+                                  item.risk_band,
+                                  item.risk_score,
+                                );
+                                if (reasons.length === 0) {
+                                  return (
+                                    <span
+                                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${badgeClass}`}
+                                    >
+                                      {item.risk_score}%
+                                    </span>
+                                  );
+                                }
+                                return (
+                                  <div
+                                    tabIndex={0}
+                                    title={reasons.join(" • ")}
+                                    aria-label={`Risk score ${item.risk_score}%${item.risk_band ? ` (${item.risk_band})` : ""}: ${reasons.join("; ")}`}
+                                    className="group relative inline-block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  >
+                                    <span
+                                      className={`inline-flex cursor-help items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${badgeClass}`}
+                                    >
+                                      {item.risk_score}%
+                                    </span>
+                                    <div
+                                      role="tooltip"
+                                      className="pointer-events-none absolute left-0 top-full z-20 mt-1.5 hidden w-64 rounded-md border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-md group-hover:block group-focus-within:block"
+                                    >
+                                      <p className="font-semibold text-foreground">
+                                        {item.risk_band
+                                          ? `${item.risk_band} risk (${item.risk_score}%)`
+                                          : `Risk reasons (${item.risk_score}%)`}
+                                      </p>
+                                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted-foreground">
+                                        {reasons.map((reason, index) => (
+                                          <li key={`${item.id}-reason-${index}`}>
+                                            {reason}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  </div>
+                                );
+                              })()
                             ) : (
                               <span className="text-xs text-muted-foreground">
                                 —
                               </span>
                             )}
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                              Ratio: {formatDeliveryRatio(item.external_ratio)}
+                              Ratio: {formatPercentRatio(item.external_ratio)}
                             </p>
                           </td>
                           <td className="px-3 py-4">

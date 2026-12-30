@@ -11,6 +11,7 @@ import { AdminOrderEditForm } from "@/Components/Admin-Orders/AdminOrderEditForm
 import { AdminOrderInvoice } from "@/Components/Admin-Orders/AdminOrderInvoice";
 import { AdminOrderNotesSection } from "@/Components/Admin-Orders/AdminOrderNotesSection";
 import { AdminOrderReturnSection } from "@/Components/Admin-Orders/AdminOrderReturnSection";
+import { AdminOrderRiskAndTrustCards } from "@/Components/Admin-Orders/AdminOrderRiskAndTrustCards";
 import { AdminOrderStatusActions } from "@/Components/Admin-Orders/AdminOrderStatusActions";
 import { AdminOrderStatusBadge } from "@/Components/Admin-Orders/AdminOrderStatusBadge";
 import { AdminOrderDetailSkeleton } from "@/Components/Admin-Orders/AdminOrdersSkeleton";
@@ -159,6 +160,15 @@ export function AdminOrderDetailComponent({
               {order.order_number}
             </h1>
             <AdminOrderStatusBadge status={order.status} />
+            {order.duplicate_of_id != null &&
+            order.duplicate_of_order_number ? (
+              <Link
+                href={`/admin/orders/${order.duplicate_of_id}`}
+                className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
+              >
+                Duplicate of #{order.duplicate_of_order_number}
+              </Link>
+            ) : null}
           </div>
           <p className="text-sm text-muted-foreground">
             Created: {formatDhakaDateTime(order.created_at)}
@@ -229,26 +239,6 @@ export function AdminOrderDetailComponent({
             </p>
           ) : null}
         </div>
-      ) : null}
-
-      {order.duplicate_of_order_number ? (
-        <p
-          role="status"
-          className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm print:hidden"
-        >
-          Possible duplicate of order {order.duplicate_of_order_number}.
-          {order.duplicate_of_id ? (
-            <>
-              {" "}
-              <Link
-                href={`/admin/orders/${order.duplicate_of_id}`}
-                className="font-medium text-primary hover:underline"
-              >
-                {order.duplicate_of_order_number}
-              </Link>
-            </>
-          ) : null}
-        </p>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -447,6 +437,11 @@ export function AdminOrderDetailComponent({
               </dl>
             </CardContent>
           </Card>
+
+          <AdminOrderRiskAndTrustCards
+            riskAssessment={order.risk_assessment}
+            deliveryTrust={order.delivery_trust}
+          />
 
           <AdminOrderCourierCard order={order} canDispatch={canDispatch} />
 

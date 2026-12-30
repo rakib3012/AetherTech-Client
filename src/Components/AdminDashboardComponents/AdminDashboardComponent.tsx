@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { getRiskBandBadgeClass } from "@/Components/Admin-Orders/AdminOrderRiskAndTrustCards";
 import { AdminDashboardSkeleton } from "@/Components/AdminDashboardComponents/AdminDashboardSkeleton";
 import { Badge } from "@/Components/ui/badge";
 import { Button } from "@/Components/ui/button";
@@ -234,6 +235,314 @@ export function AdminDashboardComponent({
                 <p className="mt-1 text-xs text-muted-foreground">
                   Returned, Cancelled &amp; Fake orders
                 </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      ) : null}
+
+      {data ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-foreground">
+              Action queue &amp; risk alerts
+            </h2>
+            {!isLimitedView ? (
+              <Link
+                href="/admin/risk"
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                Open risk center
+              </Link>
+            ) : null}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Link
+              href={isLimitedView ? "/admin/orders?status=Pending" : "/admin/risk"}
+              className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Card
+                className={`h-full transition-colors hover:border-primary/50 ${
+                  data.risk_alerts.high_risk_pending_count > 0
+                    ? "border-destructive/40 bg-destructive/5"
+                    : ""
+                }`}
+              >
+                <CardHeader className="pb-2">
+                  <CardDescription>High risk pending</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p
+                    className={`text-2xl font-bold tracking-tight tabular-nums ${
+                      data.risk_alerts.high_risk_pending_count > 0
+                        ? "text-destructive"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {data.risk_alerts.high_risk_pending_count}
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            <Link
+              href="/admin/orders?status=Pending"
+              className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Card
+                className={`h-full transition-colors hover:border-primary/50 ${
+                  data.risk_alerts.duplicate_pending_count > 0
+                    ? "border-amber-500/40 bg-amber-500/5"
+                    : ""
+                }`}
+              >
+                <CardHeader className="pb-2">
+                  <CardDescription>Duplicate pending</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p
+                    className={`text-2xl font-bold tracking-tight tabular-nums ${
+                      data.risk_alerts.duplicate_pending_count > 0
+                        ? "text-amber-700 dark:text-amber-400"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {data.risk_alerts.duplicate_pending_count}
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {isLimitedView ? (
+              <Card
+                className={`h-full ${
+                  data.risk_alerts.fake_blacklist_suggestions_count > 0
+                    ? "border-destructive/40 bg-destructive/5"
+                    : ""
+                }`}
+              >
+                <CardHeader className="pb-2">
+                  <CardDescription>Fake blacklist suggestions</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p
+                    className={`text-2xl font-bold tracking-tight tabular-nums ${
+                      data.risk_alerts.fake_blacklist_suggestions_count > 0
+                        ? "text-destructive"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {data.risk_alerts.fake_blacklist_suggestions_count}
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <Link
+                href="/admin/risk"
+                className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Card
+                  className={`h-full transition-colors hover:border-primary/50 ${
+                    data.risk_alerts.fake_blacklist_suggestions_count > 0
+                      ? "border-destructive/40 bg-destructive/5"
+                      : ""
+                  }`}
+                >
+                  <CardHeader className="pb-2">
+                    <CardDescription>Fake blacklist suggestions</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <p
+                      className={`text-2xl font-bold tracking-tight tabular-nums ${
+                        data.risk_alerts.fake_blacklist_suggestions_count > 0
+                          ? "text-destructive"
+                          : "text-foreground"
+                      }`}
+                    >
+                      {data.risk_alerts.fake_blacklist_suggestions_count}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
+            )}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
+                <div>
+                  <CardTitle className="text-base">
+                    Pending over 12 hours
+                  </CardTitle>
+                  <CardDescription>
+                    Pending orders waiting longer than 12 hours
+                  </CardDescription>
+                </div>
+                <Badge
+                  variant={
+                    data.action_queue.pending_over_12h_count > 0
+                      ? "destructive"
+                      : "secondary"
+                  }
+                >
+                  {data.action_queue.pending_over_12h_count}
+                </Badge>
+              </CardHeader>
+              <CardContent>
+                {data.action_queue.pending_over_12h_orders.length === 0 ? (
+                  <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+                    All pending orders are within the 12-hour window.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="divide-y divide-border">
+                      {data.action_queue.pending_over_12h_orders.map((item) => (
+                        <li
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link
+                                href={`/admin/orders/${item.id}`}
+                                className="font-mono text-sm font-semibold text-primary hover:underline"
+                              >
+                                {item.order_number}
+                              </Link>
+                              <Badge variant="outline" className="tabular-nums">
+                                {item.age_hours}h
+                              </Badge>
+                            </div>
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                              {item.name} · {item.phone}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium tabular-nums">
+                              {formatBdt(item.total)}
+                            </span>
+                            {item.risk_score != null ? (
+                              <span
+                                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${getRiskBandBadgeClass(item.risk_band, item.risk_score)}`}
+                              >
+                                {item.risk_score}%
+                              </span>
+                            ) : null}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    {data.action_queue.pending_over_12h_count >
+                    data.action_queue.pending_over_12h_orders.length ? (
+                      <p className="mt-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
+                        Showing{" "}
+                        {data.action_queue.pending_over_12h_orders.length} of{" "}
+                        {data.action_queue.pending_over_12h_count} —{" "}
+                        <Link
+                          href="/admin/orders?status=Pending"
+                          className="font-medium text-primary hover:underline"
+                        >
+                          View all pending
+                        </Link>
+                      </p>
+                    ) : null}
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
+                <div>
+                  <CardTitle className="text-base">
+                    High-value orders (৳10,000+)
+                  </CardTitle>
+                  <CardDescription>
+                    Pending or held orders needing review or admin approval
+                  </CardDescription>
+                </div>
+                <Badge
+                  variant={
+                    data.action_queue.high_value_pending_count > 0
+                      ? "default"
+                      : "secondary"
+                  }
+                >
+                  {data.action_queue.high_value_pending_count}
+                </Badge>
+              </CardHeader>
+              <CardContent>
+                {data.action_queue.high_value_pending_orders.length === 0 ? (
+                  <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+                    No pending high-value orders right now.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="divide-y divide-border">
+                      {data.action_queue.high_value_pending_orders.map(
+                        (item) => (
+                          <li
+                            key={item.id}
+                            className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <Link
+                                  href={`/admin/orders/${item.id}`}
+                                  className="font-mono text-sm font-semibold text-primary hover:underline"
+                                >
+                                  {item.order_number}
+                                </Link>
+                                <Badge
+                                  variant={
+                                    item.requires_admin_approval
+                                      ? "destructive"
+                                      : "outline"
+                                  }
+                                >
+                                  {item.requires_admin_approval
+                                    ? "Admin approval"
+                                    : "৳10k+ review"}
+                                </Badge>
+                                <Badge variant="secondary">{item.status}</Badge>
+                              </div>
+                              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                {item.name} · {item.phone}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium tabular-nums">
+                                {formatBdt(item.total)}
+                              </span>
+                              {item.risk_score != null ? (
+                                <span
+                                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${getRiskBandBadgeClass(item.risk_band, item.risk_score)}`}
+                                >
+                                  {item.risk_score}%
+                                </span>
+                              ) : null}
+                            </div>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                    {data.action_queue.high_value_pending_count >
+                    data.action_queue.high_value_pending_orders.length ? (
+                      <p className="mt-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
+                        Showing{" "}
+                        {data.action_queue.high_value_pending_orders.length} of{" "}
+                        {data.action_queue.high_value_pending_count} —{" "}
+                        <Link
+                          href="/admin/orders?status=Pending"
+                          className="font-medium text-primary hover:underline"
+                        >
+                          View all pending
+                        </Link>
+                      </p>
+                    ) : null}
+                  </>
+                )}
               </CardContent>
             </Card>
           </div>

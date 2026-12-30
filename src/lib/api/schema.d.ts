@@ -2492,6 +2492,46 @@ export interface components {
             quantity: number;
         };
         /**
+         * AdminOrderDeliveryTrustResponse
+         * @description Customer delivery history, cached external courier ratio, and trust signals.
+         */
+        AdminOrderDeliveryTrustResponse: {
+            /** Total Orders */
+            total_orders: number;
+            /** Delivered Count */
+            delivered_count: number;
+            /** Returned Count */
+            returned_count: number;
+            /** Cancelled Count */
+            cancelled_count: number;
+            /** Fake Count */
+            fake_count: number;
+            /** Own Delivery Ratio */
+            own_delivery_ratio?: string | null;
+            /** External Ratio */
+            external_ratio?: string | null;
+            /** External Total Parcels */
+            external_total_parcels?: number | null;
+            /** External Delivered Parcels */
+            external_delivered_parcels?: number | null;
+            /** External Cancelled Parcels */
+            external_cancelled_parcels?: number | null;
+            /** External Provider Status */
+            external_provider_status?: string | null;
+            /**
+             * Is Blacklisted
+             * @default false
+             */
+            is_blacklisted: boolean;
+            /**
+             * Is Whitelisted
+             * @default false
+             */
+            is_whitelisted: boolean;
+            /** Customer Segment */
+            customer_segment?: string | null;
+        };
+        /**
          * AdminOrderDetailResponse
          * @description Full admin order detail with items, notes, timeline, RMA and allowed transitions.
          */
@@ -2586,6 +2626,8 @@ export interface components {
             /** Cancel Request Note */
             cancel_request_note?: string | null;
             consignment?: components["schemas"]["ConsignmentRead"] | null;
+            risk_assessment?: components["schemas"]["AdminOrderRiskAssessmentResponse"] | null;
+            delivery_trust?: components["schemas"]["AdminOrderDeliveryTrustResponse"] | null;
         };
         /**
          * AdminOrderEditRequest
@@ -2668,8 +2710,16 @@ export interface components {
             cancel_requested: boolean;
             /** Risk Score */
             risk_score?: number | null;
+            /** Risk Band */
+            risk_band?: string | null;
+            /** Risk Reasons */
+            risk_reasons?: string[];
             /** External Ratio */
             external_ratio?: string | null;
+            /** Duplicate Of Id */
+            duplicate_of_id?: number | null;
+            /** Duplicate Of Order Number */
+            duplicate_of_order_number?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -2791,6 +2841,37 @@ export interface components {
             note?: string | null;
             /** Outcome */
             outcome?: ("replaced" | "refunded" | "rejected" | "pending") | null;
+        };
+        /**
+         * AdminOrderRiskAssessmentResponse
+         * @description Stored risk score, band, reasons, and external ratio for an order.
+         */
+        AdminOrderRiskAssessmentResponse: {
+            /** Score */
+            score: number;
+            /** Band */
+            band: string;
+            /** Reasons */
+            reasons: components["schemas"]["AdminOrderRiskReason"][];
+            /** External Ratio */
+            external_ratio?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * AdminOrderRiskReason
+         * @description One human-readable reason entry from a stored risk assessment.
+         */
+        AdminOrderRiskReason: {
+            /** Code */
+            code?: string | null;
+            /** Label */
+            label: string;
+            /** Points */
+            points?: number | null;
         };
         /**
          * AdminOrderStatusUpdateRequest
@@ -4444,6 +4525,51 @@ export interface components {
             created_at: string;
         };
         /**
+         * DashboardActionOrderItem
+         * @description Urgent order item surfaced in the Dashboard Action Queue.
+         */
+        DashboardActionOrderItem: {
+            /** Id */
+            id: number;
+            /** Order Number */
+            order_number: string;
+            /** Status */
+            status: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Total */
+            total: string;
+            /** Risk Score */
+            risk_score?: number | null;
+            /** Risk Band */
+            risk_band?: string | null;
+            /** Age Hours */
+            age_hours: number;
+            /** Requires Admin Approval */
+            requires_admin_approval: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * DashboardActionQueue
+         * @description Live operational backlog of urgent orders requiring staff action.
+         */
+        DashboardActionQueue: {
+            /** Pending Over 12H Count */
+            pending_over_12h_count: number;
+            /** Pending Over 12H Orders */
+            pending_over_12h_orders: components["schemas"]["DashboardActionOrderItem"][];
+            /** High Value Pending Count */
+            high_value_pending_count: number;
+            /** High Value Pending Orders */
+            high_value_pending_orders: components["schemas"]["DashboardActionOrderItem"][];
+        };
+        /**
          * DashboardCashSummary
          * @description BDT cash flow cards for Admin / Super Admin (redacted for Operator).
          */
@@ -4461,7 +4587,7 @@ export interface components {
         };
         /**
          * DashboardResponse
-         * @description Admin dashboard order counts by status and optional cash summary.
+         * @description Admin dashboard order counts by status, cash summary, action queue, and risk alerts.
          */
         DashboardResponse: {
             /**
@@ -4482,6 +4608,20 @@ export interface components {
                 [key: string]: number;
             };
             cash: components["schemas"]["DashboardCashSummary"] | null;
+            action_queue: components["schemas"]["DashboardActionQueue"];
+            risk_alerts: components["schemas"]["DashboardRiskAlerts"];
+        };
+        /**
+         * DashboardRiskAlerts
+         * @description Live counts of high-risk, duplicate, and fake-suggestion alerts.
+         */
+        DashboardRiskAlerts: {
+            /** High Risk Pending Count */
+            high_risk_pending_count: number;
+            /** Duplicate Pending Count */
+            duplicate_pending_count: number;
+            /** Fake Blacklist Suggestions Count */
+            fake_blacklist_suggestions_count: number;
         };
         /**
          * DuplicateOrderWarning
