@@ -3,6 +3,8 @@ import { z } from "zod";
 const BASIC_EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const NON_NEGATIVE_DECIMAL_RE = /^\d{1,10}(\.\d{1,2})?$/;
 const META_PIXEL_ID_RE = /^\d{5,30}$/;
+const GA4_MEASUREMENT_ID_RE = /^G-[A-Z0-9]{4,20}$/;
+const UNSAFE_HTML_CHARS_RE = /[<>"']/;
 
 const optionalNonNegativeDecimal = z
   .string()
@@ -87,6 +89,22 @@ export const adminSettingsFormSchema = z.object({
     .string()
     .trim()
     .max(64, "Meta test event code must be 64 characters or fewer."),
+  ga4_measurement_id: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || GA4_MEASUREMENT_ID_RE.test(value.toUpperCase()),
+      {
+        message: "GA4 Measurement ID must match G-XXXXXXXXXX or be left blank.",
+      },
+    ),
+  google_site_verification: z
+    .string()
+    .trim()
+    .max(128, "Google verification token must be 128 characters or fewer.")
+    .refine((value) => !UNSAFE_HTML_CHARS_RE.test(value), {
+      message: "Google verification token cannot contain <, >, \", or '.",
+    }),
 });
 
 export type AdminSettingsFormValues = z.infer<typeof adminSettingsFormSchema>;

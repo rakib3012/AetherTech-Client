@@ -3,6 +3,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import type { DeliveryZone } from "@/lib/store/cartValidation";
+
 export type CartItem = {
   variantId: number;
   quantity: number;
@@ -10,10 +12,12 @@ export type CartItem = {
 
 type CartState = {
   items: CartItem[];
+  deliveryZone: DeliveryZone;
   isOpen: boolean;
   hydrated: boolean;
   add: (variantId: number, quantity?: number) => void;
   setQuantity: (variantId: number, quantity: number) => void;
+  setDeliveryZone: (deliveryZone: DeliveryZone) => void;
   remove: (variantId: number) => void;
   clear: () => void;
   open: () => void;
@@ -25,6 +29,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      deliveryZone: "dhaka",
       isOpen: false,
       hydrated: false,
       add: (variantId, quantity = 1) =>
@@ -49,6 +54,7 @@ export const useCartStore = create<CartState>()(
                   item.variantId === variantId ? { ...item, quantity } : item,
                 ),
         })),
+      setDeliveryZone: (deliveryZone) => set({ deliveryZone }),
       remove: (variantId) =>
         set((state) => ({
           items: state.items.filter((item) => item.variantId !== variantId),
@@ -62,7 +68,10 @@ export const useCartStore = create<CartState>()(
       name: "aethertech-cart",
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({
+        items: state.items,
+        deliveryZone: state.deliveryZone,
+      }),
       skipHydration: true,
     },
   ),

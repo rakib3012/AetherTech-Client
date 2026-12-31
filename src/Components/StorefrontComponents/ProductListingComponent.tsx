@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { ProductFilters } from "@/Components/StorefrontComponents/ProductFilters";
+import {
+  ProductFilters,
+  ProductListingToolbar,
+} from "@/Components/StorefrontComponents/ProductFilters";
 import { ProductGrid } from "@/Components/StorefrontComponents/ProductGrid";
 import {
   StorefrontBreadcrumbs,
@@ -160,7 +163,7 @@ export function ProductListingComponent({
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
         <aside
           aria-label="Filters"
-          className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1"
+          className="hidden lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1"
         >
           <ProductFilters
             action={basePath}
@@ -177,9 +180,22 @@ export function ProductListingComponent({
         </aside>
 
         <div className="min-w-0 space-y-4">
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {`${data.total} products`}
-          </p>
+          <ProductListingToolbar
+            total={data.total}
+            searchParams={searchParams}
+            filterProps={{
+              action: basePath,
+              categories,
+              brands,
+              attributes,
+              params,
+              lockedCategoryId,
+              lockedBrandId,
+              searchField,
+              searchValue,
+              lockOffer,
+            }}
+          />
           <ProductGrid products={data.items} columns={3} />
           {pageCount > 1 ? (
             <nav

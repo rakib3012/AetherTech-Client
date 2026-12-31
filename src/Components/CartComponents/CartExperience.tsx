@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -42,12 +43,13 @@ export function CartExperience() {
 
 function CartDrawer() {
   const items = useCartStore((state) => state.items);
+  const deliveryZone = useCartStore((state) => state.deliveryZone);
   const isOpen = useCartStore((state) => state.isOpen);
   const hydrated = useCartStore((state) => state.hydrated);
   const close = useCartStore((state) => state.close);
   const remove = useCartStore((state) => state.remove);
   const setQuantity = useCartStore((state) => state.setQuantity);
-  const [deliveryZone, setDeliveryZone] = useState<DeliveryZone>("dhaka");
+  const setDeliveryZone = useCartStore((state) => state.setDeliveryZone);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -88,7 +90,7 @@ function CartDrawer() {
       if (event.key !== "Tab" || !dialogRef.current) return;
 
       const focusableElements = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]',
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]',
       );
       const first = focusableElements.item(0);
       const last = focusableElements.item(focusableElements.length - 1);
@@ -176,16 +178,20 @@ function CartDrawer() {
             <h2 id="cart-title" className="text-xl font-semibold">
               Your cart
             </h2>
-            <p className="text-sm text-muted-foreground">{itemCount} items</p>
+            <p className="text-sm text-muted-foreground">
+              {itemCount === 1 ? "1 item" : `${itemCount} items`}
+            </p>
           </div>
           <Button
             ref={closeButtonRef}
             type="button"
             variant="ghost"
-            className="min-h-11 min-w-11"
+            size="icon"
+            className="min-h-11 min-w-11 rounded-full"
+            aria-label="Close cart"
             onClick={close}
           >
-            Close cart
+            <X size={20} aria-hidden="true" />
           </Button>
         </div>
 
@@ -262,10 +268,13 @@ function CartDrawer() {
                       <Button
                         type="button"
                         variant="ghost"
-                        className="min-h-11 shrink-0"
+                        size="icon"
+                        className="min-h-11 min-w-11 shrink-0 rounded-full text-muted-foreground hover:text-destructive"
+                        aria-label="Remove item"
+                        title="Remove item"
                         onClick={() => remove(storedItem.variantId)}
                       >
-                        Remove
+                        <Trash2 size={18} aria-hidden="true" />
                       </Button>
                     </article>
                   );

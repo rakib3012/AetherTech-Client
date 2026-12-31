@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -12,13 +13,7 @@ import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { Button, buttonVariants } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/Components/ui/select";
+import { trackGa4Event } from "@/lib/analytics/ga4";
 import {
   generateMetaEventId,
   readMetaBrowserCookies,
@@ -61,6 +56,183 @@ const DELIVERY_REASON_LABELS = {
   free: "Free delivery",
 } as const;
 
+const SORTED_DISTRICT_NAMES: readonly string[] = [...BD_DISTRICTS]
+  .map((district) => district.name)
+  .sort((a, b) => a.localeCompare(b));
+
+interface SearchableSelectProps {
+  id: string;
+  value: string;
+  options: readonly string[];
+  placeholder: string;
+  searchPlaceholder: string;
+  emptyMessage: string;
+  disabled?: boolean;
+  invalid?: boolean;
+  onChange: (value: string) => void;
+}
+
+function SearchableSelect({
+  id,
+  value,
+  options,
+  placeholder,
+  searchPlaceholder,
+  emptyMessage,
+  disabled = false,
+  invalid = false,
+  onChange,
+}: SearchableSelectProps) {
+  const [open, setOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const filteredOptions = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return options;
+    return options.filter((option) => option.toLowerCase().includes(query));
+  }, [options, searchQuery]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    searchInputRef.current?.focus();
+
+    const handleMouseDown = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        event.target instanceof Node &&
+        !containerRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+        setSearchQuery("");
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setSearchQuery("");
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const handleSelect = (option: string) => {
+    onChange(option);
+    setOpen(false);
+    setSearchQuery("");
+    triggerRef.current?.focus();
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={open ? `${id}-listbox` : undefined}
+        aria-invalid={invalid}
+        disabled={disabled}
+        onClick={() => {
+          setOpen((prev) => {
+            if (prev) setSearchQuery("");
+            return !prev;
+          });
+        }}
+        className={cn(
+          "flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30",
+          !value && "text-muted-foreground",
+        )}
+      >
+        <span className="truncate">{value || placeholder}</span>
+        <ChevronDown
+          size={16}
+          className={cn(
+            "shrink-0 text-muted-foreground transition-transform",
+            open && "rotate-180",
+          )}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open ? (
+        <div className="absolute right-0 left-0 z-40 mt-1.5 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-md">
+          <div className="sticky top-0 border-b border-border bg-popover p-2">
+            <div className="relative">
+              <Search
+                size={15}
+                className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && filteredOptions.length > 0) {
+                    event.preventDefault();
+                    handleSelect(filteredOptions[0]);
+                  }
+                }}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                className="h-8 pl-8 text-sm"
+              />
+            </div>
+          </div>
+
+          <div
+            id={`${id}-listbox`}
+            role="listbox"
+            className="max-h-60 overflow-y-auto p-1"
+          >
+            {filteredOptions.length > 0 ? (
+              filteredOptions.map((option) => {
+                const isSelected = option === value;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelect(option)}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none",
+                      isSelected && "bg-accent/60 font-medium",
+                    )}
+                  >
+                    <span className="truncate">{option}</span>
+                    {isSelected ? (
+                      <Check size={15} className="shrink-0 text-primary" aria-hidden="true" />
+                    ) : null}
+                  </button>
+                );
+              })
+            ) : (
+              <p className="px-2.5 py-3 text-center text-xs text-muted-foreground">
+                {emptyMessage}
+              </p>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function newIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -81,6 +253,8 @@ export function CheckoutComponent({
   const router = useRouter();
   const isClient = useIsHydrated();
   const items = useCartStore((state) => state.items);
+  const cartDeliveryZone = useCartStore((state) => state.deliveryZone);
+  const setCartDeliveryZone = useCartStore((state) => state.setDeliveryZone);
   const cartHydrated = useCartStore((state) => state.hydrated);
   const clearCart = useCartStore((state) => state.clear);
 
@@ -128,14 +302,18 @@ export function CheckoutComponent({
     phoneValue.length > 0 ? getBdPhoneValidationError(phoneValue) : null;
   const phoneError = errors.phone?.message ?? phoneLiveError;
   const phoneField = register("phone");
-  const zone = getDeliveryZoneForDistrict(districtValue);
   const knownDistrict = findDistrict(districtValue);
+  const zone = knownDistrict
+    ? getDeliveryZoneForDistrict(knownDistrict.name)
+    : cartDeliveryZone;
   const thanaOptions = getThanasForDistrict(districtValue);
   const trimmedThana = thanaValue.trim();
-  const selectableThanas =
-    trimmedThana && !thanaOptions.includes(trimmedThana)
-      ? [trimmedThana, ...thanaOptions]
-      : thanaOptions;
+  const selectableThanas = useMemo(() => {
+    const sorted = [...thanaOptions].sort((a, b) => a.localeCompare(b));
+    return trimmedThana && !sorted.includes(trimmedThana)
+      ? [trimmedThana, ...sorted]
+      : sorted;
+  }, [thanaOptions, trimmedThana]);
 
   const validationPayload = useMemo(
     () =>
@@ -180,6 +358,16 @@ export function CheckoutComponent({
       value: Number(validatedCart.total),
       num_items: totalQty,
       content_ids: validatedCart.items.map((item) => item.sku),
+    });
+    trackGa4Event("begin_checkout", {
+      currency: "BDT",
+      value: Number(validatedCart.total),
+      items: validatedCart.items.map((item) => ({
+        item_id: item.sku,
+        item_name: item.product_name,
+        price: Number(item.unit_price),
+        quantity: item.quantity,
+      })),
     });
   }, [validatedCart]);
 
@@ -269,6 +457,18 @@ export function CheckoutComponent({
         },
         order.meta_event_id ?? payload.meta_event_id ?? undefined,
       );
+      trackGa4Event("purchase", {
+        transaction_id: order.order_number,
+        currency: "BDT",
+        value: Number(order.total),
+        shipping: Number(order.delivery_charge),
+        items: order.items.map((item) => ({
+          item_id: item.sku,
+          item_name: item.product_name,
+          price: Number(item.unit_price),
+          quantity: item.quantity,
+        })),
+      });
       setOrderPlaced(true);
       saveLastOrder(order);
       clearCart();
@@ -458,32 +658,26 @@ export function CheckoutComponent({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Label htmlFor="checkout-district">District</Label>
-              <Select
-                value={districtValue || null}
-                onValueChange={(value) => {
-                  const next = value ?? "";
+              <SearchableSelect
+                id="checkout-district"
+                value={districtValue}
+                options={SORTED_DISTRICT_NAMES}
+                placeholder="Select district"
+                searchPlaceholder="Search district..."
+                emptyMessage="No matching district found."
+                disabled={submitting}
+                invalid={Boolean(errors.district)}
+                onChange={(next) => {
                   setValue("district", next, {
                     shouldValidate: true,
                     shouldDirty: true,
                   });
                   setValue("thana", "", { shouldValidate: false });
+                  if (findDistrict(next)) {
+                    setCartDeliveryZone(getDeliveryZoneForDistrict(next));
+                  }
                 }}
-                disabled={submitting}
-              >
-                <SelectTrigger
-                  id="checkout-district"
-                  aria-invalid={Boolean(errors.district)}
-                >
-                  <SelectValue placeholder="Search district" />
-                </SelectTrigger>
-                <SelectContent>
-                  {BD_DISTRICTS.map((district) => (
-                    <SelectItem key={district.name} value={district.name}>
-                      {district.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
               {errors.district?.message ? (
                 <p className="text-sm text-destructive">{errors.district.message}</p>
               ) : null}
@@ -491,31 +685,22 @@ export function CheckoutComponent({
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="checkout-thana">Thana / Upazila</Label>
-              <Select
-                value={thanaValue || null}
-                onValueChange={(value) => {
-                  const next = value ?? "";
+              <SearchableSelect
+                id="checkout-thana"
+                value={thanaValue}
+                options={selectableThanas}
+                placeholder="Select thana"
+                searchPlaceholder="Search thana..."
+                emptyMessage="No matching thana found."
+                disabled={!districtValue || submitting}
+                invalid={Boolean(errors.thana)}
+                onChange={(next) => {
                   setValue("thana", next, {
                     shouldValidate: true,
                     shouldDirty: true,
                   });
                 }}
-                disabled={!districtValue || submitting}
-              >
-                <SelectTrigger
-                  id="checkout-thana"
-                  aria-invalid={Boolean(errors.thana)}
-                >
-                  <SelectValue placeholder="Search thana" />
-                </SelectTrigger>
-                <SelectContent>
-                  {selectableThanas.map((thana) => (
-                    <SelectItem key={thana} value={thana}>
-                      {thana}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
               {errors.thana?.message ? (
                 <p className="text-sm text-destructive">{errors.thana.message}</p>
               ) : !districtValue ? (

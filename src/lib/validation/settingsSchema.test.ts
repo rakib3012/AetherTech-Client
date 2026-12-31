@@ -25,6 +25,8 @@ const VALID_INPUT: AdminSettingsFormValues = {
   meta_pixel_id: "123456789012345",
   meta_capi_enabled: false,
   meta_test_event_code: "",
+  ga4_measurement_id: "G-ABCD123456",
+  google_site_verification: "google-site-verification-token-123",
 };
 
 describe("adminSettingsFormSchema", () => {
@@ -208,6 +210,51 @@ describe("adminSettingsFormSchema", () => {
       adminSettingsFormSchema.safeParse({
         ...VALID_INPUT,
         meta_test_event_code: "T".repeat(65),
+      }).success,
+    ).toBe(false);
+  });
+
+  it("validates GA4 Measurement ID and Google Search Console verification", () => {
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        ga4_measurement_id: "",
+        google_site_verification: "",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        ga4_measurement_id: "  g-abcd1234  ",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        ga4_measurement_id: "UA-123456-1",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        ga4_measurement_id: "G-123",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        google_site_verification: "x".repeat(129),
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        google_site_verification: 'abc<script>"test"',
       }).success,
     ).toBe(false);
   });

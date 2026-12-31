@@ -259,7 +259,7 @@ export function FooterComponent({ publicSettings = null }: FooterComponentProps)
               <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
                 Payment
               </p>
-              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card py-2 pl-3.5 pr-4 text-xs font-medium text-foreground shadow-xs">
                 <Banknote
                   className="size-4 shrink-0 text-primary"
                   aria-hidden="true"

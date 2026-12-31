@@ -3,6 +3,8 @@ import type { components, operations } from "@/lib/api/schema";
 export type ProductCard = components["schemas"]["PublicProductCardResponse"];
 export type PublicProductDetail = components["schemas"]["PublicProductDetailResponse"];
 export type ProductListResponse = components["schemas"]["PublicProductListResponse"];
+export type ProductFeedItem = components["schemas"]["ProductFeedItem"];
+export type ProductFeedResponse = components["schemas"]["ProductFeedResponse"];
 export type ProductAutocompleteResponse = components["schemas"]["ProductAutocompleteResponse"];
 export type PublicCollection = components["schemas"]["PublicCollectionResponse"];
 export type PublicCollectionDetail = components["schemas"]["PublicCollectionDetailResponse"];

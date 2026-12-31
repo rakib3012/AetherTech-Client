@@ -57,15 +57,24 @@ export function ReviewsPageComponent({
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Average rating
           </p>
-          <p className="text-2xl font-bold">
-            {data.average_rating.toFixed(1)}{" "}
-            <span className="text-base text-amber-500">★</span>
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {data.total_reviews === 1
-              ? "1 review"
-              : `${data.total_reviews} reviews`}
-          </p>
+          {data.total_reviews > 0 ? (
+            <>
+              <p className="text-2xl font-bold">
+                {data.average_rating.toFixed(1)}{" "}
+                <span className="text-base text-amber-500">★</span>
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {data.total_reviews === 1
+                  ? "1 review"
+                  : `${data.total_reviews} reviews`}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-2xl font-bold text-muted-foreground">—</p>
+              <p className="text-xs text-muted-foreground">No reviews yet</p>
+            </>
+          )}
         </div>
       </header>
 

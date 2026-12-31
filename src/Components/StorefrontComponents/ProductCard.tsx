@@ -89,7 +89,13 @@ export function ProductCard({
           )}
         </Link>
         {product.badge ? (
-          <Badge className="pointer-events-none absolute left-3 top-3 shadow-xs">
+          <Badge
+            className={
+              product.badge.type === "discount"
+                ? "pointer-events-none absolute left-3 top-3 border-transparent bg-rose-600 text-white shadow-xs dark:bg-rose-500"
+                : "pointer-events-none absolute left-3 top-3 shadow-xs"
+            }
+          >
             {product.badge.label}
           </Badge>
         ) : null}

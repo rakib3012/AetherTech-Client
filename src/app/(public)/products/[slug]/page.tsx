@@ -2,14 +2,50 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProductDetailComponent } from "@/Components/ProductDetailComponents/ProductDetailComponent";
-import { getPublicProductDetail } from "@/lib/api/server/storefront";
+import {
+  getPublicCategories,
+  getPublicProductDetail,
+} from "@/lib/api/server/storefront";
 import { getSiteUrl } from "@/lib/api/env";
+import type { PublicCategoryNode } from "@/lib/types/storefrontTypes";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
 export const revalidate = 300;
+
+function resolveProductTitle(
+  seoTitle: string | null | undefined,
+  productName: string,
+  slug: string,
+): string {
+  const trimmedSeoTitle = seoTitle?.trim();
+  if (
+    trimmedSeoTitle &&
+    trimmedSeoTitle.toLowerCase() !== slug.trim().toLowerCase()
+  ) {
+    return trimmedSeoTitle;
+  }
+  return productName;
+}
+
+function findCategorySlugByName(
+  categories: PublicCategoryNode[],
+  categoryName: string,
+): string | null {
+  const target = categoryName.trim().toLowerCase();
+  for (const category of categories) {
+    if (category.name.trim().toLowerCase() === target) {
+      return category.slug;
+    }
+    if (category.children?.length) {
+      const childMatch = findCategorySlugByName(category.children, categoryName);
+      if (childMatch) return childMatch;
+    }
+  }
+  return null;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -21,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = product.seo?.title || product.name;
+  const title = resolveProductTitle(product.seo?.title, product.name, slug);
   const description =
     product.seo?.description ||
     product.short_description ||
@@ -52,8 +88,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const product = await getPublicProductDetail(slug);
+  const [product, categories] = await Promise.all([
+    getPublicProductDetail(slug),
+    getPublicCategories(),
+  ]);
   if (!product) notFound();
 
-  return <ProductDetailComponent product={product} />;
+  const categorySlug = categories
+    ? findCategorySlugByName(categories, product.category_name)
+    : null;
+
+  return <ProductDetailComponent product={product} categorySlug={categorySlug} />;
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import { Search } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
+import { resolveMediaUrl } from "@/lib/api/media";
 import { useGetProductAutocomplete } from "@/lib/hooks/api/product/getProductAutocomplete";
 
 function useDebouncedValue(value: string, delay: number): string {
@@ -76,22 +78,37 @@ export function StorefrontSearch({ compact = false }: { compact?: boolean }) {
             <p className="px-3 py-2 text-sm text-muted-foreground">Searching...</p>
           ) : suggestions.length > 0 ? (
             <ul>
-              {suggestions.map((product) => (
-                <li key={product.id}>
-                  <Link
-                    href={`/search?q=${encodeURIComponent(product.name)}`}
-                    role="option"
-                    aria-selected="false"
-                    onClick={() => setIsFocused(false)}
-                    className="flex min-h-12 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm hover:bg-muted focus-visible:bg-muted"
-                  >
-                    <span className="min-w-0 truncate">{product.name}</span>
-                    <span className="shrink-0 font-medium">
-                      {formatMoney(product.offer_price ?? product.price)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              {suggestions.map((product) => {
+                const thumbnailUrl = resolveMediaUrl(product.primary_image_url);
+                return (
+                  <li key={product.id}>
+                    <Link
+                      href={`/products/${encodeURIComponent(product.slug)}`}
+                      role="option"
+                      aria-selected="false"
+                      onClick={() => setIsFocused(false)}
+                      className="flex min-h-12 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm hover:bg-muted focus-visible:bg-muted"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        {thumbnailUrl ? (
+                          <Image
+                            src={thumbnailUrl}
+                            alt=""
+                            width={32}
+                            height={32}
+                            unoptimized={thumbnailUrl.startsWith("/media/")}
+                            className="size-8 shrink-0 rounded-md border border-border/60 bg-muted object-cover"
+                          />
+                        ) : null}
+                        <span className="min-w-0 truncate">{product.name}</span>
+                      </span>
+                      <span className="shrink-0 font-medium">
+                        {formatMoney(product.offer_price ?? product.price)}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="px-3 py-2 text-sm text-muted-foreground">

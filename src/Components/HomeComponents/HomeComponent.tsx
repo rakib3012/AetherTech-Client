@@ -144,11 +144,7 @@ export function HomeComponent({
             ))}
           </div>
         </section>
-      ) : (
-        <p className="rounded-xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
-          New collections are coming soon.
-        </p>
-      )}
+      ) : null}
     </div>
   );
 }

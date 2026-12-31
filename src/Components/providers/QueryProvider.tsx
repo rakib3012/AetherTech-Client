@@ -7,12 +7,29 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast, Toaster } from "sonner";
 
 import { ApiError } from "@/lib/api/client";
 import { adminAuthKeys } from "@/lib/hooks/api/adminAuth/keys";
 import { authKeys } from "@/lib/hooks/api/auth/keys";
+
+function subscribeToDocumentTheme(callback: () => void): () => void {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
+
+function getDocumentThemeSnapshot(): "light" | "dark" {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+function getServerThemeSnapshot(): "light" {
+  return "light";
+}
 
 function isPassiveAuthProbe(queryKey: readonly unknown[]): boolean {
   return (
@@ -30,6 +47,11 @@ function shouldRetryRequest(failureCount: number, error: Error): boolean {
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const resolvedTheme = useSyncExternalStore(
+    subscribeToDocumentTheme,
+    getDocumentThemeSnapshot,
+    getServerThemeSnapshot,
+  );
 
   const [queryClient] = useState(() => {
     const handleGlobalAuthError = (error: Error, isPassiveProbe = false) => {
@@ -85,7 +107,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      <Toaster richColors position="top-right" closeButton />
+      <Toaster richColors position="bottom-right" theme={resolvedTheme} closeButton />
     </QueryClientProvider>
   );
 }

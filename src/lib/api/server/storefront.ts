@@ -6,6 +6,7 @@ import type {
   CollectionProductListParams,
   ProductAutocompleteParams,
   ProductAutocompleteResponse,
+  ProductFeedResponse,
   ProductListParams,
   ProductListResponse,
   PublicProductDetail,
@@ -190,5 +191,15 @@ export const getPublicBrand = cache(
       STOREFRONT_TAGS.brands,
     ),
 );
+
+export async function getPublicProductFeed(): Promise<ProductFeedResponse> {
+  const result = await storefrontFetch<ProductFeedResponse>(
+    "/catalog/feed",
+    undefined,
+    STOREFRONT_TAGS.products,
+  );
+  if (!result) throw new Error("Storefront product feed was not available.");
+  return result;
+}
 
 export type { ProductAutocompleteParams, ProductAutocompleteResponse };

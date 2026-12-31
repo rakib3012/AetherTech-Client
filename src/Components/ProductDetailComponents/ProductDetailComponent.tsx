@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { StorefrontBreadcrumbs } from "@/Components/StorefrontComponents/StorefrontBreadcrumbs";
 import { JsonLd } from "@/Components/seo/JsonLd";
 import { ProductGallery } from "@/Components/ProductDetailComponents/ProductGallery";
@@ -11,6 +13,13 @@ function getSpecValue(value: unknown): string | null {
     return String(value);
   }
   return JSON.stringify(value);
+}
+
+function formatSpecKey(key: string): string {
+  return key
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 function getProductJsonLd(product: PublicProductDetail): Record<string, unknown> {
@@ -48,8 +57,10 @@ function getProductJsonLd(product: PublicProductDetail): Record<string, unknown>
 
 export function ProductDetailComponent({
   product,
+  categorySlug,
 }: {
   product: PublicProductDetail;
+  categorySlug?: string | null;
 }) {
   const images = [...(product.images ?? [])].sort((a, b) => a.position - b.position);
   const specifications = Object.entries(product.specs)
@@ -65,6 +76,14 @@ export function ProductDetailComponent({
       <StorefrontBreadcrumbs
         items={[
           { label: "Shop", href: "/shop" },
+          ...(categorySlug && product.category_name
+            ? [
+                {
+                  label: product.category_name,
+                  href: `/categories/${encodeURIComponent(categorySlug)}`,
+                },
+              ]
+            : []),
           { label: product.name },
         ]}
       />
@@ -73,8 +92,23 @@ export function ProductDetailComponent({
           <ProductGallery images={images} productName={product.name} />
           <section className="space-y-5">
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">
-                {[product.brand_name, product.category_name].filter(Boolean).join(" · ")}
+              <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                {product.brand_name ? <span>{product.brand_name}</span> : null}
+                {product.brand_name && product.category_name ? (
+                  <span aria-hidden="true">·</span>
+                ) : null}
+                {product.category_name ? (
+                  categorySlug ? (
+                    <Link
+                      href={`/categories/${encodeURIComponent(categorySlug)}`}
+                      className="font-medium text-primary/90 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {product.category_name}
+                    </Link>
+                  ) : (
+                    <span>{product.category_name}</span>
+                  )
+                ) : null}
               </p>
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{product.name}</h1>
               {product.short_description ? (
@@ -88,15 +122,15 @@ export function ProductDetailComponent({
         </div>
 
         {product.description ? (
-          <section className="max-w-3xl space-y-3 border-t border-border pt-6">
+          <section className="w-full space-y-3 border-t border-border pt-6">
             <h2 className="text-xl font-semibold">Product description</h2>
-            <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
+            <p className="max-w-3xl whitespace-pre-line text-sm leading-7 text-muted-foreground">
               {product.description}
             </p>
           </section>
         ) : null}
 
-        <section className="space-y-3 border-t border-border pt-6">
+        <section className="w-full space-y-3 border-t border-border pt-6">
           <h2 className="text-xl font-semibold">Specifications</h2>
           {specifications.length > 0 ? (
             <dl className="divide-y divide-border rounded-lg border border-border">
@@ -105,7 +139,7 @@ export function ProductDetailComponent({
                   key={name}
                   className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(10rem,1fr)_2fr] sm:gap-4"
                 >
-                  <dt className="text-sm font-medium">{name.replace(/[_-]+/g, " ")}</dt>
+                  <dt className="text-sm font-medium">{formatSpecKey(name)}</dt>
                   <dd className="break-words text-sm text-muted-foreground">{value}</dd>
                 </div>
               ))}
@@ -116,7 +150,7 @@ export function ProductDetailComponent({
         </section>
 
         {warranty.length > 0 ? (
-          <section className="space-y-2 border-t border-border pt-6">
+          <section className="w-full space-y-2 border-t border-border pt-6">
             <h2 className="text-xl font-semibold">Warranty</h2>
             <p className="text-sm text-muted-foreground">{warranty.join(" · ")}</p>
           </section>

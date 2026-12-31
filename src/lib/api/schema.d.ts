@@ -516,6 +516,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Product Feed
+         * @description Return active product variants with live price, offer price, and stock availability.
+         */
+        get: operations["get_product_feed_api_v1_catalog_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cart/validate": {
         parameters: {
             query?: never;
@@ -3217,6 +3237,16 @@ export interface components {
              * @default
              */
             meta_pixel_id: string;
+            /**
+             * Ga4 Measurement Id
+             * @default
+             */
+            ga4_measurement_id: string;
+            /**
+             * Google Site Verification
+             * @default
+             */
+            google_site_verification: string;
             /** Soft Lock Reserve Window Minutes */
             soft_lock_reserve_window_minutes: number;
             /** Soft Lock Low Stock Threshold */
@@ -3292,6 +3322,10 @@ export interface components {
             meta_capi_enabled?: boolean | null;
             /** Meta Test Event Code */
             meta_test_event_code?: string | null;
+            /** Ga4 Measurement Id */
+            ga4_measurement_id?: string | null;
+            /** Google Site Verification */
+            google_site_verification?: string | null;
         };
         /**
          * AdminUserCreateRequest
@@ -5526,6 +5560,59 @@ export interface components {
             variants: components["schemas"]["ProductVariantCreateRequest"][];
         };
         /**
+         * ProductFeedItem
+         * @description Single active product variant formatted for Google Merchant and Facebook feeds.
+         */
+        ProductFeedItem: {
+            /** Sku */
+            sku: string;
+            /** Product Id */
+            product_id: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Product Slug */
+            product_slug: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Brand Name */
+            brand_name: string | null;
+            /** Category Name */
+            category_name: string | null;
+            /** Image Url */
+            image_url: string | null;
+            /** Price */
+            price: string;
+            /** Offer Price */
+            offer_price: string | null;
+            /**
+             * Currency
+             * @default BDT
+             */
+            currency: string;
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "in_stock" | "out_of_stock";
+            /** Available Stock */
+            available_stock: number;
+        };
+        /**
+         * ProductFeedResponse
+         * @description Public product feed payload for Merchant XML and Facebook CSV generation.
+         */
+        ProductFeedResponse: {
+            /** Items */
+            items: components["schemas"]["ProductFeedItem"][];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+        };
+        /**
          * ProductImageReorderRequest
          * @description Ordered list of all image IDs belonging to a product.
          */
@@ -6061,6 +6148,16 @@ export interface components {
              * @default
              */
             meta_pixel_id: string;
+            /**
+             * Ga4 Measurement Id
+             * @default
+             */
+            ga4_measurement_id: string;
+            /**
+             * Google Site Verification
+             * @default
+             */
+            google_site_verification: string;
         };
         /**
          * ReconcileConsignmentRequest
@@ -7336,6 +7433,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_product_feed_api_v1_catalog_feed_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductFeedResponse"];
                 };
             };
         };

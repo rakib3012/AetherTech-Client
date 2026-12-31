@@ -52,7 +52,20 @@ function toFormValues(settings: AdminSettings): AdminSettingsFormValues {
     meta_pixel_id: settings.meta_pixel_id,
     meta_capi_enabled: settings.meta_capi_enabled,
     meta_test_event_code: settings.meta_test_event_code,
+    ga4_measurement_id: settings.ga4_measurement_id,
+    google_site_verification: settings.google_site_verification,
   };
+}
+
+function getFeedBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) {
+    return configured.replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    return window.location.origin.replace(/\/+$/, "");
+  }
+  return "";
 }
 
 function AdminSettingsForm({
@@ -92,6 +105,8 @@ function AdminSettingsForm({
       meta_pixel_id: values.meta_pixel_id.trim(),
       meta_capi_enabled: values.meta_capi_enabled,
       meta_test_event_code: values.meta_test_event_code.trim(),
+      ga4_measurement_id: values.ga4_measurement_id.trim().toUpperCase(),
+      google_site_verification: values.google_site_verification.trim(),
     };
 
     if (values.delivery_rate_dhaka.trim() !== "") {
@@ -127,6 +142,8 @@ function AdminSettingsForm({
           "meta_pixel_id",
           "meta_capi_enabled",
           "meta_test_event_code",
+          "ga4_measurement_id",
+          "google_site_verification",
         ]);
         for (const [field, message] of Object.entries(error.fieldErrors)) {
           if (knownFields.has(field as keyof AdminSettingsFormValues)) {
@@ -144,6 +161,18 @@ function AdminSettingsForm({
   };
 
   const saving = updateSettings.isPending;
+  const feedBaseUrl = getFeedBaseUrl();
+  const googleMerchantFeedUrl = `${feedBaseUrl}/feeds/google-merchant.xml`;
+  const facebookCatalogFeedUrl = `${feedBaseUrl}/feeds/facebook-catalog.csv`;
+
+  const copyFeedUrl = async (label: string, url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(`${label} URL copied.`);
+    } catch {
+      toast.error("Could not copy URL. Please copy it manually.");
+    }
+  };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
@@ -603,6 +632,105 @@ function AdminSettingsForm({
             <p className="pl-6.5 text-xs text-muted-foreground">
               Sends server-side Purchase events with hashed customer phone/district and matching event_id. Requires META_CAPI_ACCESS_TOKEN in backend environment variables.
             </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">
+            <h2>SEO, GA4 & Product Feeds</h2>
+          </CardTitle>
+          <CardDescription>
+            Configure Google Analytics 4, Search Console verification, and shareable catalog feed URLs. Admin traffic is always excluded from GA4.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="ga4_measurement_id">GA4 Measurement ID</Label>
+              <Input
+                id="ga4_measurement_id"
+                placeholder="e.g. G-XXXXXXXXXX"
+                aria-invalid={Boolean(errors.ga4_measurement_id)}
+                {...register("ga4_measurement_id")}
+              />
+              <p className="text-xs text-muted-foreground">
+                Format: G-XXXXXXXXXX. Leave blank to disable GA4 tracking.
+              </p>
+              {errors.ga4_measurement_id ? (
+                <p className="text-xs text-destructive">
+                  {errors.ga4_measurement_id.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="google_site_verification">
+                Google Search Console Verification
+              </Label>
+              <Input
+                id="google_site_verification"
+                maxLength={128}
+                placeholder="Verification meta tag content token"
+                aria-invalid={Boolean(errors.google_site_verification)}
+                {...register("google_site_verification")}
+              />
+              <p className="text-xs text-muted-foreground">
+                Rendered as the google-site-verification meta tag on storefront pages.
+              </p>
+              {errors.google_site_verification ? (
+                <p className="text-xs text-destructive">
+                  {errors.google_site_verification.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-3 border-t border-border pt-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="google_merchant_feed_url">
+                Google Merchant XML Feed URL
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  id="google_merchant_feed_url"
+                  value={googleMerchantFeedUrl}
+                  readOnly
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    void copyFeedUrl("Google Merchant feed", googleMerchantFeedUrl);
+                  }}
+                >
+                  Copy
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="facebook_catalog_feed_url">
+                Facebook Catalog CSV Feed URL
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  id="facebook_catalog_feed_url"
+                  value={facebookCatalogFeedUrl}
+                  readOnly
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    void copyFeedUrl("Facebook Catalog feed", facebookCatalogFeedUrl);
+                  }}
+                >
+                  Copy
+                </Button>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
