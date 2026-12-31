@@ -22,6 +22,9 @@ const VALID_INPUT: AdminSettingsFormValues = {
   auto_confirm_low_risk: false,
   incomplete_order_throttle_seconds: 10,
   incomplete_order_retention_days: 30,
+  meta_pixel_id: "123456789012345",
+  meta_capi_enabled: false,
+  meta_test_event_code: "",
 };
 
 describe("adminSettingsFormSchema", () => {
@@ -166,6 +169,45 @@ describe("adminSettingsFormSchema", () => {
       adminSettingsFormSchema.safeParse({
         ...VALID_INPUT,
         incomplete_order_retention_days: 366,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("validates Meta Pixel ID, CAPI toggle, and test event code", () => {
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        meta_pixel_id: "",
+        meta_capi_enabled: true,
+        meta_test_event_code: "TEST12345",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        meta_pixel_id: "1234",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        meta_pixel_id: "abc12345",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        meta_pixel_id: "1".repeat(31),
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        meta_test_event_code: "T".repeat(65),
       }).success,
     ).toBe(false);
   });

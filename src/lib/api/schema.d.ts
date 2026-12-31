@@ -3212,6 +3212,11 @@ export interface components {
              * @default 10
              */
             incomplete_order_throttle_seconds: number;
+            /**
+             * Meta Pixel Id
+             * @default
+             */
+            meta_pixel_id: string;
             /** Soft Lock Reserve Window Minutes */
             soft_lock_reserve_window_minutes: number;
             /** Soft Lock Low Stock Threshold */
@@ -3228,6 +3233,21 @@ export interface components {
              * @default 30
              */
             incomplete_order_retention_days: number;
+            /**
+             * Meta Capi Enabled
+             * @default false
+             */
+            meta_capi_enabled: boolean;
+            /**
+             * Meta Test Event Code
+             * @default
+             */
+            meta_test_event_code: string;
+            /**
+             * Meta Capi Token Configured
+             * @default false
+             */
+            meta_capi_token_configured: boolean;
         };
         /**
          * AdminSettingsUpdateRequest
@@ -3266,6 +3286,12 @@ export interface components {
             incomplete_order_throttle_seconds?: number | null;
             /** Incomplete Order Retention Days */
             incomplete_order_retention_days?: number | null;
+            /** Meta Pixel Id */
+            meta_pixel_id?: string | null;
+            /** Meta Capi Enabled */
+            meta_capi_enabled?: boolean | null;
+            /** Meta Test Event Code */
+            meta_test_event_code?: string | null;
         };
         /**
          * AdminUserCreateRequest
@@ -5251,6 +5277,12 @@ export interface components {
             duplicate_override: boolean;
             /** Coupon Code */
             coupon_code?: string | null;
+            /** Fbp */
+            fbp?: string | null;
+            /** Fbc */
+            fbc?: string | null;
+            /** Meta Event Id */
+            meta_event_id?: string | null;
             /** Subtotal */
             subtotal?: unknown;
             /** Discount */
@@ -5296,6 +5328,8 @@ export interface components {
             items: components["schemas"]["OrderCreateItemResponse"][];
             /** Duplicate Warnings */
             duplicate_warnings?: components["schemas"]["DuplicateOrderWarning"][];
+            /** Meta Event Id */
+            meta_event_id?: string | null;
         };
         /**
          * OrderTrackingResponse
@@ -6022,6 +6056,11 @@ export interface components {
              * @default 10
              */
             incomplete_order_throttle_seconds: number;
+            /**
+             * Meta Pixel Id
+             * @default
+             */
+            meta_pixel_id: string;
         };
         /**
          * ReconcileConsignmentRequest

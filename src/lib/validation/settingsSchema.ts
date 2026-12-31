@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const BASIC_EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const NON_NEGATIVE_DECIMAL_RE = /^\d{1,10}(\.\d{1,2})?$/;
+const META_PIXEL_ID_RE = /^\d{5,30}$/;
 
 const optionalNonNegativeDecimal = z
   .string()
@@ -75,6 +76,17 @@ export const adminSettingsFormSchema = z.object({
     .int("Must be a whole number.")
     .min(1, "Must be at least 1 day.")
     .max(365, "Must be 365 days or fewer."),
+  meta_pixel_id: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || META_PIXEL_ID_RE.test(value), {
+      message: "Meta Pixel ID must be 5 to 30 digits or left blank.",
+    }),
+  meta_capi_enabled: z.boolean(),
+  meta_test_event_code: z
+    .string()
+    .trim()
+    .max(64, "Meta test event code must be 64 characters or fewer."),
 });
 
 export type AdminSettingsFormValues = z.infer<typeof adminSettingsFormSchema>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/Components/ui/select";
+import { trackMetaEvent } from "@/lib/analytics/metaPixel";
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
 import { useCartStore } from "@/lib/store/cartStore";
 import {
@@ -79,6 +80,22 @@ export function ProductPurchasePanel({
   const variantPrice = selectedVariant?.price ?? product.price;
   const discountPercent = getDiscountPercent(variantPrice, product.offer_price);
   const hasOffer = discountPercent !== null;
+  const activePrice = hasOffer && product.offer_price !== null && product.offer_price !== undefined
+    ? product.offer_price
+    : variantPrice;
+  const trackedProductIdRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!selectedVariant || trackedProductIdRef.current === product.id) return;
+    trackedProductIdRef.current = product.id;
+    trackMetaEvent("ViewContent", {
+      content_type: "product",
+      content_ids: [selectedVariant.sku],
+      content_name: product.name,
+      currency: "BDT",
+      value: Number(activePrice),
+    });
+  }, [activePrice, product.id, product.name, selectedVariant]);
   const availableStock = selectedVariant?.available_stock;
   const isAvailable = availableStock === null || (availableStock ?? 0) > 0;
   const isLowStock =
@@ -100,15 +117,28 @@ export function ProductPurchasePanel({
     outside_dhaka: "Outside Dhaka",
   };
 
+  const trackAddToCart = () => {
+    if (!selectedVariant) return;
+    trackMetaEvent("AddToCart", {
+      content_type: "product",
+      content_ids: [selectedVariant.sku],
+      currency: "BDT",
+      value: Number(activePrice),
+      num_items: 1,
+    });
+  };
+
   const addToCart = () => {
     if (!selectedVariant || !isAvailable || !hydrated) return;
     add(selectedVariant.id);
+    trackAddToCart();
     toast.success(`Added "${product.name}" to your cart.`);
   };
 
   const orderNow = () => {
     if (!selectedVariant || !isAvailable || !hydrated) return;
     add(selectedVariant.id);
+    trackAddToCart();
     openCart();
   };
 

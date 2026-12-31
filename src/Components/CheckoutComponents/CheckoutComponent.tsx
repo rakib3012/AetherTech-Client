@@ -5,7 +5,7 @@ import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
@@ -19,6 +19,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/Components/ui/select";
+import {
+  generateMetaEventId,
+  readMetaBrowserCookies,
+  trackMetaEvent,
+} from "@/lib/analytics/metaPixel";
 import { ApiError } from "@/lib/api/client";
 import { saveLastOrder } from "@/lib/checkout/lastOrder";
 import {
@@ -162,6 +167,22 @@ export function CheckoutComponent({
     : null;
   const submitting = createOrder.isPending;
 
+  const initiatedCheckoutRef = useRef(false);
+  useEffect(() => {
+    if (!validatedCart || initiatedCheckoutRef.current) return;
+    initiatedCheckoutRef.current = true;
+    const totalQty = validatedCart.items.reduce(
+      (sum, item) => sum + item.quantity,
+      0,
+    );
+    trackMetaEvent("InitiateCheckout", {
+      currency: "BDT",
+      value: Number(validatedCart.total),
+      num_items: totalQty,
+      content_ids: validatedCart.items.map((item) => item.sku),
+    });
+  }, [validatedCart]);
+
   const captureCart = useMemo<IncompleteOrderCartItem[]>(() => {
     if (validatedCart?.items?.length) {
       return validatedCart.items.map((item) => ({
@@ -235,6 +256,19 @@ export function CheckoutComponent({
         payload,
         idempotencyKey: key,
       });
+      const totalQty = order.items.reduce((sum, item) => sum + item.quantity, 0);
+      trackMetaEvent(
+        "Purchase",
+        {
+          currency: "BDT",
+          value: Number(order.total),
+          content_type: "product",
+          content_ids: order.items.map((item) => item.sku),
+          num_items: totalQty,
+          order_id: order.order_number,
+        },
+        order.meta_event_id ?? payload.meta_event_id ?? undefined,
+      );
       setOrderPlaced(true);
       saveLastOrder(order);
       clearCart();
@@ -285,6 +319,8 @@ export function CheckoutComponent({
     if (!district) return;
 
     const trimmedNote = values.note.trim();
+    const { fbp, fbc } = readMetaBrowserCookies();
+    const metaEventId = generateMetaEventId("purchase");
     const payload: OrderCreatePayload = {
       name: values.name.trim(),
       phone: normalizeBdPhoneInput(values.phone),
@@ -301,6 +337,9 @@ export function CheckoutComponent({
       payment_method: "cod",
       duplicate_override: false,
       coupon_code: appliedCoupon,
+      fbp,
+      fbc,
+      meta_event_id: metaEventId,
     };
 
     setDuplicateWarning(null);
@@ -312,6 +351,7 @@ export function CheckoutComponent({
     const payload: OrderCreatePayload = {
       ...duplicateWarning.payload,
       duplicate_override: true,
+      meta_event_id: generateMetaEventId("purchase"),
     };
     const nextKey = newIdempotencyKey();
     setIdempotencyKey(nextKey);

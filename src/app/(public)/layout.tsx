@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { MetaPixelScript } from "@/Components/Analytics/MetaPixelScript";
 import { CartExperience } from "@/Components/CartComponents/CartExperience";
 import { FooterComponent } from "@/Components/FooterComponents/FooterComponent";
 import { NavbarComponent } from "@/Components/HeaderComponents/NavbarComponent";
@@ -17,6 +18,7 @@ export default async function PublicLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
+      <MetaPixelScript pixelId={publicSettings?.meta_pixel_id ?? ""} />
       <header>
         {announcementText ? (
           <div

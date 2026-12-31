@@ -49,6 +49,9 @@ function toFormValues(settings: AdminSettings): AdminSettingsFormValues {
     incomplete_order_throttle_seconds:
       settings.incomplete_order_throttle_seconds,
     incomplete_order_retention_days: settings.incomplete_order_retention_days,
+    meta_pixel_id: settings.meta_pixel_id,
+    meta_capi_enabled: settings.meta_capi_enabled,
+    meta_test_event_code: settings.meta_test_event_code,
   };
 }
 
@@ -86,6 +89,9 @@ function AdminSettingsForm({
       incomplete_order_throttle_seconds:
         values.incomplete_order_throttle_seconds,
       incomplete_order_retention_days: values.incomplete_order_retention_days,
+      meta_pixel_id: values.meta_pixel_id.trim(),
+      meta_capi_enabled: values.meta_capi_enabled,
+      meta_test_event_code: values.meta_test_event_code.trim(),
     };
 
     if (values.delivery_rate_dhaka.trim() !== "") {
@@ -118,6 +124,9 @@ function AdminSettingsForm({
           "auto_confirm_low_risk",
           "incomplete_order_throttle_seconds",
           "incomplete_order_retention_days",
+          "meta_pixel_id",
+          "meta_capi_enabled",
+          "meta_test_event_code",
         ]);
         for (const [field, message] of Object.entries(error.fieldErrors)) {
           if (knownFields.has(field as keyof AdminSettingsFormValues)) {
@@ -511,6 +520,89 @@ function AdminSettingsForm({
                 {errors.incomplete_order_retention_days.message}
               </p>
             ) : null}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="text-lg">
+              <h2>Meta Pixel & Conversions API</h2>
+            </CardTitle>
+            <span
+              className={
+                initialSettings.meta_capi_token_configured
+                  ? "inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                  : "inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+              }
+            >
+              META_CAPI_ACCESS_TOKEN:{" "}
+              {initialSettings.meta_capi_token_configured
+                ? "Configured in backend .env"
+                : "Not configured in backend .env"}
+            </span>
+          </div>
+          <CardDescription>
+            Configure storefront Meta Pixel tracking and deduplicated server-side Conversions API (CAPI) Purchase events. Admin traffic is always excluded.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="meta_pixel_id">Meta Pixel ID</Label>
+              <Input
+                id="meta_pixel_id"
+                inputMode="numeric"
+                placeholder="e.g. 123456789012345"
+                aria-invalid={Boolean(errors.meta_pixel_id)}
+                {...register("meta_pixel_id")}
+              />
+              <p className="text-xs text-muted-foreground">
+                Numeric Pixel / Dataset ID (5–30 digits). Leave blank to disable Pixel tracking.
+              </p>
+              {errors.meta_pixel_id ? (
+                <p className="text-xs text-destructive">
+                  {errors.meta_pixel_id.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="meta_test_event_code">Meta Test Event Code</Label>
+              <Input
+                id="meta_test_event_code"
+                maxLength={64}
+                placeholder="e.g. TEST12345 (optional)"
+                aria-invalid={Boolean(errors.meta_test_event_code)}
+                {...register("meta_test_event_code")}
+              />
+              <p className="text-xs text-muted-foreground">
+                Optional Events Manager Test Events code for verifying deduplication. Clear in production.
+              </p>
+              {errors.meta_test_event_code ? (
+                <p className="text-xs text-destructive">
+                  {errors.meta_test_event_code.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-1.5 border-t border-border pt-4">
+            <div className="flex items-center gap-2.5">
+              <input
+                id="meta_capi_enabled"
+                type="checkbox"
+                className="h-4 w-4 rounded border-input accent-primary"
+                {...register("meta_capi_enabled")}
+              />
+              <Label htmlFor="meta_capi_enabled">
+                Enable Server Conversions API (CAPI)
+              </Label>
+            </div>
+            <p className="pl-6.5 text-xs text-muted-foreground">
+              Sends server-side Purchase events with hashed customer phone/district and matching event_id. Requires META_CAPI_ACCESS_TOKEN in backend environment variables.
+            </p>
           </div>
         </CardContent>
       </Card>
