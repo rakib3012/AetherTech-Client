@@ -17,6 +17,7 @@ type CartState = {
   hydrated: boolean;
   add: (variantId: number, quantity?: number) => void;
   setQuantity: (variantId: number, quantity: number) => void;
+  replaceVariant: (oldVariantId: number, newVariantId: number) => void;
   setDeliveryZone: (deliveryZone: DeliveryZone) => void;
   remove: (variantId: number) => void;
   clear: () => void;
@@ -54,6 +55,37 @@ export const useCartStore = create<CartState>()(
                   item.variantId === variantId ? { ...item, quantity } : item,
                 ),
         })),
+      replaceVariant: (oldVariantId, newVariantId) =>
+        set((state) => {
+          if (oldVariantId === newVariantId) return state;
+          const oldItem = state.items.find(
+            (entry) => entry.variantId === oldVariantId,
+          );
+          if (!oldItem) return state;
+
+          const hasTarget = state.items.some(
+            (entry) => entry.variantId === newVariantId,
+          );
+          if (hasTarget) {
+            return {
+              items: state.items
+                .filter((entry) => entry.variantId !== oldVariantId)
+                .map((entry) =>
+                  entry.variantId === newVariantId
+                    ? { ...entry, quantity: entry.quantity + oldItem.quantity }
+                    : entry,
+                ),
+            };
+          }
+
+          return {
+            items: state.items.map((entry) =>
+              entry.variantId === oldVariantId
+                ? { variantId: newVariantId, quantity: oldItem.quantity }
+                : entry,
+            ),
+          };
+        }),
       setDeliveryZone: (deliveryZone) => set({ deliveryZone }),
       remove: (variantId) =>
         set((state) => ({

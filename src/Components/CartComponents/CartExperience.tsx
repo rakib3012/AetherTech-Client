@@ -1,6 +1,7 @@
 "use client";
 
-import { Trash2, X } from "lucide-react";
+import { Package, Trash2, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -15,6 +16,7 @@ import {
 } from "@/Components/ui/select";
 import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
 import { ApiError } from "@/lib/api/client";
+import { resolveMediaUrl } from "@/lib/api/media";
 import { useValidateCart } from "@/lib/hooks/api/cart/validateCart";
 import { useCartStore } from "@/lib/store/cartStore";
 import { cn } from "@/lib/utils";
@@ -30,6 +32,24 @@ const DELIVERY_REASON_LABELS = {
   product_rate: "Product delivery rate",
   free: "Free delivery",
 } as const;
+
+function formatTitleToken(value: string): string {
+  const cleaned = value.replace(/[_-]+/g, " ").trim();
+  if (!cleaned) return cleaned;
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
+function formatVariantLabel(
+  options: Record<string, unknown>,
+  sku: string,
+): string {
+  const values = Object.values(options)
+    .map((value) =>
+      value === null || value === undefined ? "" : formatTitleToken(String(value)),
+    )
+    .filter(Boolean);
+  return values.length > 0 ? values.join(" / ") : sku;
+}
 
 export function CartExperience() {
   const setHydrated = useCartStore((state) => state.setHydrated);
@@ -49,6 +69,7 @@ function CartDrawer() {
   const close = useCartStore((state) => state.close);
   const remove = useCartStore((state) => state.remove);
   const setQuantity = useCartStore((state) => state.setQuantity);
+  const replaceVariant = useCartStore((state) => state.replaceVariant);
   const setDeliveryZone = useCartStore((state) => state.setDeliveryZone);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
@@ -215,10 +236,22 @@ function CartDrawer() {
                   );
                   const name =
                     item?.product_name ?? `Cart item ${storedItem.variantId}`;
-                  const options = item
-                    ? Object.entries(item.options)
-                        .map(([key, value]) => `${key}: ${value}`)
-                        .join(" · ")
+                  const thumb = resolveMediaUrl(item?.image_url);
+                  const availableVariants = item?.available_variants ?? [];
+                  const hasVariantSwitcher = availableVariants.length > 1;
+                  const variantItems = hasVariantSwitcher
+                    ? Object.fromEntries(
+                        availableVariants.map((variant) => {
+                          const label = formatVariantLabel(variant.options, variant.sku);
+                          return [
+                            String(variant.variant_id),
+                            variant.in_stock ? label : `${label} (Out of stock)`,
+                          ];
+                        }),
+                      )
+                    : undefined;
+                  const optionsLabel = item
+                    ? formatVariantLabel(item.options, item.sku)
                     : "";
                   const canIncrease =
                     !item ||
@@ -228,13 +261,71 @@ function CartDrawer() {
                   return (
                     <article
                       key={storedItem.variantId}
-                      className="flex items-start justify-between gap-4 border-b border-border pb-4"
+                      className="flex items-start justify-between gap-3 border-b border-border pb-4"
                     >
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <h3 className="font-medium">{name}</h3>
+                      <div className="relative size-14 shrink-0 overflow-hidden rounded-md border border-border bg-muted/40">
+                        {thumb ? (
+                          <Image
+                            src={thumb}
+                            alt={name}
+                            fill
+                            sizes="56px"
+                            unoptimized={thumb.startsWith("/media/")}
+                            className="object-contain p-1"
+                          />
+                        ) : (
+                          <div className="flex size-full items-center justify-center text-muted-foreground">
+                            <Package size={20} aria-hidden="true" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <h3 className="font-medium leading-snug">{name}</h3>
                         {item ? (
                           <>
-                            <p className="text-xs text-muted-foreground">{options || item.sku}</p>
+                            {hasVariantSwitcher ? (
+                              <Select
+                                value={String(storedItem.variantId)}
+                                items={variantItems}
+                                onValueChange={(nextVal) => {
+                                  if (!nextVal) return;
+                                  const nextVariantId = Number(nextVal);
+                                  if (!Number.isNaN(nextVariantId)) {
+                                    replaceVariant(storedItem.variantId, nextVariantId);
+                                  }
+                                }}
+                              >
+                                <SelectTrigger
+                                  aria-label={`Select variant for ${name}`}
+                                  className="h-8 w-auto max-w-full min-w-28 px-2.5 py-1 text-xs"
+                                >
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {availableVariants.map((variant) => {
+                                    const label = formatVariantLabel(
+                                      variant.options,
+                                      variant.sku,
+                                    );
+                                    const isOutOfStock = !variant.in_stock;
+                                    return (
+                                      <SelectItem
+                                        key={variant.variant_id}
+                                        value={String(variant.variant_id)}
+                                        disabled={
+                                          isOutOfStock &&
+                                          variant.variant_id !== storedItem.variantId
+                                        }
+                                      >
+                                        {isOutOfStock ? `${label} (Out of stock)` : label}
+                                      </SelectItem>
+                                    );
+                                  })}
+                                </SelectContent>
+                              </Select>
+                            ) : (
+                              <p className="text-xs text-muted-foreground">{optionsLabel}</p>
+                            )}
                             <p className="text-sm font-semibold">{formatMoney(item.line_total)}</p>
                           </>
                         ) : null}

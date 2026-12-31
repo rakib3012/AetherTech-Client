@@ -3940,6 +3940,10 @@ export interface components {
             line_total: string;
             /** Available Stock */
             available_stock: number | null;
+            /** Image Url */
+            image_url?: string | null;
+            /** Available Variants */
+            available_variants?: components["schemas"]["CartVariantOption"][];
         };
         /**
          * CartValidationItem
@@ -3950,6 +3954,24 @@ export interface components {
             variant_id: number;
             /** Quantity */
             quantity: number;
+        };
+        /**
+         * CartVariantOption
+         * @description Selectable sibling variant option for in-cart variant switching.
+         */
+        CartVariantOption: {
+            /** Variant Id */
+            variant_id: number;
+            /** Sku */
+            sku: string;
+            /** Options */
+            options: {
+                [key: string]: unknown;
+            };
+            /** In Stock */
+            in_stock: boolean;
+            /** Available Stock */
+            available_stock?: number | null;
         };
         /**
          * CategoryCreateRequest

@@ -44,4 +44,39 @@ describe("guest cart store", () => {
 
     expect(useCartStore.getState().items).toEqual([]);
   });
+
+  it("replaces a variant in-place while preserving item order", () => {
+    useCartStore.getState().add(1, 2);
+    useCartStore.getState().add(2, 3);
+    useCartStore.getState().add(3, 1);
+
+    useCartStore.getState().replaceVariant(2, 20);
+
+    expect(useCartStore.getState().items).toEqual([
+      { variantId: 1, quantity: 2 },
+      { variantId: 20, quantity: 3 },
+      { variantId: 3, quantity: 1 },
+    ]);
+  });
+
+  it("merges quantities when switching to a variant already in the cart", () => {
+    useCartStore.getState().add(1, 2);
+    useCartStore.getState().add(2, 3);
+    useCartStore.getState().add(3, 1);
+
+    useCartStore.getState().replaceVariant(1, 3);
+
+    expect(useCartStore.getState().items).toEqual([
+      { variantId: 2, quantity: 3 },
+      { variantId: 3, quantity: 3 },
+    ]);
+  });
+
+  it("ignores no-op variant replacements when ids match or source is missing", () => {
+    useCartStore.getState().add(1, 2);
+    useCartStore.getState().replaceVariant(1, 1);
+    useCartStore.getState().replaceVariant(99, 2);
+
+    expect(useCartStore.getState().items).toEqual([{ variantId: 1, quantity: 2 }]);
+  });
 });
