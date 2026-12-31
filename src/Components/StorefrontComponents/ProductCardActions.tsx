@@ -77,7 +77,7 @@ export function ProductCardActions({
           href={productHref}
           className={cn(
             buttonVariants({ variant: "default", size: "sm" }),
-            "h-9 min-h-9 flex-1 min-w-0 whitespace-nowrap px-2.5 text-xs sm:px-3 sm:text-sm",
+            "h-9 min-h-9 flex-1 min-w-0 whitespace-nowrap px-2 text-xs sm:h-10 sm:px-3 sm:text-sm",
           )}
         >
           <SlidersHorizontal className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />
@@ -89,7 +89,7 @@ export function ProductCardActions({
           type="button"
           variant="default"
           size="sm"
-          className="h-9 min-h-9 flex-1 min-w-0 whitespace-nowrap px-2.5 text-xs sm:px-3 sm:text-sm"
+          className="h-9 min-h-9 flex-1 min-w-0 whitespace-nowrap px-2 text-xs sm:h-10 sm:px-3 sm:text-sm"
           disabled={!inStock || isAdding}
           onClick={handleAddToCart}
         >
@@ -112,7 +112,7 @@ export function ProductCardActions({
         href={productHref}
         className={cn(
           buttonVariants({ variant: "outline", size: "sm" }),
-          "h-9 min-h-9 shrink-0 px-2.5 text-xs sm:text-sm",
+          "size-9 min-h-9 shrink-0 p-0 text-xs sm:h-10 sm:w-auto sm:px-3 sm:text-sm",
         )}
         aria-label={`View details for ${name}`}
       >

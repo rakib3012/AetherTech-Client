@@ -138,10 +138,12 @@ export function ProductListingComponent({
   const pageCount = Math.max(1, Math.ceil(data.total / data.page_size));
 
   return (
-    <section className="space-y-6 py-6 sm:py-8">
-      <StorefrontBreadcrumbs items={breadcrumbs} />
+    <section className="py-3 sm:space-y-6 sm:py-8">
+      <div className="sr-only sm:not-sr-only">
+        <StorefrontBreadcrumbs items={breadcrumbs} />
+      </div>
       {bannerUrl ? (
-        <div className="relative aspect-[16/5] overflow-hidden rounded-xl bg-muted">
+        <div className="relative mb-3 aspect-[16/5] overflow-hidden rounded-xl bg-muted sm:mb-0">
           <Image
             src={bannerUrl}
             alt=""
@@ -151,7 +153,7 @@ export function ProductListingComponent({
           />
         </div>
       ) : null}
-      <header className="space-y-2">
+      <header className="sr-only space-y-2 sm:not-sr-only md:pb-4">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           {title}
         </h1>
@@ -171,6 +173,8 @@ export function ProductListingComponent({
             brands={brands}
             attributes={attributes}
             params={params}
+            total={data.total}
+            showSort
             lockedCategoryId={lockedCategoryId}
             lockedBrandId={lockedBrandId}
             searchField={searchField}
@@ -179,7 +183,7 @@ export function ProductListingComponent({
           />
         </aside>
 
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4 lg:space-y-0">
           <ProductListingToolbar
             total={data.total}
             searchParams={searchParams}
@@ -200,7 +204,7 @@ export function ProductListingComponent({
           {pageCount > 1 ? (
             <nav
               aria-label="Product pages"
-              className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"
+              className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 lg:mt-4"
             >
               <span className="text-sm text-muted-foreground">
                 Page {data.page} of {pageCount}

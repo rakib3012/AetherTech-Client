@@ -70,7 +70,7 @@ export function ProductCard({
               loading={priority ? "eager" : undefined}
               unoptimized={imageUrl.startsWith("/media/")}
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-contain p-3 transition-transform duration-300 group-hover:scale-105"
+              className="object-contain p-2 transition-transform duration-300 group-hover:scale-105 sm:p-3"
             />
           ) : (
             <div
@@ -92,8 +92,8 @@ export function ProductCard({
           <Badge
             className={
               product.badge.type === "discount"
-                ? "pointer-events-none absolute left-3 top-3 border-transparent bg-rose-600 text-white shadow-xs dark:bg-rose-500"
-                : "pointer-events-none absolute left-3 top-3 shadow-xs"
+                ? "pointer-events-none absolute left-2 top-2 border-transparent bg-rose-600 text-[10px] text-white shadow-xs sm:left-3 sm:top-3 sm:text-xs dark:bg-rose-500"
+                : "pointer-events-none absolute left-2 top-2 text-[10px] shadow-xs sm:left-3 sm:top-3 sm:text-xs"
             }
           >
             {product.badge.label}
@@ -101,8 +101,8 @@ export function ProductCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-3 sm:p-4">
-        <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-5 sm:text-base">
+      <div className="flex flex-1 flex-col gap-2 p-2.5 sm:gap-3 sm:p-4">
+        <h3 className="line-clamp-2 min-h-8 text-xs font-medium leading-4 sm:min-h-10 sm:text-sm sm:leading-5">
           <Link
             href={productHref}
             className="rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -111,26 +111,26 @@ export function ProductCard({
           </Link>
         </h3>
 
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:gap-x-2">
           {product.offer_price ? (
             <>
-              <span className="text-base font-bold tracking-tight text-foreground sm:text-lg">
+              <span className="text-sm font-bold tracking-tight text-foreground sm:text-base">
                 {formatMoney(product.offer_price)}
               </span>
-              <del className="text-xs text-muted-foreground sm:text-sm">
+              <del className="text-[11px] text-muted-foreground sm:text-xs">
                 <span className="sr-only">Original price: </span>
                 {formatMoney(product.price)}
               </del>
             </>
           ) : (
-            <span className="text-base font-bold tracking-tight text-foreground sm:text-lg">
+            <span className="text-sm font-bold tracking-tight text-foreground sm:text-base">
               {formatMoney(product.price)}
             </span>
           )}
         </div>
 
         <p
-          className={`flex items-center gap-1.5 text-xs ${stockStatus.textClassName}`}
+          className={`flex items-center gap-1.5 text-[11px] sm:text-xs ${stockStatus.textClassName}`}
           aria-live="polite"
         >
           <span
@@ -140,7 +140,7 @@ export function ProductCard({
           <span>{stockStatus.label}</span>
         </p>
 
-        <div className="mt-auto border-t border-border/60 pt-3">
+        <div className="mt-auto border-t border-border/60 pt-2 sm:pt-3">
           <ProductCardActions
             slug={product.slug}
             name={product.name}

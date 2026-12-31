@@ -38,6 +38,8 @@ export interface ProductFiltersProps {
   brands: PublicBrand[];
   attributes: PublicAttribute[];
   params: ProductListParams;
+  total?: number;
+  showSort?: boolean;
   lockedCategoryId?: number;
   lockedBrandId?: number;
   searchField?: "search" | "q";
@@ -80,14 +82,22 @@ function buildResetHref(
   return `${action}?${query.toString()}`;
 }
 
-function buildUrlFromForm(action: string, form: HTMLFormElement): string {
+function buildUrlFromForm(
+  action: string,
+  form: HTMLFormElement,
+  sortOverride?: string,
+): string {
   const formData = new FormData(form);
   const query = new URLSearchParams();
   for (const [key, rawValue] of formData.entries()) {
     if (typeof rawValue !== "string") continue;
+    if (sortOverride !== undefined && key === "sort") continue;
     const trimmed = rawValue.trim();
     if (!trimmed) continue;
     query.append(key, trimmed);
+  }
+  if (sortOverride !== undefined && sortOverride !== "newest") {
+    query.set("sort", sortOverride);
   }
   const qs = query.toString();
   return qs ? `${action}?${qs}` : action;
@@ -163,6 +173,8 @@ export function ProductFilters({
   brands,
   attributes,
   params,
+  total,
+  showSort = false,
   lockedCategoryId,
   lockedBrandId,
   searchField = "search",
@@ -175,6 +187,7 @@ export function ProductFilters({
   const formRef = useRef<HTMLFormElement>(null);
   const categoryOptions = flattenCategories(categories);
   const specs = params.spec ?? [];
+  const currentSort = params.sort ?? "newest";
   const activeCount = countActiveFilters({
     params,
     lockedCategoryId,
@@ -202,10 +215,10 @@ export function ProductFilters({
     ? String(params.brand_id)
     : ALL_SENTINEL;
 
-  function navigateFromForm(closeDrawer: boolean) {
+  function navigateFromForm(closeDrawer: boolean, sortOverride?: string) {
     const form = formRef.current;
     if (!form) return;
-    router.push(buildUrlFromForm(action, form));
+    router.push(buildUrlFromForm(action, form, sortOverride));
     if (closeDrawer) {
       onApplied?.();
     }
@@ -223,7 +236,14 @@ export function ProductFilters({
       className="space-y-4 rounded-xl border border-border bg-card p-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">Filters</h2>
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-base font-semibold">Filters</h2>
+          {total !== undefined ? (
+            <span className="text-xs text-muted-foreground" aria-live="polite">
+              {`${total} ${total === 1 ? "product" : "products"}`}
+            </span>
+          ) : null}
+        </div>
         {activeCount > 0 ? (
           <Link
             href={buildResetHref(action, searchField, searchValue)}
@@ -291,6 +311,33 @@ export function ProductFilters({
           />
         </div>
       )}
+
+      {showSort ? (
+        <div className="space-y-1.5">
+          <Label htmlFor={`${idPrefix}-filter-sort`} className="text-sm font-medium">
+            Sort by
+          </Label>
+          <Select
+            value={currentSort}
+            items={SORT_OPTIONS}
+            onValueChange={(nextSort) => {
+              if (!nextSort) return;
+              navigateFromForm(false, nextSort);
+            }}
+          >
+            <SelectTrigger id={`${idPrefix}-filter-sort`} className="h-11 text-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-2.5">
         <label
@@ -482,13 +529,13 @@ export function ProductListingToolbar({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/60 px-3 py-2.5 sm:px-4">
-        <div className="flex items-center gap-2.5">
+      <div className="space-y-2 lg:hidden">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card/60 px-3 py-2 sm:px-4 sm:py-2.5">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="h-9 gap-1.5 lg:hidden"
+            className="h-9 shrink-0 gap-1.5"
             aria-expanded={drawerOpen}
             aria-controls="mobile-filters-drawer"
             onClick={() => setDrawerOpen(true)}
@@ -501,39 +548,43 @@ export function ProductListingToolbar({
               </span>
             ) : null}
           </Button>
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {`${total} ${total === 1 ? "product" : "products"}`}
-          </p>
+
+          <div className="flex items-center gap-2">
+            <Label
+              htmlFor="listing-sort-select"
+              className="hidden text-xs font-medium text-muted-foreground sm:inline"
+            >
+              Sort by
+            </Label>
+            <Select
+              value={currentSort}
+              items={SORT_OPTIONS}
+              onValueChange={handleSortChange}
+            >
+              <SelectTrigger
+                id="listing-sort-select"
+                aria-label="Sort products"
+                className="h-9 w-[155px] text-xs sm:w-[190px] sm:text-sm"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {SORT_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Label
-            htmlFor="listing-sort-select"
-            className="hidden text-xs font-medium text-muted-foreground sm:inline"
-          >
-            Sort by
-          </Label>
-          <Select
-            value={currentSort}
-            items={SORT_OPTIONS}
-            onValueChange={handleSortChange}
-          >
-            <SelectTrigger
-              id="listing-sort-select"
-              aria-label="Sort products"
-              className="h-9 w-[170px] text-xs sm:w-[190px] sm:text-sm"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="end">
-              {SORT_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <p
+          className="px-1 text-xs text-muted-foreground"
+          aria-live="polite"
+        >
+          {`${total} ${total === 1 ? "product" : "products"}`}
+        </p>
       </div>
 
       {drawerOpen ? (

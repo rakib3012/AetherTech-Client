@@ -1,12 +1,9 @@
 import {
   Banknote,
   Cpu,
-  Headphones,
   Mail,
   MessageCircle,
   Phone,
-  ShieldCheck,
-  Truck,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -15,29 +12,6 @@ import type { PublicSettings } from "@/lib/types/settingsTypes";
 interface FooterComponentProps {
   publicSettings?: PublicSettings | null;
 }
-
-const TRUST_HIGHLIGHTS = [
-  {
-    icon: Banknote,
-    title: "Cash on Delivery",
-    description: "Pay when your order arrives",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Official & Seller Warranty",
-    description: "Verified electronics",
-  },
-  {
-    icon: Truck,
-    title: "Nationwide Delivery",
-    description: "Dhaka & all 64 districts",
-  },
-  {
-    icon: Headphones,
-    title: "Dedicated Support",
-    description: "Call or WhatsApp assistance",
-  },
-] as const;
 
 const SHOP_LINKS = [
   { href: "/shop", label: "Shop" },
@@ -89,39 +63,9 @@ export function FooterComponent({ publicSettings = null }: FooterComponentProps)
 
   const contactEmail = publicSettings?.contact_email?.trim() ?? "";
   const hasContactDetails = Boolean(telHref || whatsappHref || contactEmail);
-  const currentYear = new Date().getFullYear();
 
   return (
     <div className="border-t border-border/80 bg-muted/20 text-foreground">
-      {/* Trust strip */}
-      <div className="border-b border-border/60 bg-background/60">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <ul
-            aria-label="Store guarantees"
-            className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4"
-          >
-            {TRUST_HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
-              <li
-                key={title}
-                className="flex min-w-0 items-start gap-3 rounded-xl border border-border/60 bg-card/70 p-3.5 sm:p-4"
-              >
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                  <Icon className="size-4.5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-xs font-semibold leading-snug text-foreground sm:text-sm">
-                    {title}
-                  </p>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    {description}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
       {/* Main 4-column footer navigation */}
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
@@ -268,20 +212,6 @@ export function FooterComponent({ publicSettings = null }: FooterComponentProps)
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Bottom Copyright Bar */}
-      <div className="border-t border-border/60 bg-background/40">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>
-            © {currentYear} AetherTech. All rights reserved.
-          </p>
-          <p className="inline-flex items-center gap-1.5 font-medium text-foreground/80">
-            <span>Bangladesh</span>
-            <span aria-hidden="true">·</span>
-            <span>BDT (৳)</span>
-          </p>
         </div>
       </div>
     </div>
