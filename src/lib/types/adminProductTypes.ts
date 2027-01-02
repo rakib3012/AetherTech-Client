@@ -20,11 +20,14 @@ export type AdminMessageResponse = components["schemas"]["MessageResponse"];
 
 export type CatalogCategory = components["schemas"]["CategoryResponse"];
 export type CatalogCategoryListResponse = components["schemas"]["CategoryListResponse"];
+export type PublicCategoryTreeNode = components["schemas"]["CategoryTreeNodeResponse"];
 export type CatalogBrand = components["schemas"]["BrandResponse"];
 export type CatalogBrandListResponse = components["schemas"]["BrandListResponse"];
 export type CatalogAttributeDef = components["schemas"]["AttributeDefResponse"];
 export type CatalogAttributeDefListResponse =
   components["schemas"]["AttributeDefListResponse"];
+
+export type CatalogLookupItem = Pick<CatalogCategory, "id" | "name">;
 
 export interface AdminProductListParams {
   page?: number;

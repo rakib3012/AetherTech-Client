@@ -125,7 +125,9 @@ export function InventoryOverviewSection({
                     {canViewCost ? (
                       <th scope="col" className="px-3 py-3 font-medium">Unit cost</th>
                     ) : null}
-                    <th scope="col" className="px-3 py-3 text-right font-medium">Actions</th>
+                    {canEditAny ? (
+                      <th scope="col" className="px-3 py-3 text-right font-medium">Actions</th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -164,8 +166,8 @@ export function InventoryOverviewSection({
                             : formatMoney(String(variant.unit_cost))}
                         </td>
                       ) : null}
-                      <td className="px-3 py-4 text-right">
-                        {canEditAny ? (
+                      {canEditAny ? (
+                        <td className="px-3 py-4 text-right">
                           <Button
                             type="button"
                             size="sm"
@@ -174,10 +176,8 @@ export function InventoryOverviewSection({
                           >
                             Edit
                           </Button>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
-                        )}
-                      </td>
+                        </td>
+                      ) : null}
                     </tr>
                   ))}
                 </tbody>

@@ -17,5 +17,7 @@ export {
 export {
   useGetCatalogCategories,
   useGetCatalogBrands,
+  useGetPublicCatalogCategories,
+  useGetPublicCatalogBrands,
   useGetCategoryAttributes,
 } from "@/lib/hooks/api/adminProducts/catalogLookups";

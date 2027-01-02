@@ -12,11 +12,23 @@ import type { AdminOrderDetail, AdminOrderStatus } from "@/lib/types/adminOrderT
 
 const DESTRUCTIVE_TARGETS: readonly AdminOrderStatus[] = ["Cancelled", "Fake"];
 
-export function AdminOrderStatusActions({ order }: { order: AdminOrderDetail }) {
+export function AdminOrderStatusActions({
+  order,
+  canUpdateStatus = true,
+}: {
+  order: AdminOrderDetail;
+  canUpdateStatus?: boolean;
+}) {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const updateStatus = useUpdateAdminOrderStatus();
+
+  const requiresAdminApprovalForHighValue =
+    canUpdateStatus &&
+    (order.status === "Pending" || order.status === "Hold") &&
+    Number(order.total) >= 30000 &&
+    !order.allowed_transitions.includes("Confirmed");
 
   const handleTransition = async (target: AdminOrderStatus) => {
     setError(null);
@@ -95,6 +107,14 @@ export function AdminOrderStatusActions({ order }: { order: AdminOrderDetail }) 
             ) : null}
           </>
         )}
+        {requiresAdminApprovalForHighValue ? (
+          <p
+            role="status"
+            className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200"
+          >
+            Orders of ৳30,000 or more require Admin or Super Admin approval to confirm.
+          </p>
+        ) : null}
         {updateStatus.isPending ? (
           <p className="text-sm text-muted-foreground">Updating...</p>
         ) : null}

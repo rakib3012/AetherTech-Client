@@ -410,7 +410,9 @@ export function AdminOrdersComponent({
             Orders
           </h1>
           <p className="text-sm text-muted-foreground">
-            View, confirm, hold, cancel, export and print orders by store rules.
+            {canExport
+              ? "View, confirm, hold, cancel, export and print orders by store rules."
+              : "View, confirm, hold, cancel and print orders by store rules."}
           </p>
         </div>
         {!isIncompleteTab ? (

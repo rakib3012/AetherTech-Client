@@ -36,6 +36,8 @@ import {
   useGetCatalogBrands,
   useGetCatalogCategories,
   useGetCategoryAttributes,
+  useGetPublicCatalogBrands,
+  useGetPublicCatalogCategories,
   useUpdateAdminProduct,
 } from "@/lib/hooks/api/adminProducts";
 import type {
@@ -43,8 +45,7 @@ import type {
   AdminProductCreatePayload,
   AdminProductUpdatePayload,
   CatalogAttributeDef,
-  CatalogBrand,
-  CatalogCategory,
+  CatalogLookupItem,
 } from "@/lib/types/adminProductTypes";
 import {
   adminProductFormSchema,
@@ -193,8 +194,8 @@ function ProductFormInner({
   canReadCatalog,
 }: {
   product?: AdminProduct;
-  categories: CatalogCategory[];
-  brands: CatalogBrand[];
+  categories: CatalogLookupItem[];
+  brands: CatalogLookupItem[];
   canManage: boolean;
   canViewCost: boolean;
   canReadCatalog: boolean;
@@ -662,7 +663,42 @@ function ProductFormInner({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {parsedCategoryId <= 0 ? (
+          {!canReadCatalog ? (
+            (() => {
+              const savedEntries = Object.entries(product?.specs ?? {}).filter(
+                ([, value]) =>
+                  value !== null && value !== undefined && value !== "",
+              );
+              if (savedEntries.length === 0) {
+                return (
+                  <p className="text-sm text-muted-foreground">
+                    No specifications recorded.
+                  </p>
+                );
+              }
+              return (
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  {savedEntries.map(([key, value]) => (
+                    <div
+                      key={key}
+                      className="rounded-md border border-border/60 px-3 py-2 text-sm"
+                    >
+                      <dt className="text-xs font-medium capitalize text-muted-foreground">
+                        {key.replace(/_/g, " ")}
+                      </dt>
+                      <dd className="mt-0.5 font-medium text-foreground">
+                        {typeof value === "boolean"
+                          ? value
+                            ? "Yes"
+                            : "No"
+                          : String(value)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              );
+            })()
+          ) : parsedCategoryId <= 0 ? (
             <p className="text-sm text-muted-foreground">
               Select a category above to load its attribute definitions.
             </p>
@@ -950,6 +986,12 @@ export function AdminProductEditorComponent({
   });
   const categoriesQuery = useGetCatalogCategories({ enabled: canReadCatalog });
   const brandsQuery = useGetCatalogBrands({ enabled: canReadCatalog });
+  const publicCategoriesQuery = useGetPublicCatalogCategories({
+    enabled: !canReadCatalog,
+  });
+  const publicBrandsQuery = useGetPublicCatalogBrands({
+    enabled: !canReadCatalog,
+  });
 
   if (!canRead || (!isEdit && !canManage)) {
     return (
@@ -963,6 +1005,14 @@ export function AdminProductEditorComponent({
             section.
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <Link
+            href="/admin"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            ← Back to Overview
+          </Link>
+        </CardContent>
       </Card>
     );
   }
@@ -1115,8 +1165,16 @@ export function AdminProductEditorComponent({
       <ProductFormInner
         key={product ? `product-${product.id}-${product.updated_at}` : "new-product"}
         product={product}
-        categories={categoriesQuery.data?.items ?? []}
-        brands={brandsQuery.data?.items ?? []}
+        categories={
+          canReadCatalog
+            ? (categoriesQuery.data?.items ?? [])
+            : (publicCategoriesQuery.data ?? [])
+        }
+        brands={
+          canReadCatalog
+            ? (brandsQuery.data?.items ?? [])
+            : (publicBrandsQuery.data?.items ?? [])
+        }
         canManage={canManage}
         canViewCost={canViewCost}
         canReadCatalog={canReadCatalog}

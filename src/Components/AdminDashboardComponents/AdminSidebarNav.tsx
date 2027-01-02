@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 
 interface AdminSidebarNavProps {
   permissions: string[];
+  role: string;
   onNavigate?: () => void;
 }
 
@@ -55,6 +56,7 @@ function isSidebarItemActive(pathname: string, href: string): boolean {
 
 export function AdminSidebarNav({
   permissions,
+  role,
   onNavigate,
 }: AdminSidebarNavProps) {
   const pathname = usePathname();
@@ -81,10 +83,11 @@ export function AdminSidebarNav({
     permissions.includes("inventory:stock_in") ||
     permissions.includes("inventory:adjust");
   const canManageCatalog = permissions.includes("catalog:manage");
-  const canAccessUsers =
+  const canManageUsers =
     permissions.includes("user:manage_operators") ||
-    permissions.includes("user:manage_admins") ||
-    permissions.includes("account:change_own_password");
+    permissions.includes("user:manage_admins");
+  const canAccessUsers =
+    canManageUsers || permissions.includes("account:change_own_password");
 
   const canAccessRiskCenter =
     permissions.includes("customer:block") ||
@@ -184,7 +187,7 @@ export function AdminSidebarNav({
     },
     {
       href: "/admin/users",
-      label: "Staff Users",
+      label: canManageUsers ? "Staff Users" : "My Password",
       icon: UserGroupIcon,
       visible: canAccessUsers,
     },
@@ -292,24 +295,27 @@ export function AdminSidebarNav({
 
       {secondaryItems.filter((item) => item.visible).map(renderNavLink)}
 
-      <span
-        aria-disabled="true"
-        className="flex shrink-0 cursor-not-allowed items-center justify-between gap-2 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
-      >
-        <span className="flex items-center gap-3">
-          <HugeiconsIcon icon={Audit01Icon} size={18} />
-          <span>Audit Logs</span>
+      {role === "super_admin" ? (
+        <span
+          aria-disabled="true"
+          className="flex shrink-0 cursor-not-allowed items-center justify-between gap-2 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/60"
+        >
+          <span className="flex items-center gap-3">
+            <HugeiconsIcon icon={Audit01Icon} size={18} />
+            <span>Audit Logs</span>
+          </span>
+          <span className="rounded-full border border-sidebar-border bg-sidebar-accent/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sidebar-foreground/75">
+            Soon
+          </span>
         </span>
-        <span className="rounded-full border border-sidebar-border bg-sidebar-accent/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sidebar-foreground/75">
-          Soon
-        </span>
-      </span>
+      ) : null}
     </nav>
   );
 }
 
 interface AdminMobileNavDrawerProps {
   permissions: string[];
+  role: string;
   adminName: string;
   adminRoleLabel: string;
 }
@@ -319,6 +325,7 @@ const FOCUSABLE_SELECTOR =
 
 export function AdminMobileNavDrawer({
   permissions,
+  role,
   adminName,
   adminRoleLabel,
 }: AdminMobileNavDrawerProps) {
@@ -427,6 +434,7 @@ export function AdminMobileNavDrawer({
 
             <AdminSidebarNav
               permissions={permissions}
+              role={role}
               onNavigate={() => setOpen(false)}
             />
           </div>

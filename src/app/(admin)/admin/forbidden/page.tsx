@@ -39,7 +39,7 @@ export default function AdminForbiddenPage() {
         </CardHeader>
         <CardContent className="flex justify-center gap-3 pt-2">
           <Link href="/admin" className={buttonVariants({ variant: "default" })}>
-            Back to admin dashboard
+            ← Back to Overview
           </Link>
           <Link href="/admin/login" className={buttonVariants({ variant: "outline" })}>
             Go to login

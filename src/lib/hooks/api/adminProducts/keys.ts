@@ -17,6 +17,10 @@ export const adminProductKeys = {
   imageRemove: () => [...adminProductKeys.all, "image", "remove"] as const,
   catalogCategories: () => [...adminProductKeys.all, "catalog", "categories"] as const,
   catalogBrands: () => [...adminProductKeys.all, "catalog", "brands"] as const,
+  publicCatalogCategories: () =>
+    [...adminProductKeys.all, "publicCatalog", "categories"] as const,
+  publicCatalogBrands: () =>
+    [...adminProductKeys.all, "publicCatalog", "brands"] as const,
   categoryAttributes: (categoryId: number) =>
     [...adminProductKeys.all, "catalog", "attributes", categoryId] as const,
 };

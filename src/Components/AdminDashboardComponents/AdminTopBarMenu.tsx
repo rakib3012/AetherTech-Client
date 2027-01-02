@@ -62,11 +62,13 @@ export function AdminTopBarMenu({ name, role }: AdminTopBarMenuProps) {
   async function handleLogout() {
     try {
       await logoutAdmin();
+      toast.dismiss();
       toast.success("Signed out of admin panel.");
       router.push("/admin/login");
       router.refresh();
     } catch (error) {
       if (error instanceof ApiError) {
+        toast.dismiss();
         toast.error(
           error.detail || "An unexpected error occurred. Please try again.",
         );

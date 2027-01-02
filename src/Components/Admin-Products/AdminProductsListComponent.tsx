@@ -37,6 +37,8 @@ import {
   useGetAdminProducts,
   useGetCatalogBrands,
   useGetCatalogCategories,
+  useGetPublicCatalogBrands,
+  useGetPublicCatalogCategories,
 } from "@/lib/hooks/api/adminProducts";
 
 const PRODUCT_ACTIVE_FILTER_ITEMS: Record<
@@ -127,12 +129,25 @@ export function AdminProductsListComponent({
 
   const categoriesQuery = useGetCatalogCategories({ enabled: canReadCatalog });
   const brandsQuery = useGetCatalogBrands({ enabled: canReadCatalog });
+  const publicCategoriesQuery = useGetPublicCatalogCategories({
+    enabled: !canReadCatalog,
+  });
+  const publicBrandsQuery = useGetPublicCatalogBrands({
+    enabled: !canReadCatalog,
+  });
+
+  const resolvedCategories = canReadCatalog
+    ? (categoriesQuery.data?.items ?? [])
+    : (publicCategoriesQuery.data ?? []);
+  const resolvedBrands = canReadCatalog
+    ? (brandsQuery.data?.items ?? [])
+    : (publicBrandsQuery.data?.items ?? []);
 
   const categoryMap = new Map(
-    (categoriesQuery.data?.items ?? []).map((cat) => [cat.id, cat.name]),
+    resolvedCategories.map((cat) => [cat.id, cat.name]),
   );
   const brandMap = new Map(
-    (brandsQuery.data?.items ?? []).map((brand) => [brand.id, brand.name]),
+    resolvedBrands.map((brand) => [brand.id, brand.name]),
   );
   const categoryFilterItems = [
     { value: "all", label: "All categories" },
@@ -176,6 +191,14 @@ export function AdminProductsListComponent({
             section.
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <Link
+            href="/admin"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            ← Back to Overview
+          </Link>
+        </CardContent>
       </Card>
     );
   }

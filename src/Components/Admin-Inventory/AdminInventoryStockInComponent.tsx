@@ -96,10 +96,12 @@ export function AdminInventoryStockInComponent({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Stock In &amp; Adjustments
+            {canAdjust ? "Stock In & Adjustments" : "Stock In"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Record single or bulk stock-in entries and authorized stock adjustments.
+            {canAdjust
+              ? "Record single or bulk stock-in entries and authorized stock adjustments."
+              : "Record single or bulk stock-in entries."}
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">

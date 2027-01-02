@@ -1719,8 +1719,11 @@ export function AdminRiskCenterComponent({
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Risk Center</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Monitor flagged COD orders, manage phone blacklists and whitelists,
-          and tune risk scoring rules.
+          {canManageRules
+            ? "Monitor flagged COD orders, manage phone blacklists and whitelists, and tune risk scoring rules."
+            : canManageLists
+              ? "Monitor flagged COD orders and manage phone blacklists and whitelists."
+              : "Review flagged COD orders."}
         </p>
       </div>
 

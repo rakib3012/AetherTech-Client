@@ -101,7 +101,10 @@ export function AdminDashboardComponent({
             ) : null}
           </div>
           <p className="text-sm text-muted-foreground">
-            {admin.name} · Order counts by status and cash flow summary.
+            {admin.name} ·{" "}
+            {isLimitedView
+              ? "Today's order counts by status and action queue."
+              : "Order counts by status and cash flow summary."}
           </p>
         </div>
 

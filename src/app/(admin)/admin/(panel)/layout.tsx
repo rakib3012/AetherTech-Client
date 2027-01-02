@@ -106,7 +106,7 @@ export default async function AdminPanelLayout({
           </span>
         </div>
 
-        <AdminSidebarNav permissions={admin.permissions} />
+        <AdminSidebarNav permissions={admin.permissions} role={admin.role} />
       </aside>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden print:block print:overflow-visible">
@@ -114,6 +114,7 @@ export default async function AdminPanelLayout({
           <div className="flex min-w-0 items-center gap-2.5 md:hidden">
             <AdminMobileNavDrawer
               permissions={admin.permissions}
+              role={admin.role}
               adminName={admin.name}
               adminRoleLabel={formattedRole}
             />

@@ -440,7 +440,10 @@ export function AdminOrderDetailComponent({
             </CardContent>
           </Card>
 
-          <AdminOrderStatusActions order={order} />
+          <AdminOrderStatusActions
+            order={order}
+            canUpdateStatus={canUpdateStatus}
+          />
 
           <AdminOrderCallLogSection
             orderId={order.id}

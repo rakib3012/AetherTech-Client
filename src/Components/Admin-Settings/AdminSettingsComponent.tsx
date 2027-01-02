@@ -2,11 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BarChart3, Store, Truck, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Button } from "@/Components/ui/button";
+import { Button, buttonVariants } from "@/Components/ui/button";
 import {
   Card,
   CardContent,
@@ -935,6 +936,14 @@ export function AdminSettingsComponent({
             Your current role does not have permission to view this admin section.
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <Link
+            href="/admin"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            ← Back to Overview
+          </Link>
+        </CardContent>
       </Card>
     );
   }

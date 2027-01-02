@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -29,6 +29,10 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const { mutateAsync: loginAdmin, isPending } = useAdminLogin();
 
+  useEffect(() => {
+    toast.dismiss("admin-login-success");
+  }, []);
+
   const {
     register,
     handleSubmit,
@@ -49,7 +53,9 @@ export function AdminLoginForm({ reason, nextPath }: AdminLoginFormProps) {
         email: values.email.trim(),
         password: values.password,
       });
-      toast.success("Welcome back to AetherTech Admin.");
+      toast.success("Welcome back to AetherTech Admin.", {
+        id: "admin-login-success",
+      });
       router.replace(getSafeAdminRedirect(nextPath));
       router.refresh();
     } catch (error) {

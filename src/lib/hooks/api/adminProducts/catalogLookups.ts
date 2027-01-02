@@ -8,7 +8,22 @@ import type {
   CatalogAttributeDefListResponse,
   CatalogBrandListResponse,
   CatalogCategoryListResponse,
+  CatalogLookupItem,
+  PublicCategoryTreeNode,
 } from "@/lib/types/adminProductTypes";
+
+function flattenPublicCategories(
+  nodes: PublicCategoryTreeNode[],
+): CatalogLookupItem[] {
+  const result: CatalogLookupItem[] = [];
+  for (const node of nodes) {
+    result.push({ id: node.id, name: node.name });
+    if (node.children && node.children.length > 0) {
+      result.push(...flattenPublicCategories(node.children));
+    }
+  }
+  return result;
+}
 
 async function fetchCatalogCategories(): Promise<CatalogCategoryListResponse> {
   return apiFetch<CatalogCategoryListResponse>("/api/v1/admin/categories", {
@@ -18,10 +33,24 @@ async function fetchCatalogCategories(): Promise<CatalogCategoryListResponse> {
   });
 }
 
+async function fetchPublicCatalogCategories(): Promise<CatalogLookupItem[]> {
+  const tree = await apiFetch<PublicCategoryTreeNode[]>("/api/v1/categories", {
+    method: "GET",
+  });
+  return flattenPublicCategories(tree);
+}
+
 async function fetchCatalogBrands(): Promise<CatalogBrandListResponse> {
   return apiFetch<CatalogBrandListResponse>("/api/v1/admin/brands", {
     method: "GET",
     scope: "admin",
+    query: { page: 1, page_size: 100 },
+  });
+}
+
+async function fetchPublicCatalogBrands(): Promise<CatalogBrandListResponse> {
+  return apiFetch<CatalogBrandListResponse>("/api/v1/brands", {
+    method: "GET",
     query: { page: 1, page_size: 100 },
   });
 }
@@ -49,6 +78,19 @@ export function useGetCatalogCategories(
   });
 }
 
+export function useGetPublicCatalogCategories(
+  options?: Omit<
+    UseQueryOptions<CatalogLookupItem[], ApiError>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery<CatalogLookupItem[], ApiError>({
+    ...options,
+    queryKey: adminProductKeys.publicCatalogCategories(),
+    queryFn: fetchPublicCatalogCategories,
+  });
+}
+
 export function useGetCatalogBrands(
   options?: Omit<
     UseQueryOptions<CatalogBrandListResponse, ApiError>,
@@ -59,6 +101,19 @@ export function useGetCatalogBrands(
     ...options,
     queryKey: adminProductKeys.catalogBrands(),
     queryFn: fetchCatalogBrands,
+  });
+}
+
+export function useGetPublicCatalogBrands(
+  options?: Omit<
+    UseQueryOptions<CatalogBrandListResponse, ApiError>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery<CatalogBrandListResponse, ApiError>({
+    ...options,
+    queryKey: adminProductKeys.publicCatalogBrands(),
+    queryFn: fetchPublicCatalogBrands,
   });
 }
 
