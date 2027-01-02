@@ -1844,6 +1844,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/push/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Admin Push Config
+         * @description Return Web Push config (public VAPID key and subscription count for current admin).
+         */
+        get: operations["get_admin_push_config_api_v1_admin_push_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/push/subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subscribe Admin Push
+         * @description Register or update the current admin's browser push subscription.
+         */
+        post: operations["subscribe_admin_push_api_v1_admin_push_subscribe_post"];
+        /**
+         * Unsubscribe Admin Push
+         * @description Remove the specified browser push subscription for the current admin.
+         */
+        delete: operations["unsubscribe_admin_push_api_v1_admin_push_subscribe_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/push/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Admin Test Push
+         * @description Send a test push notification to all subscriptions owned by the current admin.
+         */
+        post: operations["send_admin_test_push_api_v1_admin_push_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/incomplete-orders": {
         parameters: {
             query?: never;
@@ -6182,6 +6246,67 @@ export interface components {
             google_site_verification: string;
         };
         /**
+         * PushConfigResponse
+         * @description Public Web Push configuration for the admin UI (never includes private key).
+         */
+        PushConfigResponse: {
+            /** Enabled */
+            enabled: boolean;
+            /** Vapid Public Key */
+            vapid_public_key?: string | null;
+            /** Subscription Count */
+            subscription_count: number;
+        };
+        /**
+         * PushSubscribeRequest
+         * @description Request payload to register or refresh an admin browser push subscription.
+         */
+        PushSubscribeRequest: {
+            /** Endpoint */
+            endpoint: string;
+            keys: components["schemas"]["PushSubscriptionKeys"];
+        };
+        /**
+         * PushSubscribeResponse
+         * @description Result of subscribing or unsubscribing an admin browser endpoint.
+         */
+        PushSubscribeResponse: {
+            /** Subscribed */
+            subscribed: boolean;
+            /** Subscription Count */
+            subscription_count: number;
+        };
+        /**
+         * PushSubscriptionKeys
+         * @description Browser push encryption keys (p256dh and auth).
+         */
+        PushSubscriptionKeys: {
+            /** P256Dh */
+            p256dh: string;
+            /** Auth */
+            auth: string;
+        };
+        /**
+         * PushTestResponse
+         * @description Delivery summary for an admin test push alert.
+         */
+        PushTestResponse: {
+            /** Attempted */
+            attempted: number;
+            /** Delivered */
+            delivered: number;
+            /** Removed Expired */
+            removed_expired: number;
+        };
+        /**
+         * PushUnsubscribeRequest
+         * @description Request payload to remove an admin browser push subscription.
+         */
+        PushUnsubscribeRequest: {
+            /** Endpoint */
+            endpoint: string;
+        };
+        /**
          * ReconcileConsignmentRequest
          * @description Record collected COD amount for a consignment.
          */
@@ -10280,6 +10405,127 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_push_config_api_v1_admin_push_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushConfigResponse"];
+                };
+            };
+        };
+    };
+    subscribe_admin_push_api_v1_admin_push_subscribe_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushSubscribeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_admin_push_api_v1_admin_push_subscribe_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushUnsubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushSubscribeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_admin_test_push_api_v1_admin_push_test_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushTestResponse"];
                 };
             };
             /** @description Validation Error */

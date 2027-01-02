@@ -19,6 +19,7 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { Skeleton } from "@/Components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
+import { useAdminPushConfig } from "@/lib/hooks/api/push";
 import { useGetAdminSettings } from "@/lib/hooks/api/settings/getAdminSettings";
 import { useUpdateAdminSettings } from "@/lib/hooks/api/settings/updateAdminSettings";
 import type {
@@ -133,8 +134,14 @@ function getFeedBaseUrl(): string {
 
 function AdminSettingsForm({
   initialSettings,
+  pushAlertsEnabled,
+  pushAlertsLoading,
+  pushAlertsError,
 }: {
   initialSettings: AdminSettings;
+  pushAlertsEnabled?: boolean;
+  pushAlertsLoading?: boolean;
+  pushAlertsError?: boolean;
 }) {
   const [activeTab, setActiveTab] = useState<SettingsTabKey>("store");
   const updateSettings = useUpdateAdminSettings();
@@ -469,6 +476,40 @@ function AdminSettingsForm({
             </div>
           </div>
         </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="text-lg">
+              <h2>Browser Order Alerts</h2>
+            </CardTitle>
+            {pushAlertsLoading ? (
+              <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                Checking...
+              </span>
+            ) : pushAlertsError ? (
+              <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                Status unavailable
+              </span>
+            ) : (
+              <span
+                className={
+                  pushAlertsEnabled
+                    ? "inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                    : "inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+                }
+              >
+                {pushAlertsEnabled
+                  ? "Connected"
+                  : "Not configured (developer setup required)"}
+              </span>
+            )}
+          </div>
+          <CardDescription>
+            Send instant Chrome push notifications when a new order arrives. Staff can enable alerts from the Bell icon in the top bar.
+          </CardDescription>
+        </CardHeader>
       </Card>
       </div>
 
@@ -923,7 +964,9 @@ export function AdminSettingsComponent({
   permissions: string[];
 }) {
   const canManage = permissions.includes("settings:manage");
+  const canCheckPush = canManage && permissions.includes("order:view");
   const settingsQuery = useGetAdminSettings({ enabled: canManage });
+  const pushConfigQuery = useAdminPushConfig({ enabled: canCheckPush });
 
   if (!canManage) {
     return (
@@ -988,6 +1031,9 @@ export function AdminSettingsComponent({
         <AdminSettingsForm
           key={JSON.stringify(settingsQuery.data)}
           initialSettings={settingsQuery.data}
+          pushAlertsEnabled={pushConfigQuery.data?.enabled}
+          pushAlertsLoading={canCheckPush && pushConfigQuery.isLoading}
+          pushAlertsError={canCheckPush && pushConfigQuery.isError}
         />
       )}
     </section>

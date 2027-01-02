@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { AdminPushBellButton } from "@/Components/AdminDashboardComponents/AdminPushBellButton";
 import {
   AdminMobileNavDrawer,
   AdminSidebarNav,
@@ -138,7 +139,10 @@ export default async function AdminPanelLayout({
             <Badge variant="secondary">{formattedRole}</Badge>
           </div>
 
-          <AdminTopBarMenu name={admin.name} role={admin.role} />
+          <div className="flex items-center gap-2">
+            <AdminPushBellButton permissions={admin.permissions} />
+            <AdminTopBarMenu name={admin.name} role={admin.role} />
+          </div>
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 print:overflow-visible print:p-0">
