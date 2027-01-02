@@ -27,6 +27,8 @@ const VALID_INPUT: AdminSettingsFormValues = {
   meta_test_event_code: "",
   ga4_measurement_id: "G-ABCD123456",
   google_site_verification: "google-site-verification-token-123",
+  backup_daily_retention: 14,
+  backup_weekly_retention: 8,
 };
 
 describe("adminSettingsFormSchema", () => {
@@ -255,6 +257,60 @@ describe("adminSettingsFormSchema", () => {
       adminSettingsFormSchema.safeParse({
         ...VALID_INPUT,
         google_site_verification: 'abc<script>"test"',
+      }).success,
+    ).toBe(false);
+  });
+
+  it("enforces numeric ranges for backup daily and weekly retention", () => {
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        backup_daily_retention: 14,
+        backup_weekly_retention: 8,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        backup_daily_retention: 1,
+        backup_weekly_retention: 1,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        backup_daily_retention: 365,
+        backup_weekly_retention: 104,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        backup_daily_retention: 0,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        backup_daily_retention: 366,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        backup_weekly_retention: 0,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      adminSettingsFormSchema.safeParse({
+        ...VALID_INPUT,
+        backup_weekly_retention: 105,
       }).success,
     ).toBe(false);
   });

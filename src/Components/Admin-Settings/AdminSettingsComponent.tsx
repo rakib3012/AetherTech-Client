@@ -1,12 +1,28 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BarChart3, Store, Truck, type LucideIcon } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  AlertTriangle,
+  BarChart3,
+  Database,
+  Download,
+  Loader2,
+  RefreshCw,
+  Store,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { toast } from "sonner";
 
+import {
+  AdminTablePagination,
+  AdminTableSummaryBar,
+  getTableRange,
+} from "@/Components/ui/admin-table-pagination";
 import { Button, buttonVariants } from "@/Components/ui/button";
 import {
   Card,
@@ -19,9 +35,17 @@ import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import { Skeleton } from "@/Components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
+import {
+  backupKeys,
+  downloadAdminBackup,
+  useAdminBackups,
+  useRunAdminBackup,
+} from "@/lib/hooks/api/backups";
 import { useAdminPushConfig } from "@/lib/hooks/api/push";
 import { useGetAdminSettings } from "@/lib/hooks/api/settings/getAdminSettings";
 import { useUpdateAdminSettings } from "@/lib/hooks/api/settings/updateAdminSettings";
+import { formatDhakaDateTime } from "@/lib/orders/adminOrderState";
+import type { BackupOverviewResponse } from "@/lib/types/backupTypes";
 import type {
   AdminSettings,
   AdminSettingsUpdatePayload,
@@ -32,7 +56,7 @@ import {
   type AdminSettingsFormValues,
 } from "@/lib/validation/settingsSchema";
 
-type SettingsTabKey = "store" | "delivery_stock" | "marketing";
+type SettingsTabKey = "store" | "delivery_stock" | "marketing" | "backups";
 
 const SETTINGS_TABS: readonly {
   key: SettingsTabKey;
@@ -82,7 +106,49 @@ const SETTINGS_TABS: readonly {
       "google_site_verification",
     ],
   },
+  {
+    key: "backups",
+    label: "Database Backup",
+    icon: Database,
+    fields: ["backup_daily_retention", "backup_weekly_retention"],
+  },
 ];
+
+function formatBackupSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  const mb = kb / 1024;
+  if (mb < 1024) return `${mb.toFixed(2)} MB`;
+  const gb = mb / 1024;
+  return `${gb.toFixed(2)} GB`;
+}
+
+function formatBackupStatusLabel(status: string | null | undefined): {
+  label: string;
+  className: string;
+} {
+  if (status === "success") {
+    return {
+      label: "Success",
+      className:
+        "inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400",
+    };
+  }
+  if (status === "failed") {
+    return {
+      label: "Failed",
+      className:
+        "inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-0.5 text-xs font-medium text-destructive",
+    };
+  }
+  return {
+    label: "Never run",
+    className:
+      "inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground",
+  };
+}
 
 function countTabErrors(
   errors: FieldErrors<AdminSettingsFormValues>,
@@ -118,6 +184,8 @@ function toFormValues(settings: AdminSettings): AdminSettingsFormValues {
     meta_test_event_code: settings.meta_test_event_code,
     ga4_measurement_id: settings.ga4_measurement_id,
     google_site_verification: settings.google_site_verification,
+    backup_daily_retention: settings.backup_daily_retention,
+    backup_weekly_retention: settings.backup_weekly_retention,
   };
 }
 
@@ -137,24 +205,43 @@ function AdminSettingsForm({
   pushAlertsEnabled,
   pushAlertsLoading,
   pushAlertsError,
+  backupOverview,
+  backupLoading,
+  backupError,
+  onRetryBackups,
 }: {
   initialSettings: AdminSettings;
   pushAlertsEnabled?: boolean;
   pushAlertsLoading?: boolean;
   pushAlertsError?: boolean;
+  backupOverview?: BackupOverviewResponse;
+  backupLoading?: boolean;
+  backupError?: boolean;
+  onRetryBackups: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<SettingsTabKey>("store");
+  const [downloadingLive, setDownloadingLive] = useState(false);
+  const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
+  const [backupPage, setBackupPage] = useState(1);
+  const [backupPageSize, setBackupPageSize] = useState(10);
+  const queryClient = useQueryClient();
   const updateSettings = useUpdateAdminSettings();
+  const runBackup = useRunAdminBackup();
 
   const {
     register,
     handleSubmit,
+    reset,
     setError,
     formState: { errors },
   } = useForm<AdminSettingsFormValues>({
     resolver: zodResolver(adminSettingsFormSchema),
     defaultValues: toFormValues(initialSettings),
   });
+
+  useEffect(() => {
+    reset(toFormValues(initialSettings));
+  }, [initialSettings, reset]);
 
   const onSubmit = async (values: AdminSettingsFormValues) => {
     const payload: AdminSettingsUpdatePayload = {
@@ -178,6 +265,8 @@ function AdminSettingsForm({
       meta_test_event_code: values.meta_test_event_code.trim(),
       ga4_measurement_id: values.ga4_measurement_id.trim().toUpperCase(),
       google_site_verification: values.google_site_verification.trim(),
+      backup_daily_retention: values.backup_daily_retention,
+      backup_weekly_retention: values.backup_weekly_retention,
     };
 
     if (values.delivery_rate_dhaka.trim() !== "") {
@@ -190,6 +279,7 @@ function AdminSettingsForm({
 
     try {
       await updateSettings.mutateAsync(payload);
+      void queryClient.invalidateQueries({ queryKey: backupKeys.all });
       toast.success("Shop settings updated.");
     } catch (error) {
       if (error instanceof ApiError) {
@@ -215,6 +305,8 @@ function AdminSettingsForm({
           "meta_test_event_code",
           "ga4_measurement_id",
           "google_site_verification",
+          "backup_daily_retention",
+          "backup_weekly_retention",
         ]);
         for (const [field, message] of Object.entries(error.fieldErrors)) {
           if (knownFields.has(field as keyof AdminSettingsFormValues)) {
@@ -231,6 +323,51 @@ function AdminSettingsForm({
     }
   };
 
+  const handleDownloadLiveBackup = async () => {
+    setDownloadingLive(true);
+    try {
+      const filename = await downloadAdminBackup();
+      toast.success(`Backup download started (${filename}).`);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not download database backup. Please try again.",
+      );
+    } finally {
+      setDownloadingLive(false);
+    }
+  };
+
+  const handleDownloadArchive = async (key: string) => {
+    setDownloadingKey(key);
+    try {
+      const filename = await downloadAdminBackup(key);
+      toast.success(`Backup download started (${filename}).`);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not download backup archive. Please try again.",
+      );
+    } finally {
+      setDownloadingKey(null);
+    }
+  };
+
+  const handleRunBackupNow = async () => {
+    try {
+      await runBackup.mutateAsync();
+      toast.success("Off-server backup completed.");
+    } catch (error) {
+      if (error instanceof ApiError) {
+        toast.error(error.detail || "Could not run off-server backup.");
+      } else {
+        toast.error("Could not run off-server backup. Please try again.");
+      }
+    }
+  };
+
   const saving = updateSettings.isPending;
   const feedBaseUrl = getFeedBaseUrl();
   const googleMerchantFeedUrl = `${feedBaseUrl}/feeds/google-merchant.xml`;
@@ -240,7 +377,22 @@ function AdminSettingsForm({
     store: countTabErrors(errors, SETTINGS_TABS[0].fields),
     delivery_stock: countTabErrors(errors, SETTINGS_TABS[1].fields),
     marketing: countTabErrors(errors, SETTINGS_TABS[2].fields),
+    backups: countTabErrors(errors, SETTINGS_TABS[3].fields),
   };
+
+  const backupItems = backupOverview?.items ?? [];
+  const backupRange = getTableRange(
+    backupItems.length,
+    backupPage,
+    backupPageSize,
+  );
+  const visibleBackups = backupItems.slice(
+    (backupRange.safePage - 1) * backupPageSize,
+    backupRange.safePage * backupPageSize,
+  );
+  const lastStatusBadge = formatBackupStatusLabel(
+    backupOverview?.last_backup_status,
+  );
 
   const tabsWithOtherErrors = SETTINGS_TABS.filter(
     (tab) => tab.key !== activeTab && tabErrorCounts[tab.key] > 0,
@@ -942,6 +1094,347 @@ function AdminSettingsForm({
       </Card>
       </div>
 
+      <div
+        id="settings-panel-backups"
+        role="tabpanel"
+        aria-labelledby="settings-tab-backups"
+        hidden={activeTab !== "backups"}
+        className={activeTab === "backups" ? "space-y-6" : "hidden"}
+      >
+        <Card>
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="text-lg">
+                <h2>Off-Server Backup Status</h2>
+              </CardTitle>
+              {backupLoading ? (
+                <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                  Checking...
+                </span>
+              ) : backupError ? (
+                <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                  Status unavailable
+                </span>
+              ) : (
+                <span
+                  className={
+                    backupOverview?.configured
+                      ? "inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                      : "inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+                  }
+                >
+                  {backupOverview?.configured
+                    ? "Connected"
+                    : "Not configured (developer setup required)"}
+                </span>
+              )}
+            </div>
+            <CardDescription>
+              Automatic daily database backups are saved off-server for disaster recovery. You can also download a full SQL backup or start an off-server backup at any time.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {backupLoading ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Skeleton className="h-14 w-full rounded-md" />
+                <Skeleton className="h-14 w-full rounded-md" />
+              </div>
+            ) : backupError ? (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground"
+              >
+                <span>Could not load off-server backup status.</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onRetryBackups}
+                >
+                  Try again
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="grid gap-4 rounded-lg border border-border bg-muted/20 p-4 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Last backup status
+                    </p>
+                    <div>
+                      <span className={lastStatusBadge.className}>
+                        {lastStatusBadge.label}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Last backup time (Dhaka)
+                    </p>
+                    <p className="text-sm font-medium text-foreground">
+                      {backupOverview?.last_backup_at
+                        ? formatDhakaDateTime(backupOverview.last_backup_at)
+                        : "Never run"}
+                    </p>
+                  </div>
+                </div>
+
+                {backupOverview?.last_backup_status === "failed" &&
+                backupOverview.last_backup_error ? (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                  >
+                    <AlertTriangle
+                      className="mt-0.5 size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-0.5">
+                      <p className="font-medium">Last off-server backup failed</p>
+                      <p className="text-xs leading-relaxed">
+                        {backupOverview.last_backup_error}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={downloadingLive}
+                onClick={() => {
+                  void handleDownloadLiveBackup();
+                }}
+              >
+                {downloadingLive ? (
+                  <Loader2
+                    className="mr-2 size-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Download className="mr-2 size-4" aria-hidden="true" />
+                )}
+                {downloadingLive ? "Preparing SQL Backup..." : "Download SQL Backup"}
+              </Button>
+
+              <Button
+                type="button"
+                disabled={
+                  !backupOverview?.configured ||
+                  backupLoading ||
+                  runBackup.isPending
+                }
+                onClick={() => {
+                  void handleRunBackupNow();
+                }}
+              >
+                {runBackup.isPending ? (
+                  <Loader2
+                    className="mr-2 size-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <RefreshCw className="mr-2 size-4" aria-hidden="true" />
+                )}
+                {runBackup.isPending
+                  ? "Running Backup..."
+                  : "Run Off-Server Backup Now"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">
+              <h2>Backup Retention Policy</h2>
+            </CardTitle>
+            <CardDescription>
+              Choose how many daily and weekly off-server backups to keep before older copies are automatically pruned. Click Save settings below to apply changes.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="backup_daily_retention">
+                Daily backups to keep
+              </Label>
+              <Input
+                id="backup_daily_retention"
+                type="number"
+                min={1}
+                max={365}
+                aria-invalid={Boolean(errors.backup_daily_retention)}
+                {...register("backup_daily_retention", {
+                  valueAsNumber: true,
+                })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Allowed range: 1 to 365 daily backups (default: 14).
+              </p>
+              {errors.backup_daily_retention ? (
+                <p className="text-xs text-destructive">
+                  {errors.backup_daily_retention.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="backup_weekly_retention">
+                Weekly backups to keep
+              </Label>
+              <Input
+                id="backup_weekly_retention"
+                type="number"
+                min={1}
+                max={104}
+                aria-invalid={Boolean(errors.backup_weekly_retention)}
+                {...register("backup_weekly_retention", {
+                  valueAsNumber: true,
+                })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Allowed range: 1 to 104 weekly backups (default: 8).
+              </p>
+              {errors.backup_weekly_retention ? (
+                <p className="text-xs text-destructive">
+                  {errors.backup_weekly_retention.message}
+                </p>
+              ) : null}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">
+              <h2>Recent Off-Server Backups</h2>
+            </CardTitle>
+            <CardDescription>
+              Saved off-server database archives available for download.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {backupLoading ? (
+              <div className="space-y-2.5">
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+              </div>
+            ) : backupError ? (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted/40 p-4 text-sm text-muted-foreground"
+              >
+                <span>Could not load recent off-server backups.</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onRetryBackups}
+                >
+                  Try again
+                </Button>
+              </div>
+            ) : backupItems.length === 0 ? (
+              <p className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                No off-server backups found yet.
+              </p>
+            ) : (
+              <>
+                <AdminTableSummaryBar
+                  total={backupItems.length}
+                  page={backupRange.safePage}
+                  pageSize={backupPageSize}
+                  itemLabel={backupItems.length === 1 ? "backup" : "backups"}
+                  onPageSizeChange={(nextSize) => {
+                    setBackupPageSize(nextSize);
+                    setBackupPage(1);
+                  }}
+                />
+                <div className="overflow-x-auto rounded-md border border-border">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
+                      <tr>
+                        <th className="px-3.5 py-2.5">Filename</th>
+                        <th className="px-3.5 py-2.5">Type</th>
+                        <th className="px-3.5 py-2.5">Size</th>
+                        <th className="px-3.5 py-2.5">Created (Dhaka)</th>
+                        <th className="px-3.5 py-2.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {visibleBackups.map((item) => {
+                        const isDownloading = downloadingKey === item.key;
+                        return (
+                          <tr
+                            key={item.key}
+                            className="transition-colors hover:bg-muted/30"
+                          >
+                            <td className="px-3.5 py-2.5 font-mono text-xs text-foreground">
+                              {item.filename}
+                            </td>
+                            <td className="px-3.5 py-2.5">
+                              <span
+                                className={
+                                  item.tier === "weekly"
+                                    ? "inline-flex items-center rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-400"
+                                    : "inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground"
+                                }
+                              >
+                                {item.tier === "weekly" ? "Weekly" : "Daily"}
+                              </span>
+                            </td>
+                            <td className="px-3.5 py-2.5 tabular-nums text-muted-foreground">
+                              {formatBackupSize(item.size_bytes)}
+                            </td>
+                            <td className="px-3.5 py-2.5 tabular-nums text-muted-foreground">
+                              {formatDhakaDateTime(item.last_modified)}
+                            </td>
+                            <td className="px-3.5 py-2.5 text-right">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={isDownloading}
+                                onClick={() => {
+                                  void handleDownloadArchive(item.key);
+                                }}
+                              >
+                                {isDownloading ? (
+                                  <Loader2
+                                    className="mr-1.5 size-3.5 animate-spin"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Download
+                                    className="mr-1.5 size-3.5"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {isDownloading ? "Downloading..." : "Download"}
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <AdminTablePagination
+                  page={backupRange.safePage}
+                  totalPages={backupRange.totalPages}
+                  onPageChange={setBackupPage}
+                  ariaLabel="Off-server backups pagination"
+                />
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
       {tabsWithOtherErrors.length > 0 ? (
         <p role="alert" className="text-sm text-destructive">
           Please fix validation errors in:{" "}
@@ -967,6 +1460,7 @@ export function AdminSettingsComponent({
   const canCheckPush = canManage && permissions.includes("order:view");
   const settingsQuery = useGetAdminSettings({ enabled: canManage });
   const pushConfigQuery = useAdminPushConfig({ enabled: canCheckPush });
+  const backupQuery = useAdminBackups({ enabled: canManage });
 
   if (!canManage) {
     return (
@@ -998,7 +1492,7 @@ export function AdminSettingsComponent({
           Shop Settings
         </h1>
         <p className="text-sm text-muted-foreground">
-          Configure store announcements, contact details, delivery rates, stock rules, and marketing tracking.
+          Configure store announcements, contact details, delivery rates, stock rules, marketing tracking, and database backups.
         </p>
       </div>
 
@@ -1029,11 +1523,16 @@ export function AdminSettingsComponent({
         </Card>
       ) : (
         <AdminSettingsForm
-          key={JSON.stringify(settingsQuery.data)}
           initialSettings={settingsQuery.data}
           pushAlertsEnabled={pushConfigQuery.data?.enabled}
           pushAlertsLoading={canCheckPush && pushConfigQuery.isLoading}
           pushAlertsError={canCheckPush && pushConfigQuery.isError}
+          backupOverview={backupQuery.data}
+          backupLoading={backupQuery.isLoading}
+          backupError={backupQuery.isError}
+          onRetryBackups={() => {
+            void backupQuery.refetch();
+          }}
         />
       )}
     </section>

@@ -2484,6 +2484,66 @@ export interface paths {
         patch: operations["update_admin_settings_api_v1_admin_settings_patch"];
         trace?: never;
     };
+    "/api/v1/admin/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Admin Backup Overview
+         * @description Return off-server backup configuration status, retention policy, and archive list.
+         */
+        get: operations["get_admin_backup_overview_api_v1_admin_backups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/backups/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trigger Admin Backup Run
+         * @description Run an immediate off-server database backup and retention prune (Super Admin only).
+         */
+        post: operations["trigger_admin_backup_run_api_v1_admin_backups_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/backups/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Admin Backup Sql
+         * @description Download a gzipped SQL backup (from off-server bucket by key, or live pg_dump).
+         */
+        get: operations["download_admin_backup_sql_api_v1_admin_backups_download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -3342,6 +3402,16 @@ export interface components {
              * @default false
              */
             meta_capi_token_configured: boolean;
+            /**
+             * Backup Daily Retention
+             * @default 14
+             */
+            backup_daily_retention: number;
+            /**
+             * Backup Weekly Retention
+             * @default 8
+             */
+            backup_weekly_retention: number;
         };
         /**
          * AdminSettingsUpdateRequest
@@ -3390,6 +3460,10 @@ export interface components {
             ga4_measurement_id?: string | null;
             /** Google Site Verification */
             google_site_verification?: string | null;
+            /** Backup Daily Retention */
+            backup_daily_retention?: number | null;
+            /** Backup Weekly Retention */
+            backup_weekly_retention?: number | null;
         };
         /**
          * AdminUserCreateRequest
@@ -3626,6 +3700,69 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /**
+         * BackupObjectRead
+         * @description Metadata for an off-server SQL backup archive.
+         */
+        BackupObjectRead: {
+            /** Key */
+            key: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "daily" | "weekly";
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Last Modified
+             * Format: date-time
+             */
+            last_modified: string;
+        };
+        /**
+         * BackupOverviewResponse
+         * @description Admin overview of off-server backup status, retention, and stored archives.
+         */
+        BackupOverviewResponse: {
+            /** Configured */
+            configured: boolean;
+            /** Config Error */
+            config_error?: string | null;
+            /** Daily Retention */
+            daily_retention: number;
+            /** Weekly Retention */
+            weekly_retention: number;
+            /** Last Backup Status */
+            last_backup_status?: string | null;
+            /** Last Backup At */
+            last_backup_at?: string | null;
+            /** Last Backup Error */
+            last_backup_error?: string | null;
+            /** Items */
+            items: components["schemas"]["BackupObjectRead"][];
+        };
+        /**
+         * BackupRunResponse
+         * @description Result returned after executing an off-server backup job.
+         */
+        BackupRunResponse: {
+            /** Uploaded Key */
+            uploaded_key: string;
+            /** Weekly Key */
+            weekly_key?: string | null;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Pruned Count */
+            pruned_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * BannerCreateRequest
@@ -11842,6 +11979,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminSettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_backup_overview_api_v1_admin_backups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupOverviewResponse"];
+                };
+            };
+        };
+    };
+    trigger_admin_backup_run_api_v1_admin_backups_run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupRunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_admin_backup_sql_api_v1_admin_backups_download_get: {
+        parameters: {
+            query?: {
+                key?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

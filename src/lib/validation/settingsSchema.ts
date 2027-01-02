@@ -105,6 +105,16 @@ export const adminSettingsFormSchema = z.object({
     .refine((value) => !UNSAFE_HTML_CHARS_RE.test(value), {
       message: "Google verification token cannot contain <, >, \", or '.",
     }),
+  backup_daily_retention: z
+    .number({ message: "Enter a whole number between 1 and 365." })
+    .int("Must be a whole number.")
+    .min(1, "Must be at least 1 daily backup.")
+    .max(365, "Must be 365 daily backups or fewer."),
+  backup_weekly_retention: z
+    .number({ message: "Enter a whole number between 1 and 104." })
+    .int("Must be a whole number.")
+    .min(1, "Must be at least 1 weekly backup.")
+    .max(104, "Must be 104 weekly backups or fewer."),
 });
 
 export type AdminSettingsFormValues = z.infer<typeof adminSettingsFormSchema>;
