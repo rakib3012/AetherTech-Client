@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { BarChart3, Store, Truck, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { useForm, type FieldErrors } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/Components/ui/button";
@@ -22,10 +24,70 @@ import type {
   AdminSettings,
   AdminSettingsUpdatePayload,
 } from "@/lib/types/settingsTypes";
+import { cn } from "@/lib/utils";
 import {
   adminSettingsFormSchema,
   type AdminSettingsFormValues,
 } from "@/lib/validation/settingsSchema";
+
+type SettingsTabKey = "store" | "delivery_stock" | "marketing";
+
+const SETTINGS_TABS: readonly {
+  key: SettingsTabKey;
+  label: string;
+  icon: LucideIcon;
+  fields: readonly (keyof AdminSettingsFormValues)[];
+}[] = [
+  {
+    key: "store",
+    label: "Store & Contact",
+    icon: Store,
+    fields: [
+      "announcement_bar_enabled",
+      "announcement_bar_text",
+      "contact_phone",
+      "contact_whatsapp",
+      "contact_email",
+      "whatsapp_order_template",
+      "whatsapp_support_template",
+    ],
+  },
+  {
+    key: "delivery_stock",
+    label: "Delivery & Stock Rules",
+    icon: Truck,
+    fields: [
+      "delivery_rate_dhaka",
+      "delivery_rate_outside_dhaka",
+      "free_delivery_threshold",
+      "soft_lock_reserve_window_minutes",
+      "soft_lock_low_stock_threshold",
+      "duplicate_order_window_hours",
+      "auto_confirm_low_risk",
+      "incomplete_order_throttle_seconds",
+      "incomplete_order_retention_days",
+    ],
+  },
+  {
+    key: "marketing",
+    label: "Marketing & Tracking",
+    icon: BarChart3,
+    fields: [
+      "meta_pixel_id",
+      "meta_capi_enabled",
+      "meta_test_event_code",
+      "ga4_measurement_id",
+      "google_site_verification",
+    ],
+  },
+];
+
+function countTabErrors(
+  errors: FieldErrors<AdminSettingsFormValues>,
+  fields: readonly (keyof AdminSettingsFormValues)[],
+): number {
+  return fields.reduce((count, field) => (errors[field] ? count + 1 : count), 0);
+}
 
 const TEXTAREA_CLASSES =
   "flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -73,6 +135,7 @@ function AdminSettingsForm({
 }: {
   initialSettings: AdminSettings;
 }) {
+  const [activeTab, setActiveTab] = useState<SettingsTabKey>("store");
   const updateSettings = useUpdateAdminSettings();
 
   const {
@@ -165,6 +228,35 @@ function AdminSettingsForm({
   const googleMerchantFeedUrl = `${feedBaseUrl}/feeds/google-merchant.xml`;
   const facebookCatalogFeedUrl = `${feedBaseUrl}/feeds/facebook-catalog.csv`;
 
+  const tabErrorCounts: Record<SettingsTabKey, number> = {
+    store: countTabErrors(errors, SETTINGS_TABS[0].fields),
+    delivery_stock: countTabErrors(errors, SETTINGS_TABS[1].fields),
+    marketing: countTabErrors(errors, SETTINGS_TABS[2].fields),
+  };
+
+  const tabsWithOtherErrors = SETTINGS_TABS.filter(
+    (tab) => tab.key !== activeTab && tabErrorCounts[tab.key] > 0,
+  );
+
+  const handleInvalid = (
+    validationErrors: FieldErrors<AdminSettingsFormValues>,
+  ) => {
+    const activeTabConfig = SETTINGS_TABS.find((tab) => tab.key === activeTab);
+    if (
+      activeTabConfig &&
+      countTabErrors(validationErrors, activeTabConfig.fields) > 0
+    ) {
+      return;
+    }
+
+    const firstErrorTab = SETTINGS_TABS.find(
+      (tab) => countTabErrors(validationErrors, tab.fields) > 0,
+    );
+    if (firstErrorTab) {
+      setActiveTab(firstErrorTab.key);
+    }
+  };
+
   const copyFeedUrl = async (label: string, url: string) => {
     try {
       await navigator.clipboard.writeText(url);
@@ -175,7 +267,64 @@ function AdminSettingsForm({
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+    <form
+      onSubmit={handleSubmit(onSubmit, handleInvalid)}
+      className="space-y-6"
+      noValidate
+    >
+      <div
+        role="tablist"
+        aria-label="Settings sections"
+        className="flex flex-wrap gap-2 border-b border-border pb-3"
+      >
+        {SETTINGS_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.key;
+          const errorCount = tabErrorCounts[tab.key];
+
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              id={`settings-tab-${tab.key}`}
+              aria-selected={isActive}
+              aria-controls={`settings-panel-${tab.key}`}
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                isActive
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              <span>{tab.label}</span>
+              {errorCount > 0 ? (
+                <span
+                  aria-label={`${errorCount} validation error${errorCount === 1 ? "" : "s"}`}
+                  className={cn(
+                    "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                    isActive
+                      ? "bg-primary-foreground text-primary"
+                      : "bg-destructive text-destructive-foreground",
+                  )}
+                >
+                  {errorCount}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        id="settings-panel-store"
+        role="tabpanel"
+        aria-labelledby="settings-tab-store"
+        hidden={activeTab !== "store"}
+        className={activeTab === "store" ? "space-y-6" : "hidden"}
+      >
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
@@ -320,7 +469,15 @@ function AdminSettingsForm({
           </div>
         </CardContent>
       </Card>
+      </div>
 
+      <div
+        id="settings-panel-delivery_stock"
+        role="tabpanel"
+        aria-labelledby="settings-tab-delivery_stock"
+        hidden={activeTab !== "delivery_stock"}
+        className={activeTab === "delivery_stock" ? "space-y-6" : "hidden"}
+      >
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
@@ -393,17 +550,17 @@ function AdminSettingsForm({
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
-            <h2>Soft Stock Lock & Duplicate Window</h2>
+            <h2>Automatic Stock Hold &amp; Duplicate Window</h2>
           </CardTitle>
           <CardDescription>
-            Control stock reservation windows, duplicate order detection, and auto-confirmation rules.
+            Control temporary stock holds for low-stock items, duplicate order detection, and auto-confirmation rules.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="soft_lock_reserve_window_minutes">
-                Soft lock reserve window (minutes)
+                Automatic Stock Hold window (minutes)
               </Label>
               <Input
                 id="soft_lock_reserve_window_minutes"
@@ -416,7 +573,7 @@ function AdminSettingsForm({
                 })}
               />
               <p className="text-xs text-muted-foreground">
-                Allowed range: 1 to 1440 minutes.
+                Allowed range: 1 to 1,440 minutes.
               </p>
               {errors.soft_lock_reserve_window_minutes ? (
                 <p className="text-xs text-destructive">
@@ -427,7 +584,7 @@ function AdminSettingsForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="soft_lock_low_stock_threshold">
-                Soft stock reserve threshold
+                Hold stock when available units drop to
               </Label>
               <Input
                 id="soft_lock_low_stock_threshold"
@@ -440,7 +597,7 @@ function AdminSettingsForm({
                 })}
               />
               <p className="text-xs text-muted-foreground">
-                Allowed range: 0 to 1000 units.
+                Allowed range: 0 to 1,000 units.
               </p>
               {errors.soft_lock_low_stock_threshold ? (
                 <p className="text-xs text-destructive">
@@ -499,13 +656,13 @@ function AdminSettingsForm({
             <h2>Incomplete Checkout Capture</h2>
           </CardTitle>
           <CardDescription>
-            Control how often unfinished checkouts update and how long unconverted records are retained for follow-up.
+            Control how often unfinished checkouts auto-save and how long abandoned checkouts are kept for follow-up.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="incomplete_order_throttle_seconds">
-              Incomplete checkout update throttle (seconds)
+              Auto-save frequency (seconds)
             </Label>
             <Input
               id="incomplete_order_throttle_seconds"
@@ -529,7 +686,7 @@ function AdminSettingsForm({
 
           <div className="space-y-1.5">
             <Label htmlFor="incomplete_order_retention_days">
-              Incomplete checkout retention (days)
+              Keep abandoned checkouts for (days)
             </Label>
             <Input
               id="incomplete_order_retention_days"
@@ -552,12 +709,20 @@ function AdminSettingsForm({
           </div>
         </CardContent>
       </Card>
+      </div>
 
+      <div
+        id="settings-panel-marketing"
+        role="tabpanel"
+        aria-labelledby="settings-tab-marketing"
+        hidden={activeTab !== "marketing"}
+        className={activeTab === "marketing" ? "space-y-6" : "hidden"}
+      >
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="text-lg">
-              <h2>Meta Pixel & Conversions API</h2>
+              <h2>Meta Pixel &amp; Facebook Server Tracking</h2>
             </CardTitle>
             <span
               className={
@@ -566,14 +731,13 @@ function AdminSettingsForm({
                   : "inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
               }
             >
-              META_CAPI_ACCESS_TOKEN:{" "}
               {initialSettings.meta_capi_token_configured
-                ? "Configured in backend .env"
-                : "Not configured in backend .env"}
+                ? "Facebook Server Tracking: Connected"
+                : "Facebook Server Tracking: Not connected (developer setup required)"}
             </span>
           </div>
           <CardDescription>
-            Configure storefront Meta Pixel tracking and deduplicated server-side Conversions API (CAPI) Purchase events. Admin traffic is always excluded.
+            Configure storefront Meta Pixel tracking and server-side Facebook purchase tracking. Admin traffic is always excluded.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -626,11 +790,11 @@ function AdminSettingsForm({
                 {...register("meta_capi_enabled")}
               />
               <Label htmlFor="meta_capi_enabled">
-                Enable Server Conversions API (CAPI)
+                Enable Facebook Server Tracking (CAPI)
               </Label>
             </div>
             <p className="pl-6.5 text-xs text-muted-foreground">
-              Sends server-side Purchase events with hashed customer phone/district and matching event_id. Requires META_CAPI_ACCESS_TOKEN in backend environment variables.
+              Sends server-side purchase events with hashed customer phone and district to match browser Pixel events. Requires developer server setup to activate.
             </p>
           </div>
         </CardContent>
@@ -734,6 +898,14 @@ function AdminSettingsForm({
           </div>
         </CardContent>
       </Card>
+      </div>
+
+      {tabsWithOtherErrors.length > 0 ? (
+        <p role="alert" className="text-sm text-destructive">
+          Please fix validation errors in:{" "}
+          {tabsWithOtherErrors.map((tab) => tab.label).join(", ")}.
+        </p>
+      ) : null}
 
       <div className="flex justify-end">
         <Button type="submit" disabled={saving}>
@@ -774,7 +946,7 @@ export function AdminSettingsComponent({
           Shop Settings
         </h1>
         <p className="text-sm text-muted-foreground">
-          Configure announcement bar, contact details, WhatsApp templates, delivery rates, and stock locks.
+          Configure store announcements, contact details, delivery rates, stock rules, and marketing tracking.
         </p>
       </div>
 

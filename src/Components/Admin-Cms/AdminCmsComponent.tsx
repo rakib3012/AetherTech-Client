@@ -96,13 +96,13 @@ export function AdminCmsComponent({ permissions }: { permissions: string[] }) {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">CMS & Reviews</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Store Content</h1>
         <p className="text-sm text-muted-foreground">
           Manage storefront banners, static pages, FAQs, and curated product reviews.
         </p>
       </div>
 
-      <div role="tablist" aria-label="CMS & Reviews" className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Store Content" className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
           <Button
             key={tab.id}
@@ -126,7 +126,7 @@ export function AdminCmsComponent({ permissions }: { permissions: string[] }) {
 }
 
 const BANNER_PLACEMENT_ITEMS: Record<BannerFormValues["placement"], string> = {
-  hero: "Hero",
+  hero: "Homepage Top Banner",
   promo: "Promo",
 };
 
@@ -273,7 +273,7 @@ function BannersTab() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="hero">
-                          Hero
+                          Homepage Top Banner
                         </SelectItem>
                         <SelectItem value="promo">
                           Promo
@@ -337,7 +337,9 @@ function BannersTab() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{banner.title}</span>
-                      <Badge variant="outline">{banner.placement}</Badge>
+                      <Badge variant="outline">
+                        {BANNER_PLACEMENT_ITEMS[banner.placement] ?? banner.placement}
+                      </Badge>
                       <Badge variant={banner.is_active ? "default" : "secondary"}>
                         {banner.is_active ? "Active" : "Inactive"}
                       </Badge>

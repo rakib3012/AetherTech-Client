@@ -3,7 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertTriangle,
+  ChevronDown,
   Plus,
+  RotateCcw,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -57,6 +59,7 @@ import {
   formatDhakaDateTime,
 } from "@/lib/orders/adminOrderState";
 import type {
+  FlaggedOrderReason,
   RiskBand,
   RiskRules,
   RiskRulesUpdatePayload,
@@ -75,6 +78,7 @@ import {
 
 type RiskTabKey = "flagged" | "blacklist" | "whitelist" | "rules";
 type BandFilterValue = "all" | RiskBand;
+type FlaggedStatusScope = "active" | "all";
 
 const TEXTAREA_CLASSES =
   "flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -85,6 +89,24 @@ const BAND_LABELS: Record<BandFilterValue, string> = {
   Medium: "Medium",
   Low: "Low",
 };
+
+const FLAGGED_STATUS_SCOPE_LABELS: Record<FlaggedStatusScope, string> = {
+  active: "Active (Pending & Hold)",
+  all: "All statuses",
+};
+
+const ACTIVE_REVIEW_STATUSES = new Set(["Pending", "Hold"]);
+
+function isInternalFallbackReason(reason: FlaggedOrderReason): boolean {
+  if (reason.points !== 0) return false;
+  const text = `${reason.code ?? ""} ${reason.label}`.toLowerCase();
+  return (
+    text.includes("unavailable") ||
+    text.includes("fell back") ||
+    text.includes("fallback") ||
+    text.includes("provider")
+  );
+}
 
 function getBandBadgeProps(band: RiskBand): {
   variant: "destructive" | "secondary" | "outline";
@@ -283,6 +305,7 @@ function PhoneEntryModal({
 
 function FlaggedOrdersSection() {
   const [band, setBand] = useState<BandFilterValue>("all");
+  const [statusScope, setStatusScope] = useState<FlaggedStatusScope>("active");
   const [searchInput, setSearchInput] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -301,6 +324,13 @@ function FlaggedOrdersSection() {
     setPage(1);
   };
 
+  const allItems = query.data?.items ?? [];
+  const visibleItems =
+    statusScope === "active"
+      ? allItems.filter((order) => ACTIVE_REVIEW_STATUSES.has(order.status))
+      : allItems;
+  const hiddenCompletedCount = allItems.length - visibleItems.length;
+
   return (
     <Card>
       <CardHeader className="space-y-4">
@@ -308,13 +338,35 @@ function FlaggedOrdersSection() {
           <div>
             <CardTitle>Flagged Orders</CardTitle>
             <CardDescription>
-              Review orders scored by the risk engine. Defaults to High and
-              Medium bands.
+              Review orders scored by the risk engine. Defaults to active
+              Pending and Hold orders so urgent reviews stay focused.
             </CardDescription>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="w-full sm:w-56">
+            <Select
+              value={statusScope}
+              items={FLAGGED_STATUS_SCOPE_LABELS}
+              onValueChange={(value) => {
+                if (value === "active" || value === "all") {
+                  setStatusScope(value);
+                }
+              }}
+            >
+              <SelectTrigger aria-label="Filter by order status scope">
+                <SelectValue>
+                  {FLAGGED_STATUS_SCOPE_LABELS[statusScope]}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">Active (Pending &amp; Hold)</SelectItem>
+                <SelectItem value="all">All statuses</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="w-full sm:w-44">
             <Select
               value={band}
@@ -378,16 +430,33 @@ function FlaggedOrdersSection() {
 
       <CardContent className="space-y-4">
         {query.data ? (
-          <AdminTableSummaryBar
-            total={query.data.total}
-            page={query.data.page}
-            pageSize={pageSize}
-            itemLabel="flagged orders"
-            onPageSizeChange={(nextSize) => {
-              setPageSize(nextSize);
-              setPage(1);
-            }}
-          />
+          <div className="space-y-2">
+            <AdminTableSummaryBar
+              total={query.data.total}
+              page={query.data.page}
+              pageSize={pageSize}
+              itemLabel="flagged orders"
+              onPageSizeChange={(nextSize) => {
+                setPageSize(nextSize);
+                setPage(1);
+              }}
+            />
+            {statusScope === "active" && hiddenCompletedCount > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Showing {visibleItems.length} active{" "}
+                {visibleItems.length === 1 ? "order" : "orders"} on this page (
+                {hiddenCompletedCount} completed/closed{" "}
+                {hiddenCompletedCount === 1 ? "order" : "orders"} hidden).{" "}
+                <button
+                  type="button"
+                  onClick={() => setStatusScope("all")}
+                  className="font-medium text-primary hover:underline"
+                >
+                  Show all statuses
+                </button>
+              </p>
+            ) : null}
+          </div>
         ) : null}
         {query.isLoading ? (
           <div className="space-y-3">
@@ -402,9 +471,23 @@ function FlaggedOrdersSection() {
           >
             {getErrorMessage(query.error, "Could not load flagged orders.")}
           </div>
-        ) : !query.data || query.data.items.length === 0 ? (
+        ) : !query.data || allItems.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
             No flagged orders match the current filter.
+          </div>
+        ) : visibleItems.length === 0 ? (
+          <div className="space-y-3 rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+            <p>
+              No active (Pending or Hold) flagged orders on this page.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setStatusScope("all")}
+            >
+              Show all statuses ({allItems.length})
+            </Button>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -420,8 +503,14 @@ function FlaggedOrdersSection() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {query.data.items.map((order) => {
+                  {visibleItems.map((order) => {
                     const badgeProps = getBandBadgeProps(order.band);
+                    const primaryReasons = order.reasons.filter(
+                      (reason) => !isInternalFallbackReason(reason),
+                    );
+                    const systemNotes = order.reasons.filter((reason) =>
+                      isInternalFallbackReason(reason),
+                    );
                     return (
                       <tr key={order.order_id} className="align-top">
                         <td className="py-3 pr-4">
@@ -458,13 +547,13 @@ function FlaggedOrdersSection() {
                           </div>
                         </td>
                         <td className="py-3 pr-4">
-                          {order.reasons.length === 0 ? (
+                          {primaryReasons.length === 0 ? (
                             <span className="text-xs text-muted-foreground">
-                              No reasons recorded
+                              No risk factors recorded
                             </span>
                           ) : (
                             <ul className="space-y-1 text-xs">
-                              {order.reasons.map((reason, index) => (
+                              {primaryReasons.map((reason, index) => (
                                 <li
                                   key={`${order.order_id}-${reason.code}-${index}`}
                                   className="flex items-baseline justify-between gap-2"
@@ -479,6 +568,24 @@ function FlaggedOrdersSection() {
                               ))}
                             </ul>
                           )}
+                          {systemNotes.length > 0 ? (
+                            <details className="mt-1.5 text-[11px] text-muted-foreground">
+                              <summary className="cursor-pointer select-none hover:text-foreground">
+                                {systemNotes.length} system{" "}
+                                {systemNotes.length === 1 ? "note" : "notes"}
+                              </summary>
+                              <ul className="mt-1 space-y-0.5 pl-3">
+                                {systemNotes.map((note, index) => (
+                                  <li
+                                    key={`${order.order_id}-sys-${index}`}
+                                    className="list-disc"
+                                  >
+                                    {note.label}
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          ) : null}
                         </td>
                         <td className="py-3 text-xs text-muted-foreground whitespace-nowrap">
                           {formatDhakaDateTime(order.created_at)}
@@ -1061,18 +1168,145 @@ function toRulesFormValues(rules: RiskRules): RiskRulesFormValues {
   };
 }
 
+const STANDARD_RISK_RULES: RiskRulesFormValues = {
+  base_score: 20,
+  delivered_order_delta: -15,
+  delivered_floor: -30,
+  returned_or_fake_delta: 25,
+  returned_or_fake_cap: 50,
+  new_customer_high_value_points: 15,
+  phone_multi_address_threshold: 3,
+  phone_multi_address_points: 15,
+  address_multi_phone_threshold: 3,
+  address_multi_phone_points: 15,
+  district_mismatch_points: 20,
+  quantity_limit: 5,
+  high_quantity_points: 20,
+  late_night_min_items: 3,
+  late_night_points: 5,
+  ip_multi_phone_threshold: 3,
+  ip_multi_phone_points: 15,
+  external_ratio_threshold: "70.00",
+  low_external_ratio_points: 25,
+  strict_mode: false,
+  strict_mode_no_record_points: 10,
+  duplicate_override_points: 10,
+  low_band_max: 30,
+  medium_band_max: 65,
+  fake_blacklist_threshold: 2,
+};
+
+const RELAXED_RISK_RULES: RiskRulesFormValues = {
+  ...STANDARD_RISK_RULES,
+  base_score: 15,
+  returned_or_fake_delta: 20,
+  returned_or_fake_cap: 40,
+  new_customer_high_value_points: 10,
+  phone_multi_address_threshold: 4,
+  phone_multi_address_points: 10,
+  address_multi_phone_threshold: 4,
+  address_multi_phone_points: 10,
+  district_mismatch_points: 15,
+  quantity_limit: 6,
+  high_quantity_points: 15,
+  late_night_points: 0,
+  ip_multi_phone_threshold: 4,
+  ip_multi_phone_points: 10,
+  external_ratio_threshold: "60.00",
+  low_external_ratio_points: 15,
+  strict_mode: false,
+  strict_mode_no_record_points: 5,
+  low_band_max: 45,
+  medium_band_max: 80,
+  fake_blacklist_threshold: 3,
+};
+
+const STRICT_RISK_RULES: RiskRulesFormValues = {
+  ...STANDARD_RISK_RULES,
+  base_score: 25,
+  delivered_order_delta: -10,
+  delivered_floor: -25,
+  returned_or_fake_delta: 30,
+  returned_or_fake_cap: 60,
+  new_customer_high_value_points: 20,
+  phone_multi_address_threshold: 2,
+  phone_multi_address_points: 20,
+  address_multi_phone_threshold: 2,
+  address_multi_phone_points: 20,
+  district_mismatch_points: 25,
+  quantity_limit: 4,
+  high_quantity_points: 25,
+  late_night_min_items: 2,
+  late_night_points: 10,
+  ip_multi_phone_threshold: 2,
+  ip_multi_phone_points: 20,
+  external_ratio_threshold: "75.00",
+  low_external_ratio_points: 30,
+  strict_mode: true,
+  strict_mode_no_record_points: 15,
+  duplicate_override_points: 15,
+  low_band_max: 20,
+  medium_band_max: 50,
+  fake_blacklist_threshold: 1,
+};
+
+const RISK_RULE_PRESETS = [
+  {
+    key: "relaxed",
+    label: "Relaxed",
+    summary: "Fewer holds, higher risk band thresholds",
+    values: RELAXED_RISK_RULES,
+  },
+  {
+    key: "standard",
+    label: "Standard (Default)",
+    summary: "Balanced store defaults",
+    values: STANDARD_RISK_RULES,
+  },
+  {
+    key: "strict",
+    label: "Strict",
+    summary: "Stricter thresholds & strict mode enabled",
+    values: STRICT_RISK_RULES,
+  },
+] as const;
+
+const TOP_LEVEL_RISK_FIELDS = new Set<string>([
+  "low_band_max",
+  "medium_band_max",
+  "fake_blacklist_threshold",
+  "external_ratio_threshold",
+  "strict_mode",
+]);
+
 function RiskRulesForm({ initialRules }: { initialRules: RiskRules }) {
   const updateRules = useUpdateRiskRules();
+  const [showAdvancedWeights, setShowAdvancedWeights] = useState(false);
 
   const {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors, isDirty },
   } = useForm<RiskRulesFormValues>({
     resolver: zodResolver(riskRulesSchema),
     defaultValues: toRulesFormValues(initialRules),
   });
+
+  const applyPreset = (label: string, values: RiskRulesFormValues) => {
+    reset(values, { keepDefaultValues: true });
+    toast.info(`Loaded "${label}" preset. Click Save rules to apply.`);
+  };
+
+  const onInvalid = (invalidErrors: Record<string, unknown>) => {
+    const hasAdvancedError = Object.keys(invalidErrors).some(
+      (field) => !TOP_LEVEL_RISK_FIELDS.has(field),
+    );
+    if (hasAdvancedError) {
+      setShowAdvancedWeights(true);
+    }
+  };
 
   const onSubmit = async (values: RiskRulesFormValues) => {
     const payload: RiskRulesUpdatePayload = {
@@ -1086,13 +1320,20 @@ function RiskRulesForm({ initialRules }: { initialRules: RiskRules }) {
     } catch (error) {
       if (error instanceof ApiError) {
         const knownFields = new Set<string>(Object.keys(values));
+        let hasAdvancedServerError = false;
         for (const [field, message] of Object.entries(error.fieldErrors)) {
           if (knownFields.has(field)) {
             setError(field as keyof RiskRulesFormValues, {
               type: "server",
               message,
             });
+            if (!TOP_LEVEL_RISK_FIELDS.has(field)) {
+              hasAdvancedServerError = true;
+            }
           }
+        }
+        if (hasAdvancedServerError) {
+          setShowAdvancedWeights(true);
         }
       }
       toast.error(getErrorMessage(error, "Could not save risk rules."));
@@ -1126,7 +1367,51 @@ function RiskRulesForm({ initialRules }: { initialRules: RiskRules }) {
   );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+    <form
+      onSubmit={handleSubmit(onSubmit, onInvalid)}
+      className="space-y-6"
+      noValidate
+    >
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <CardTitle>Quick Presets</CardTitle>
+            <CardDescription>
+              Apply a recommended protection level in one click, then save to
+              update store scoring.
+            </CardDescription>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              applyPreset("Standard (Default)", STANDARD_RISK_RULES)
+            }
+          >
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            Reset to defaults
+          </Button>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-3">
+          {RISK_RULE_PRESETS.map((preset) => (
+            <button
+              key={preset.key}
+              type="button"
+              onClick={() => applyPreset(preset.label, preset.values)}
+              className="rounded-lg border border-border bg-card p-3.5 text-left transition-colors hover:border-primary/60 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="block text-sm font-semibold text-foreground">
+                {preset.label}
+              </span>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {preset.summary}
+              </span>
+            </button>
+          ))}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Band Thresholds &amp; Suggestions</CardTitle>
@@ -1135,123 +1420,29 @@ function RiskRulesForm({ initialRules }: { initialRules: RiskRules }) {
             when phones appear in Blacklist Suggestions.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
-          {renderNumberField(
-            "low_band_max",
-            "Low band max (0–98)",
-            "Scores up to this value are Low risk.",
-          )}
-          {renderNumberField(
-            "medium_band_max",
-            "Medium band max (1–99)",
-            "Scores above this value are High risk.",
-          )}
-          {renderNumberField(
-            "fake_blacklist_threshold",
-            "Fake blacklist threshold",
-            "Minimum Fake orders before suggesting a phone.",
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Base Score &amp; Order History Weights</CardTitle>
-          <CardDescription>
-            Adjust starting score and history adjustments for past delivered,
-            returned, or fake orders.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {renderNumberField("base_score", "Base score")}
-          {renderNumberField(
-            "delivered_order_delta",
-            "Delivered order delta (≤ 0)",
-            "Points deducted per delivered order.",
-          )}
-          {renderNumberField(
-            "delivered_floor",
-            "Delivered floor (≤ 0)",
-            "Maximum negative deduction from deliveries.",
-          )}
-          {renderNumberField(
-            "returned_or_fake_delta",
-            "Returned / Fake delta",
-            "Points added per returned or fake order.",
-          )}
-          {renderNumberField(
-            "returned_or_fake_cap",
-            "Returned / Fake cap",
-            "Maximum total points from returns or fakes.",
-          )}
-          {renderNumberField(
-            "new_customer_high_value_points",
-            "New customer high-value points",
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Order &amp; Identity Signal Weights</CardTitle>
-          <CardDescription>
-            Configure velocity, mismatch, quantity, late-night, and duplicate
-            override signals.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {renderNumberField(
-            "phone_multi_address_threshold",
-            "Phone multi-address threshold",
-          )}
-          {renderNumberField(
-            "phone_multi_address_points",
-            "Phone multi-address points",
-          )}
-          {renderNumberField(
-            "address_multi_phone_threshold",
-            "Address multi-phone threshold",
-          )}
-          {renderNumberField(
-            "address_multi_phone_points",
-            "Address multi-phone points",
-          )}
-          {renderNumberField(
-            "district_mismatch_points",
-            "District mismatch points",
-          )}
-          {renderNumberField("quantity_limit", "High quantity threshold")}
-          {renderNumberField("high_quantity_points", "High quantity points")}
-          {renderNumberField(
-            "late_night_min_items",
-            "Late-night minimum items",
-          )}
-          {renderNumberField("late_night_points", "Late-night points")}
-          {renderNumberField(
-            "ip_multi_phone_threshold",
-            "IP multi-phone threshold",
-          )}
-          {renderNumberField("ip_multi_phone_points", "IP multi-phone points")}
-          {renderNumberField(
-            "duplicate_override_points",
-            "Duplicate override points",
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>External Ratio &amp; Strict Mode</CardTitle>
-          <CardDescription>
-            Control how external courier delivery-ratio checks affect order risk
-            scores.
-          </CardDescription>
-        </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
+            {renderNumberField(
+              "low_band_max",
+              "Low band max (0–98)",
+              "Scores up to this value are Low risk.",
+            )}
+            {renderNumberField(
+              "medium_band_max",
+              "Medium band max (1–99)",
+              "Scores above this value are High risk.",
+            )}
+            {renderNumberField(
+              "fake_blacklist_threshold",
+              "Fake blacklist threshold",
+              "Minimum Fake orders before suggesting a phone.",
+            )}
+          </div>
+
+          <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="risk-rule-external_ratio_threshold">
-                External ratio threshold (%)
+                External delivery ratio threshold (%)
               </Label>
               <Input
                 id="risk-rule-external_ratio_threshold"
@@ -1267,38 +1458,165 @@ function RiskRulesForm({ initialRules }: { initialRules: RiskRules }) {
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Percentage between 0 and 100.
+                  Phones below this external courier ratio receive a risk
+                  penalty (0–100%).
                 </p>
               )}
             </div>
 
-            {renderNumberField(
-              "low_external_ratio_points",
-              "Low external ratio points",
-            )}
-
-            {renderNumberField(
-              "strict_mode_no_record_points",
-              "Strict mode no-record points",
-            )}
-          </div>
-
-          <label className="flex items-start gap-3 rounded-lg border border-border p-3.5 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 rounded border-input accent-primary"
-              {...register("strict_mode")}
-            />
-            <span>
-              <span className="block font-medium">Enable strict mode</span>
-              <span className="block text-xs text-muted-foreground">
-                Add no-record penalty points when the external fraud provider
-                has no delivery history for a phone number.
+            <label className="flex items-start gap-3 rounded-lg border border-border p-3.5 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 rounded border-input accent-primary"
+                {...register("strict_mode")}
+              />
+              <span>
+                <span className="block font-medium">Enable strict mode</span>
+                <span className="block text-xs text-muted-foreground">
+                  Add penalty points when the external courier provider has no
+                  delivery history for a phone number.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+          </div>
         </CardContent>
       </Card>
+
+      <div className="rounded-xl border border-border bg-card">
+        <button
+          type="button"
+          aria-expanded={showAdvancedWeights}
+          onClick={() => setShowAdvancedWeights((current) => !current)}
+          className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <div>
+            <span className="block text-base font-semibold">
+              Advanced scoring weights
+            </span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              Fine-tune base score, history deltas/caps, velocity thresholds,
+              and individual signal point weights.
+            </span>
+          </div>
+          <ChevronDown
+            className={cn(
+              "size-4 shrink-0 text-muted-foreground transition-transform",
+              showAdvancedWeights && "rotate-180",
+            )}
+            aria-hidden="true"
+          />
+        </button>
+
+        <div
+          className={cn(
+            "space-y-6 border-t border-border px-6 py-5",
+            !showAdvancedWeights && "hidden",
+          )}
+        >
+            <div className="space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold">
+                  Base Score &amp; Order History Weights
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Adjust starting score and history adjustments for past
+                  delivered, returned, or fake orders.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {renderNumberField("base_score", "Base score")}
+                {renderNumberField(
+                  "delivered_order_delta",
+                  "Delivered order delta (≤ 0)",
+                  "Points deducted per delivered order.",
+                )}
+                {renderNumberField(
+                  "delivered_floor",
+                  "Delivered floor (≤ 0)",
+                  "Maximum negative deduction from deliveries.",
+                )}
+                {renderNumberField(
+                  "returned_or_fake_delta",
+                  "Returned / Fake delta",
+                  "Points added per returned or fake order.",
+                )}
+                {renderNumberField(
+                  "returned_or_fake_cap",
+                  "Returned / Fake cap",
+                  "Maximum total points from returns or fakes.",
+                )}
+                {renderNumberField(
+                  "new_customer_high_value_points",
+                  "New customer high-value points",
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-3 border-t border-border pt-5">
+              <div>
+                <h3 className="text-sm font-semibold">
+                  Order &amp; Identity Signal Weights
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Configure velocity, mismatch, quantity, late-night, external
+                  penalty, and duplicate override signals.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {renderNumberField(
+                  "phone_multi_address_threshold",
+                  "Phone multi-address threshold",
+                )}
+                {renderNumberField(
+                  "phone_multi_address_points",
+                  "Phone multi-address points",
+                )}
+                {renderNumberField(
+                  "address_multi_phone_threshold",
+                  "Address multi-phone threshold",
+                )}
+                {renderNumberField(
+                  "address_multi_phone_points",
+                  "Address multi-phone points",
+                )}
+                {renderNumberField(
+                  "district_mismatch_points",
+                  "District mismatch points",
+                )}
+                {renderNumberField("quantity_limit", "High quantity threshold")}
+                {renderNumberField(
+                  "high_quantity_points",
+                  "High quantity points",
+                )}
+                {renderNumberField(
+                  "late_night_min_items",
+                  "Late-night minimum items",
+                )}
+                {renderNumberField("late_night_points", "Late-night points")}
+                {renderNumberField(
+                  "ip_multi_phone_threshold",
+                  "IP multi-phone threshold",
+                )}
+                {renderNumberField(
+                  "ip_multi_phone_points",
+                  "IP multi-phone points",
+                )}
+                {renderNumberField(
+                  "duplicate_override_points",
+                  "Duplicate override points",
+                )}
+                {renderNumberField(
+                  "low_external_ratio_points",
+                  "Low external ratio points",
+                )}
+                {renderNumberField(
+                  "strict_mode_no_record_points",
+                  "Strict mode no-record points",
+                )}
+              </div>
+            </div>
+          </div>
+      </div>
 
       <div className="flex items-center justify-end gap-3">
         <Button type="submit" disabled={updateRules.isPending || !isDirty}>

@@ -44,6 +44,23 @@ const DATE_RANGE_LABELS: Record<DashboardRange, string> = {
   custom: "Custom",
 };
 
+function formatAdminRole(role: string): string {
+  switch (role) {
+    case "super_admin":
+      return "Super Admin";
+    case "admin":
+      return "Admin";
+    case "operator":
+      return "Operator";
+    default:
+      return role
+        .split("_")
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+  }
+}
+
 export function AdminDashboardComponent({
   admin,
 }: AdminDashboardComponentProps) {
@@ -76,7 +93,7 @@ export function AdminDashboardComponent({
             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Admin Overview
             </h1>
-            <Badge variant="secondary">{admin.role}</Badge>
+            <Badge variant="secondary">{formatAdminRole(admin.role)}</Badge>
             {isLimitedView ? (
               <Badge variant="outline">
                 Today&apos;s summary (Operator view)
@@ -205,21 +222,21 @@ export function AdminDashboardComponent({
                   {formatBdt(data.cash.advance)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Not used in COD v1
+                  Not enabled yet
                 </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>Realized</CardDescription>
+                <CardDescription>Collected Cash</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-bold tracking-tight text-foreground">
                   {formatBdt(data.cash.realized)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Collected from delivered orders
+                  Cash collected from delivered orders
                 </p>
               </CardContent>
             </Card>
@@ -426,7 +443,7 @@ export function AdminDashboardComponent({
                               <span
                                 className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${getRiskBandBadgeClass(item.risk_band, item.risk_score)}`}
                               >
-                                {item.risk_score}%
+                                Risk {item.risk_score}%
                               </span>
                             ) : null}
                           </div>
@@ -519,7 +536,7 @@ export function AdminDashboardComponent({
                                 <span
                                   className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${getRiskBandBadgeClass(item.risk_band, item.risk_score)}`}
                                 >
-                                  {item.risk_score}%
+                                  Risk {item.risk_score}%
                                 </span>
                               ) : null}
                             </div>

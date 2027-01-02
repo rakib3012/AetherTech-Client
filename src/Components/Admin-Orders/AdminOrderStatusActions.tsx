@@ -60,7 +60,7 @@ export function AdminOrderStatusActions({ order }: { order: AdminOrderDetail }) 
         ) : (
           <>
             <div className="space-y-2">
-              <Label htmlFor="transition-note">Transition note (optional)</Label>
+              <Label htmlFor="transition-note">Status change note (optional)</Label>
               <Input
                 id="transition-note"
                 value={note}

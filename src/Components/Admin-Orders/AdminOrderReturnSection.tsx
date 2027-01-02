@@ -66,6 +66,11 @@ export function AdminOrderReturnSection({
   canRecordReturn,
   canApproveRestock,
 }: AdminOrderReturnSectionProps) {
+  const isPreShipment =
+    order.status === "Pending" || order.status === "Hold";
+  const [expanded, setExpanded] = useState(
+    !isPreShipment || order.returns.length > 0,
+  );
   const [itemId, setItemId] = useState("");
   const [reason, setReason] = useState<AdminOrderReturnReason>("doa");
   const [outcome, setOutcome] = useState<AdminOrderReturnOutcome>("pending");
@@ -158,19 +163,49 @@ export function AdminOrderReturnSection({
     }
   };
 
+  if (isPreShipment && order.returns.length === 0 && !expanded) {
+    return (
+      <div className="print:hidden">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground hover:text-foreground"
+          onClick={() => setExpanded(true)}
+        >
+          + Add return / warranty note
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <Card className="print:hidden">
-      <CardHeader>
-        <CardTitle className="text-lg">
-          <h2>RMA records</h2>
-        </CardTitle>
-        <CardDescription>
-          RMA records are notes for returns only and never change the order status. Restocking is a separate inspection approval.
-        </CardDescription>
+      <CardHeader className="flex flex-row items-start justify-between gap-2">
+        <div>
+          <CardTitle className="text-lg">
+            <h2>Return &amp; Warranty Notes</h2>
+          </CardTitle>
+          <CardDescription>
+            Return and warranty notes are recorded for reference only and never change the order status. Restocking requires a separate inspection approval.
+          </CardDescription>
+        </div>
+        {isPreShipment && order.returns.length === 0 ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setExpanded(false)}
+          >
+            Hide
+          </Button>
+        ) : null}
       </CardHeader>
       <CardContent className="space-y-5">
         {order.returns.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No RMA records for this order.</p>
+          <p className="text-sm text-muted-foreground">
+            No return or warranty notes for this order.
+          </p>
         ) : (
           <ul className="space-y-3">
             {order.returns.map((record) => {
@@ -416,7 +451,7 @@ export function AdminOrderReturnSection({
               </p>
             ) : null}
             <Button type="submit" size="sm" disabled={createReturn.isPending}>
-              {createReturn.isPending ? "Adding RMA..." : "Add RMA record"}
+              {createReturn.isPending ? "Saving note..." : "Add return / warranty note"}
             </Button>
           </form>
         ) : null}

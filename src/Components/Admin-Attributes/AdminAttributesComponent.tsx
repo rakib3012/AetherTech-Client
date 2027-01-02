@@ -118,6 +118,10 @@ function AttributeFormCard({
 
   const selectedCategoryId = useWatch({ control, name: "category_id" }) ?? "";
   const selectedType = useWatch({ control, name: "type" }) ?? "text";
+  const watchedLabel = useWatch({ control, name: "label" }) ?? "";
+  const watchedUnit = useWatch({ control, name: "unit" }) ?? "";
+  const previewLabel = watchedLabel.trim() || "Specification";
+  const previewUnit = watchedUnit.trim();
   const categoryItems = categories.map((category) => ({
     value: String(category.id),
     label: category.name,
@@ -222,10 +226,16 @@ function AttributeFormCard({
           <Label htmlFor="attr-unit">Unit (optional)</Label>
           <Input
             id="attr-unit"
-            placeholder="e.g. Hz, GB, W"
+            placeholder="e.g. GB, cm, mAh — leave blank if none"
             disabled={saving}
             {...register("unit")}
           />
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs text-muted-foreground">
+            <span>Product form preview:</span>
+            <Badge variant="secondary" className="font-normal">
+              {previewUnit ? `${previewLabel} (${previewUnit})` : previewLabel}
+            </Badge>
+          </div>
           {errors.unit?.message ? (
             <p className="text-xs text-destructive">{errors.unit.message}</p>
           ) : null}
@@ -440,10 +450,12 @@ export function AdminAttributesComponent({
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Attributes</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            Product Specs &amp; Filters
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Manage category-level product specification fields and filterable
-            attributes.
+            Define technical specifications and shop filter fields for each
+            category.
           </p>
         </div>
         <Button type="button" onClick={openCreate}>

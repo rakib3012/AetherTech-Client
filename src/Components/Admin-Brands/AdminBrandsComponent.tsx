@@ -1,6 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ImageOff } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -30,6 +32,7 @@ import {
 } from "@/Components/ui/select";
 import { Skeleton } from "@/Components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
+import { resolveMediaUrl } from "@/lib/api/media";
 import {
   useBrands,
   useCreateBrand,
@@ -48,6 +51,40 @@ const BRAND_STATUS_FILTER_ITEMS: Record<"all" | "active" | "inactive", string> =
     active: "Active only",
     inactive: "Inactive only",
   };
+
+function BrandLogoThumb({
+  name,
+  imageUrl,
+}: {
+  name: string;
+  imageUrl: string | null;
+}) {
+  const [failed, setFailed] = useState(false);
+  const resolved = resolveMediaUrl(imageUrl);
+
+  if (!resolved || failed) {
+    return (
+      <div
+        className="flex size-8 items-center justify-center rounded-md border border-dashed border-border bg-muted text-muted-foreground"
+        title="No logo"
+      >
+        <ImageOff className="size-4" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={resolved}
+      alt={`${name} logo`}
+      width={32}
+      height={32}
+      unoptimized
+      onError={() => setFailed(true)}
+      className="size-8 rounded-md border border-border bg-background object-contain p-0.5"
+    />
+  );
+}
 
 function getDefaultValues(brand: Brand | null): BrandFormValues {
   if (!brand) {
@@ -451,14 +488,12 @@ export function AdminBrandsComponent({
                           /{brand.slug}
                         </div>
                       </td>
-                      <td className="py-3 pr-4 text-xs text-muted-foreground">
-                        {brand.image_url ? (
-                          <span className="inline-block max-w-48 truncate">
-                            {brand.image_url}
-                          </span>
-                        ) : (
-                          "None"
-                        )}
+                      <td className="py-3 pr-4">
+                        <BrandLogoThumb
+                          key={brand.image_url ?? "none"}
+                          name={brand.name}
+                          imageUrl={brand.image_url}
+                        />
                       </td>
                       <td className="py-3 pr-4">{brand.sort_order}</td>
                       <td className="py-3 pr-4">

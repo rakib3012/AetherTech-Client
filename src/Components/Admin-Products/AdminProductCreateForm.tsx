@@ -45,7 +45,7 @@ import type {
 } from "@/lib/types/adminProductTypes";
 import {
   adminProductFormSchema,
-  parseOptionString,
+  parseOptionPairs,
   type AdminProductFormValues,
 } from "@/lib/validation/adminProductSchemas";
 
@@ -64,21 +64,82 @@ const BOOLEAN_SPEC_ITEMS: Record<"__none__" | "true" | "false", string> = {
   false: "No",
 };
 
+type DeliveryRuleValue = "standard" | "free" | "always";
+
+const DELIVERY_RULE_ITEMS: Record<DeliveryRuleValue, string> = {
+  standard: "Standard store rate",
+  free: "Free delivery",
+  always: "Always charge delivery",
+};
+
 interface StagedImage {
   id: string;
   file: File;
   previewUrl: string;
 }
 
+interface VariantOptionDraft {
+  id: string;
+  key: string;
+  value: string;
+}
+
 interface VariantDraftRow {
   id: string;
   sku: string;
-  options: string;
+  optionPairs: VariantOptionDraft[];
   price: string;
   stock: string;
   low_stock_alert: string;
   track_stock: boolean;
   unit_cost: string;
+}
+
+function toSkuToken(raw: string, maxLength: number): string {
+  return raw
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, maxLength)
+    .replace(/-+$/g, "");
+}
+
+function generateSku(
+  productName: string,
+  optionValues: string[] = [],
+  existingSkus?: Set<string>,
+): string {
+  const nameTokens = productName
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 3);
+  const namePart = nameTokens.join("-").slice(0, 36).replace(/-+$/g, "");
+  const optionParts = optionValues
+    .map((val) => toSkuToken(val, 16))
+    .filter(Boolean);
+
+  let base = [namePart, ...optionParts].filter(Boolean).join("-");
+  if (!base) {
+    const suffix = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "X");
+    base = `AT-SKU-${suffix}`;
+  }
+  base = base.slice(0, 74).replace(/-+$/g, "");
+
+  if (!existingSkus || !existingSkus.has(base.toLowerCase())) {
+    return base;
+  }
+
+  for (let counter = 2; counter <= 99; counter += 1) {
+    const candidate = `${base}-${counter}`;
+    if (!existingSkus.has(candidate.toLowerCase())) {
+      return candidate;
+    }
+  }
+  return `${base}-${Date.now().toString().slice(-4)}`;
 }
 
 function buildDefaultFormValues(): AdminProductFormValues {
@@ -114,7 +175,7 @@ function createEmptyVariantRow(id: string, defaultPrice = ""): VariantDraftRow {
   return {
     id,
     sku: "",
-    options: "",
+    optionPairs: [{ id: `${id}-opt-1`, key: "", value: "" }],
     price: defaultPrice,
     stock: "0",
     low_stock_alert: "3",
@@ -192,6 +253,7 @@ export function AdminProductCreateForm({
   const stagedRef = useRef<StagedImage[]>([]);
   const nextImageIdRef = useRef(0);
   const nextVariantIdRef = useRef(1);
+  const nextOptionIdRef = useRef(1);
 
   const [stagedImages, setStagedImages] = useState<StagedImage[]>([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -227,7 +289,9 @@ export function AdminProductCreateForm({
     variantRows.some(
       (r) =>
         r.sku.trim() !== "" ||
-        r.options.trim() !== "" ||
+        r.optionPairs.some(
+          (pair) => pair.key.trim() !== "" || pair.value.trim() !== "",
+        ) ||
         r.price.trim() !== "" ||
         r.stock.trim() !== "0" ||
         r.low_stock_alert.trim() !== "3" ||
@@ -239,11 +303,44 @@ export function AdminProductCreateForm({
     onDirtyChange?.(hasUnsavedData);
   }, [hasUnsavedData, onDirtyChange]);
 
+  const watchedName = useWatch({ control, name: "name" }) ?? "";
   const watchedCategoryId = useWatch({ control, name: "category_id" }) ?? "";
   const watchedBrandId = useWatch({ control, name: "brand_id" }) ?? "";
   const watchedProductType =
     useWatch({ control, name: "product_type" }) ?? "single";
   const watchedBasePrice = useWatch({ control, name: "price" }) ?? "";
+  const watchedFreeDelivery =
+    useWatch({ control, name: "free_delivery" }) ?? false;
+  const watchedAlwaysChargeDelivery =
+    useWatch({ control, name: "always_charge_delivery" }) ?? false;
+
+  const deliveryRule: DeliveryRuleValue = watchedFreeDelivery
+    ? "free"
+    : watchedAlwaysChargeDelivery
+      ? "always"
+      : "standard";
+
+  const handleDeliveryRuleChange = (value: string | null) => {
+    if (value === "free") {
+      setValue("free_delivery", true, { shouldValidate: true, shouldDirty: true });
+      setValue("always_charge_delivery", false, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    } else if (value === "always") {
+      setValue("free_delivery", false, { shouldValidate: true, shouldDirty: true });
+      setValue("always_charge_delivery", true, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    } else {
+      setValue("free_delivery", false, { shouldValidate: true, shouldDirty: true });
+      setValue("always_charge_delivery", false, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+  };
 
   const parsedCategoryId = /^\d+$/.test(watchedCategoryId)
     ? Number.parseInt(watchedCategoryId, 10)
@@ -400,6 +497,86 @@ export function AdminProductCreateForm({
     setVariantError(null);
   };
 
+  const handleAddVariantOption = (variantId: string) => {
+    nextOptionIdRef.current += 1;
+    const optionId = `${variantId}-opt-${nextOptionIdRef.current}`;
+    setVariantRows((prev) =>
+      prev.map((row) =>
+        row.id === variantId
+          ? {
+              ...row,
+              optionPairs: [
+                ...row.optionPairs,
+                { id: optionId, key: "", value: "" },
+              ],
+            }
+          : row,
+      ),
+    );
+    setVariantError(null);
+  };
+
+  const handleUpdateVariantOption = (
+    variantId: string,
+    optionId: string,
+    field: "key" | "value",
+    value: string,
+  ) => {
+    setVariantRows((prev) =>
+      prev.map((row) =>
+        row.id === variantId
+          ? {
+              ...row,
+              optionPairs: row.optionPairs.map((pair) =>
+                pair.id === optionId ? { ...pair, [field]: value } : pair,
+              ),
+            }
+          : row,
+      ),
+    );
+    setVariantError(null);
+  };
+
+  const handleRemoveVariantOption = (variantId: string, optionId: string) => {
+    setVariantRows((prev) =>
+      prev.map((row) => {
+        if (row.id !== variantId) return row;
+        const remaining = row.optionPairs.filter((pair) => pair.id !== optionId);
+        return {
+          ...row,
+          optionPairs:
+            remaining.length > 0
+              ? remaining
+              : [{ id: `${variantId}-opt-reset`, key: "", value: "" }],
+        };
+      }),
+    );
+    setVariantError(null);
+  };
+
+  const handleAutoGenerateSingleSku = () => {
+    setValue("initial_sku", generateSku(watchedName), {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    setSkuError(null);
+  };
+
+  const handleAutoGenerateVariantSku = (variantId: string) => {
+    const targetRow = variantRows.find((row) => row.id === variantId);
+    if (!targetRow) return;
+    const otherSkus = new Set(
+      variantRows
+        .filter((row) => row.id !== variantId && row.sku.trim() !== "")
+        .map((row) => row.sku.trim().toLowerCase()),
+    );
+    const optionValues = targetRow.optionPairs
+      .map((pair) => pair.value.trim())
+      .filter(Boolean);
+    const nextSku = generateSku(watchedName, optionValues, otherSkus);
+    handleUpdateVariantRow(variantId, "sku", nextSku);
+  };
+
   const buildVariantsPayload = (
     values: AdminProductFormValues,
   ): AdminProductVariantCreatePayload[] | null => {
@@ -487,7 +664,7 @@ export function AdminProductCreateForm({
         return null;
       }
 
-      const parsedOptions = parseOptionString(row.options);
+      const parsedOptions = parseOptionPairs(row.optionPairs);
       if (!parsedOptions.ok) {
         setVariantError(`${rowLabel}: ${parsedOptions.error}`);
         return null;
@@ -760,7 +937,7 @@ export function AdminProductCreateForm({
         <h2 className="text-sm font-semibold">Core Product Details</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="create-prod-name">Product Name *</Label>
             <Input
               id="create-prod-name"
@@ -770,19 +947,6 @@ export function AdminProductCreateForm({
             />
             {errors.name ? (
               <p className="text-xs text-destructive">{errors.name.message}</p>
-            ) : null}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="create-prod-slug">Slug</Label>
-            <Input
-              id="create-prod-slug"
-              placeholder="Auto-generated if blank"
-              disabled={isSubmitting}
-              {...register("slug")}
-            />
-            {errors.slug ? (
-              <p className="text-xs text-destructive">{errors.slug.message}</p>
             ) : null}
           </div>
 
@@ -882,47 +1046,52 @@ export function AdminProductCreateForm({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-x-5 gap-y-2.5 border-t border-border pt-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+        <div className="grid gap-4 border-t border-border pt-3 sm:grid-cols-2 sm:items-end">
+          <div className="space-y-1.5">
+            <Label htmlFor="create-delivery-rule">Delivery charge rule</Label>
+            <Select
+              value={deliveryRule}
+              items={DELIVERY_RULE_ITEMS}
               disabled={isSubmitting}
-              {...register("is_active")}
-            />
-            Active
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              disabled={isSubmitting}
-              {...register("always_reserve")}
-            />
-            Always reserve stock
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              disabled={isSubmitting}
-              {...register("best_selling_pin")}
-            />
-            Pin as best selling
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              disabled={isSubmitting}
-              {...register("always_charge_delivery")}
-            />
-            Always charge delivery
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              disabled={isSubmitting}
-              {...register("free_delivery")}
-            />
-            Free delivery
-          </label>
+              onValueChange={handleDeliveryRuleChange}
+            >
+              <SelectTrigger id="create-delivery-rule">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="standard">Standard store rate</SelectItem>
+                <SelectItem value="free">Free delivery</SelectItem>
+                <SelectItem value="always">Always charge delivery</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-wrap gap-x-5 gap-y-2.5 pb-1">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                disabled={isSubmitting}
+                {...register("is_active")}
+              />
+              Active
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                disabled={isSubmitting}
+                {...register("always_reserve")}
+              />
+              Always reserve stock
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                disabled={isSubmitting}
+                {...register("best_selling_pin")}
+              />
+              Pin as best selling
+            </label>
+          </div>
         </div>
         {errors.free_delivery ? (
           <p className="text-xs text-destructive">
@@ -1003,8 +1172,19 @@ export function AdminProductCreateForm({
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="create-init-sku">SKU *</Label>
+              <div className="space-y-1.5 sm:col-span-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="create-init-sku">SKU *</Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    disabled={isSubmitting}
+                    onClick={handleAutoGenerateSingleSku}
+                  >
+                    Auto-generate
+                  </Button>
+                </div>
                 <Input
                   id="create-init-sku"
                   placeholder="e.g. SAM-990P-1TB"
@@ -1079,8 +1259,8 @@ export function AdminProductCreateForm({
                   Variants ({variantRows.length})
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Enter options as comma-separated key=value pairs (e.g.
-                  ram=12GB, color=Black).
+                  Add option pairs (e.g. Color: Black, RAM: 12GB) for each
+                  variant.
                 </p>
               </div>
               <Button
@@ -1144,9 +1324,20 @@ export function AdminProductCreateForm({
 
                   <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                     <div className="space-y-1">
-                      <Label htmlFor={`var-sku-${row.id}`} className="text-xs">
-                        SKU *
-                      </Label>
+                      <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor={`var-sku-${row.id}`} className="text-xs">
+                          SKU *
+                        </Label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          disabled={isSubmitting}
+                          onClick={() => handleAutoGenerateVariantSku(row.id)}
+                        >
+                          Auto-generate
+                        </Button>
+                      </div>
                       <Input
                         id={`var-sku-${row.id}`}
                         value={row.sku}
@@ -1154,28 +1345,6 @@ export function AdminProductCreateForm({
                         disabled={isSubmitting}
                         onChange={(e) =>
                           handleUpdateVariantRow(row.id, "sku", e.target.value)
-                        }
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label
-                        htmlFor={`var-options-${row.id}`}
-                        className="text-xs"
-                      >
-                        Options
-                      </Label>
-                      <Input
-                        id={`var-options-${row.id}`}
-                        value={row.options}
-                        placeholder="ram=12GB, color=Black"
-                        disabled={isSubmitting}
-                        onChange={(e) =>
-                          handleUpdateVariantRow(
-                            row.id,
-                            "options",
-                            e.target.value,
-                          )
                         }
                       />
                     </div>
@@ -1273,6 +1442,78 @@ export function AdminProductCreateForm({
                         />
                       </div>
                     ) : null}
+                  </div>
+
+                  <div className="space-y-2 border-t border-border/60 pt-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-muted-foreground">
+                        Variant Options
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        disabled={isSubmitting}
+                        onClick={() => handleAddVariantOption(row.id)}
+                      >
+                        <Plus className="size-3" aria-hidden="true" />
+                        Add option
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      {row.optionPairs.map((pair, pairIndex) => (
+                        <div
+                          key={pair.id}
+                          className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2"
+                        >
+                          <Input
+                            aria-label={`Variant ${idx + 1} option ${pairIndex + 1} name`}
+                            value={pair.key}
+                            placeholder="Option name (e.g. Color)"
+                            disabled={isSubmitting}
+                            onChange={(e) =>
+                              handleUpdateVariantOption(
+                                row.id,
+                                pair.id,
+                                "key",
+                                e.target.value,
+                              )
+                            }
+                          />
+                          <Input
+                            aria-label={`Variant ${idx + 1} option ${pairIndex + 1} value`}
+                            value={pair.value}
+                            placeholder="Option value (e.g. Black)"
+                            disabled={isSubmitting}
+                            onChange={(e) =>
+                              handleUpdateVariantOption(
+                                row.id,
+                                pair.id,
+                                "value",
+                                e.target.value,
+                              )
+                            }
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label={`Remove option ${pairIndex + 1} from variant ${idx + 1}`}
+                            disabled={
+                              isSubmitting ||
+                              (row.optionPairs.length === 1 &&
+                                pair.key === "" &&
+                                pair.value === "")
+                            }
+                            onClick={() =>
+                              handleRemoveVariantOption(row.id, pair.id)
+                            }
+                          >
+                            <X className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -1531,6 +1772,18 @@ export function AdminProductCreateForm({
             />
           </summary>
           <div className="grid gap-4 border-t border-border p-4 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="create-prod-slug">Page URL (Slug)</Label>
+              <Input
+                id="create-prod-slug"
+                placeholder="Auto-generated from product name if blank"
+                disabled={isSubmitting}
+                {...register("slug")}
+              />
+              {errors.slug ? (
+                <p className="text-xs text-destructive">{errors.slug.message}</p>
+              ) : null}
+            </div>
             <div className="space-y-1.5">
               <Label htmlFor="create-seo-title">SEO title</Label>
               <Input

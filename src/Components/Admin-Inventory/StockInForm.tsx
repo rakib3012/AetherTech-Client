@@ -138,7 +138,7 @@ export function StockInForm({ variants }: StockInFormProps) {
       <CardHeader>
         <CardTitle className="text-lg">Stock in</CardTitle>
         <CardDescription>
-          Add stock to one variant or submit several variants atomically. Tracking may be off.
+          Add stock to one item or add stock to multiple items at once. Works even when stock tracking is off.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-8 xl:grid-cols-2">

@@ -19,6 +19,7 @@ import { AdminOrderRiskAndTrustCards } from "@/Components/Admin-Orders/AdminOrde
 import { AdminOrderStatusActions } from "@/Components/Admin-Orders/AdminOrderStatusActions";
 import { AdminOrderStatusBadge } from "@/Components/Admin-Orders/AdminOrderStatusBadge";
 import { AdminOrderDetailSkeleton } from "@/Components/Admin-Orders/AdminOrdersSkeleton";
+import { AdminModal } from "@/Components/ui/admin-modal";
 import { Badge } from "@/Components/ui/badge";
 import { Button, buttonVariants } from "@/Components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
@@ -27,6 +28,7 @@ import { useAdminOrderDetail, useDeleteAdminOrder } from "@/lib/hooks/api/adminO
 import {
   buildVariantLabel,
   buildWhatsAppUrl,
+  canEditCustomerFields,
   canTakeDuplicateQuickAction,
   formatBdt,
   formatDhakaDateTime,
@@ -81,6 +83,7 @@ export function AdminOrderDetailComponent({
   const queryClient = useQueryClient();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const [duplicateAction, setDuplicateAction] =
     useState<DuplicateActionTarget | null>(null);
 
@@ -446,14 +449,6 @@ export function AdminOrderDetailComponent({
             requiresCallLog={order.confirm_requires_call_log}
           />
 
-          {canEdit ? (
-            <AdminOrderEditForm
-              key={`${order.id}-${order.updated_at}`}
-              order={order}
-              role={role}
-            />
-          ) : null}
-
           <AdminOrderNotesSection order={order} canAddNote={canEdit} />
 
           <AdminOrderReturnSection
@@ -465,10 +460,20 @@ export function AdminOrderDetailComponent({
 
         <div className="space-y-6">
           <Card className="print:hidden">
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-lg">
                 <h2>Customer information</h2>
               </CardTitle>
+              {canEdit ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditModalOpen(true)}
+                >
+                  Edit order
+                </Button>
+              ) : null}
             </CardHeader>
             <CardContent>
               <dl className="space-y-3">
@@ -503,9 +508,17 @@ export function AdminOrderDetailComponent({
                     Customer opted in for offers
                   </TextRow>
                 ) : null}
-                <TextRow label="IP address">{order.ip ?? "—"}</TextRow>
-                <TextRow label="User agent">{order.user_agent ?? "—"}</TextRow>
               </dl>
+
+              <details className="mt-4 border-t border-border pt-3">
+                <summary className="cursor-pointer select-none text-xs font-medium text-muted-foreground hover:text-foreground">
+                  Technical details
+                </summary>
+                <dl className="mt-3 space-y-2.5">
+                  <TextRow label="IP address">{order.ip ?? "—"}</TextRow>
+                  <TextRow label="User agent">{order.user_agent ?? "—"}</TextRow>
+                </dl>
+              </details>
             </CardContent>
           </Card>
 
@@ -594,6 +607,29 @@ export function AdminOrderDetailComponent({
       </div>
 
       <AdminOrderInvoice order={order} />
+
+      {canEdit ? (
+        <AdminModal
+          open={editModalOpen}
+          onClose={() => setEditModalOpen(false)}
+          title="Edit order"
+          description={
+            canEditCustomerFields(role)
+              ? "Name, phone, district, thana, address and note can be edited."
+              : "Operators can edit only the delivery address and note."
+          }
+          maxWidthClassName="max-w-xl"
+        >
+          <AdminOrderEditForm
+            key={`${order.id}-${order.updated_at}`}
+            order={order}
+            role={role}
+            embedded
+            onCancel={() => setEditModalOpen(false)}
+            onSaved={() => setEditModalOpen(false)}
+          />
+        </AdminModal>
+      ) : null}
 
       <AdminOrderDuplicateActionModal
         target={duplicateAction}

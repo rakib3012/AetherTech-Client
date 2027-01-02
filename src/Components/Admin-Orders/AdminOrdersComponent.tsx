@@ -1,12 +1,17 @@
 "use client";
 
+import { Phone } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { AdminIncompleteOrdersTab } from "@/Components/Admin-Orders/AdminIncompleteOrdersTab";
-import { AdminOrderCustomForm } from "@/Components/Admin-Orders/AdminOrderCustomForm";
+import {
+  AdminOrderCustomForm,
+  type CustomOrderPrefill,
+  type CustomOrderPrefillLine,
+} from "@/Components/Admin-Orders/AdminOrderCustomForm";
 import {
   AdminOrderDuplicateActionModal,
   type DuplicateActionTarget,
@@ -17,6 +22,7 @@ import {
 } from "@/Components/Admin-Orders/AdminOrderRiskAndTrustCards";
 import { AdminOrdersSkeleton } from "@/Components/Admin-Orders/AdminOrdersSkeleton";
 import { AdminOrderStatusBadge } from "@/Components/Admin-Orders/AdminOrderStatusBadge";
+import { AdminModal } from "@/Components/ui/admin-modal";
 import { Badge } from "@/Components/ui/badge";
 import { Button, buttonVariants } from "@/Components/ui/button";
 import { Card, CardContent, CardHeader } from "@/Components/ui/card";
@@ -45,6 +51,7 @@ import {
   useAdminOrdersCsvExport,
   useUpdateAdminOrderStatus,
 } from "@/lib/hooks/api/adminOrders";
+import { useGetAdminProducts } from "@/lib/hooks/api/adminProducts";
 import {
   canTakeDuplicateQuickAction,
   formatBdt,
@@ -57,6 +64,7 @@ import type {
   AdminOrderListParams,
   AdminOrderStatus,
 } from "@/lib/types/adminOrderTypes";
+import type { AdminIncompleteOrderItem } from "@/lib/types/incompleteOrderTypes";
 
 type StatusTab = AdminOrderStatus | "all" | "incomplete";
 
@@ -85,6 +93,61 @@ const PAGE_SIZE_ITEMS: Record<string, string> = {
   "100": "100",
 };
 
+function parseIncompleteCartLines(
+  cart: Record<string, unknown>[] | null | undefined,
+): CustomOrderPrefillLine[] {
+  if (!cart || cart.length === 0) return [];
+  const seenVariantIds = new Set<number>();
+  const lines: CustomOrderPrefillLine[] = [];
+
+  for (let index = 0; index < cart.length; index += 1) {
+    const raw = cart[index];
+    const variantId =
+      typeof raw.variant_id === "number"
+        ? Math.floor(raw.variant_id)
+        : typeof raw.variant_id === "string"
+          ? Number(raw.variant_id)
+          : NaN;
+    if (!Number.isInteger(variantId) || variantId < 1 || seenVariantIds.has(variantId)) {
+      continue;
+    }
+    seenVariantIds.add(variantId);
+
+    const productName =
+      typeof raw.product_name === "string" && raw.product_name.trim()
+        ? raw.product_name.trim()
+        : typeof raw.sku === "string" && raw.sku.trim()
+          ? raw.sku.trim()
+          : `Item #${index + 1}`;
+    const variantLabel =
+      typeof raw.sku === "string" && raw.sku.trim()
+        ? raw.sku.trim()
+        : `Variant #${variantId}`;
+    const quantity =
+      typeof raw.quantity === "number" &&
+      Number.isFinite(raw.quantity) &&
+      raw.quantity >= 1
+        ? Math.min(999, Math.floor(raw.quantity))
+        : 1;
+    const unitPrice =
+      typeof raw.unit_price === "string" && raw.unit_price.trim() !== ""
+        ? raw.unit_price.trim()
+        : typeof raw.unit_price === "number" && Number.isFinite(raw.unit_price)
+          ? String(raw.unit_price)
+          : "0";
+
+    lines.push({
+      variantId,
+      productName,
+      variantLabel,
+      quantity,
+      unitPrice,
+    });
+  }
+
+  return lines;
+}
+
 export function AdminOrdersComponent({
   permissions,
   initialStatus,
@@ -96,7 +159,6 @@ export function AdminOrdersComponent({
   );
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [productIdInput, setProductIdInput] = useState("");
   const [appliedProductId, setAppliedProductId] = useState<number | undefined>(
     undefined,
   );
@@ -104,6 +166,8 @@ export function AdminOrdersComponent({
   const [pageSize, setPageSize] = useState<number>(20);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customOrderPrefill, setCustomOrderPrefill] =
+    useState<CustomOrderPrefill | null>(null);
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -139,6 +203,10 @@ export function AdminOrdersComponent({
   const orders = useAdminOrders(listParams, {
     enabled: canView && !isIncompleteTab,
   });
+  const adminProductsQuery = useGetAdminProducts(
+    { page: 1, page_size: 100 },
+    { enabled: canView && !isIncompleteTab },
+  );
   const updateStatus = useUpdateAdminOrderStatus();
   const exportCsv = useAdminOrdersCsvExport();
 
@@ -202,15 +270,42 @@ export function AdminOrdersComponent({
     setPage(1);
   };
 
-  const handleApplyProductFilter = () => {
-    const parsed = Number(productIdInput.trim());
-    if (productIdInput.trim() && Number.isInteger(parsed) && parsed >= 1) {
-      setAppliedProductId(parsed);
-    } else {
+  const productFilterOptions = adminProductsQuery.data?.items ?? [];
+  const productFilterItems: Record<string, string> = {
+    all: "All products",
+    ...Object.fromEntries(
+      productFilterOptions.map((product) => [String(product.id), product.name]),
+    ),
+  };
+
+  const handleProductFilterChange = (value: string | null) => {
+    if (!value || value === "all") {
       setAppliedProductId(undefined);
+    } else {
+      const parsed = Number(value);
+      setAppliedProductId(
+        Number.isInteger(parsed) && parsed >= 1 ? parsed : undefined,
+      );
     }
     clearSelectionAndResetPage();
     setActionError(null);
+  };
+
+  const handleOpenBlankCustomOrder = () => {
+    setCustomOrderPrefill(null);
+    setShowCustomForm(true);
+  };
+
+  const handleConvertIncompleteOrder = (item: AdminIncompleteOrderItem) => {
+    setCustomOrderPrefill({
+      name: item.name ?? "",
+      phone: item.phone,
+      district: item.district ?? "",
+      thana: item.thana ?? "",
+      address: item.address ?? "",
+      lines: parseIncompleteCartLines(item.cart),
+    });
+    setShowCustomForm(true);
   };
 
   const filterList = {
@@ -321,12 +416,7 @@ export function AdminOrdersComponent({
         {!isIncompleteTab ? (
           <div className="flex flex-wrap gap-2">
             {canCreateCustom ? (
-              <Button
-                variant={showCustomForm ? "secondary" : "default"}
-                onClick={() => setShowCustomForm((current) => !current)}
-              >
-                {showCustomForm ? "Close" : "Custom order"}
-              </Button>
+              <Button onClick={handleOpenBlankCustomOrder}>Custom order</Button>
             ) : null}
             {canExport ? (
               <Button
@@ -344,15 +434,6 @@ export function AdminOrdersComponent({
           </div>
         ) : null}
       </div>
-
-      {!isIncompleteTab && showCustomForm && canCreateCustom ? (
-        <AdminOrderCustomForm
-          onCancel={() => setShowCustomForm(false)}
-          onCreated={(orderId) => {
-            router.push(`/admin/orders/${orderId}`);
-          }}
-        />
-      ) : null}
 
       <div
         className="flex gap-2 overflow-x-auto pb-1"
@@ -392,7 +473,12 @@ export function AdminOrdersComponent({
       </div>
 
       {isIncompleteTab ? (
-        <AdminIncompleteOrdersTab permissions={permissions} />
+        <AdminIncompleteOrdersTab
+          permissions={permissions}
+          onConvertToOrder={
+            canCreateCustom ? handleConvertIncompleteOrder : undefined
+          }
+        />
       ) : (
         <>
 
@@ -426,32 +512,33 @@ export function AdminOrdersComponent({
                 placeholder="Order number, name or phone"
               />
             </div>
-            <div className="w-full sm:w-44">
+            <div className="w-full sm:w-72">
               <Label htmlFor="orders-product-filter">Product filter</Label>
-              <div className="mt-1 flex gap-2">
-                <Input
-                  id="orders-product-filter"
-                  type="number"
-                  min={1}
-                  value={productIdInput}
-                  onChange={(event) =>
-                    setProductIdInput(event.currentTarget.value)
+              <div className="mt-1">
+                <Select
+                  value={
+                    appliedProductId !== undefined
+                      ? String(appliedProductId)
+                      : "all"
                   }
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      handleApplyProductFilter();
-                    }
-                  }}
-                  placeholder="Product ID"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleApplyProductFilter}
+                  items={productFilterItems}
+                  onValueChange={handleProductFilterChange}
                 >
-                  Apply
-                </Button>
+                  <SelectTrigger
+                    id="orders-product-filter"
+                    aria-label="Filter by product"
+                  >
+                    <SelectValue placeholder="All products" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All products</SelectItem>
+                    {productFilterOptions.map((product) => (
+                      <SelectItem key={product.id} value={String(product.id)}>
+                        {product.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
@@ -468,7 +555,6 @@ export function AdminOrdersComponent({
                 size="sm"
                 onClick={() => {
                   setSearch("");
-                  setProductIdInput("");
                   setAppliedProductId(undefined);
                   clearSelectionAndResetPage();
                 }}
@@ -528,7 +614,85 @@ export function AdminOrdersComponent({
             </p>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="space-y-3 md:hidden">
+                {data.items.map((item) => {
+                  const badgeClass =
+                    item.risk_score != null
+                      ? getRiskBandBadgeClass(item.risk_band, item.risk_score)
+                      : "";
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-lg border border-border bg-card p-3.5 text-sm shadow-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <Link
+                            href={`/admin/orders/${item.id}`}
+                            className="font-mono text-sm font-semibold text-primary hover:underline"
+                          >
+                            {item.order_number}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {formatDhakaDateTime(item.created_at)}
+                          </p>
+                        </div>
+                        <p className="shrink-0 font-semibold tabular-nums">
+                          {formatBdt(item.total)}
+                        </p>
+                      </div>
+
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{item.name}</p>
+                          <p className="font-mono text-xs text-muted-foreground">
+                            {item.phone}
+                          </p>
+                        </div>
+                        <a
+                          href={`tel:${item.phone}`}
+                          aria-label={`Call ${item.name} at ${item.phone}`}
+                          className={buttonVariants({
+                            variant: "outline",
+                            size: "icon-sm",
+                          })}
+                        >
+                          <Phone className="size-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <AdminOrderStatusBadge status={item.status} />
+                          {item.cancel_requested &&
+                          item.status !== "Cancelled" &&
+                          item.status !== "Fake" ? (
+                            <Badge variant="destructive">Cancel req.</Badge>
+                          ) : null}
+                          {item.risk_score != null ? (
+                            <span
+                              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${badgeClass}`}
+                            >
+                              Risk {item.risk_score}%
+                            </span>
+                          ) : null}
+                        </div>
+                        <Link
+                          href={`/admin/orders/${item.id}`}
+                          className={buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                          })}
+                        >
+                          View
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[1080px] text-left text-sm">
                   <thead className="border-b border-border text-muted-foreground">
                     <tr>
@@ -637,7 +801,7 @@ export function AdminOrdersComponent({
                                     <span
                                       className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${badgeClass}`}
                                     >
-                                      {item.risk_score}%
+                                      Risk {item.risk_score}%
                                     </span>
                                   );
                                 }
@@ -651,7 +815,7 @@ export function AdminOrdersComponent({
                                     <span
                                       className={`inline-flex cursor-help items-center rounded-md border px-2 py-0.5 text-xs font-semibold tabular-nums ${badgeClass}`}
                                     >
-                                      {item.risk_score}%
+                                      Risk {item.risk_score}%
                                     </span>
                                     <div
                                       role="tooltip"
@@ -852,6 +1016,36 @@ export function AdminOrdersComponent({
       </Card>
         </>
       )}
+
+      <AdminModal
+        open={showCustomForm && canCreateCustom}
+        onClose={() => {
+          setShowCustomForm(false);
+          setCustomOrderPrefill(null);
+        }}
+        title="Create custom order"
+        description="Prices, delivery charge and stock holds are calculated by the server. The order starts as Pending."
+        maxWidthClassName="max-w-3xl"
+      >
+        <AdminOrderCustomForm
+          key={
+            customOrderPrefill
+              ? `prefill-${customOrderPrefill.phone ?? ""}-${customOrderPrefill.lines?.length ?? 0}`
+              : "blank"
+          }
+          initialData={customOrderPrefill}
+          embedded
+          onCancel={() => {
+            setShowCustomForm(false);
+            setCustomOrderPrefill(null);
+          }}
+          onCreated={(orderId) => {
+            setShowCustomForm(false);
+            setCustomOrderPrefill(null);
+            router.push(`/admin/orders/${orderId}`);
+          }}
+        />
+      </AdminModal>
 
       <AdminOrderDuplicateActionModal
         target={duplicateAction}

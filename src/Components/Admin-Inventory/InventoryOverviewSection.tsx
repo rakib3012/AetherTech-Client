@@ -1,13 +1,18 @@
 "use client";
 
+import { useState } from "react";
+
+import { VariantInventoryActions } from "@/Components/Admin-Inventory/VariantInventoryActions";
+import { formatMoney } from "@/Components/StorefrontComponents/formatMoney";
+import { AdminModal } from "@/Components/ui/admin-modal";
 import {
   AdminTablePagination,
   AdminTableSummaryBar,
 } from "@/Components/ui/admin-table-pagination";
+import { Button } from "@/Components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
-import { VariantInventoryActions } from "@/Components/Admin-Inventory/VariantInventoryActions";
 import type { InventoryOverview } from "@/lib/types/inventoryTypes";
 
 interface InventoryOverviewSectionProps {
@@ -33,7 +38,13 @@ export function InventoryOverviewSection({
   const canViewCost = permissions.includes("inventory:cost");
   const canConfigure = permissions.includes("inventory:configure");
   const canUpdateSku = permissions.includes("inventory:sku_update");
+  const canEditAny = canConfigure || canUpdateSku || canViewCost;
   const totalPages = Math.max(1, Math.ceil(inventory.total / inventory.page_size));
+  const [editingVariantId, setEditingVariantId] = useState<number | null>(null);
+  const editingVariant =
+    editingVariantId !== null
+      ? (inventory.items.find((item) => item.variant_id === editingVariantId) ?? null)
+      : null;
 
   const stats = [
     { label: "Variants", value: kpis.total_variants },
@@ -62,8 +73,10 @@ export function InventoryOverviewSection({
                 Total stock value
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-semibold">
-              {kpis.total_stock_value === null ? "—" : `৳${kpis.total_stock_value}`}
+            <CardContent className="text-2xl font-semibold tabular-nums">
+              {kpis.total_stock_value === null
+                ? "—"
+                : formatMoney(String(kpis.total_stock_value))}
             </CardContent>
           </Card>
         ) : null}
@@ -112,12 +125,12 @@ export function InventoryOverviewSection({
                     {canViewCost ? (
                       <th scope="col" className="px-3 py-3 font-medium">Unit cost</th>
                     ) : null}
-                    <th scope="col" className="px-3 py-3 font-medium">Actions</th>
+                    <th scope="col" className="px-3 py-3 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {inventory.items.map((variant) => (
-                    <tr key={variant.variant_id} className="align-top">
+                    <tr key={variant.variant_id} className="align-middle">
                       <td className="px-3 py-4">
                         <p className="font-medium">{variant.product_name}</p>
                         <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -145,17 +158,25 @@ export function InventoryOverviewSection({
                       </td>
                       <td className="px-3 py-4">{variant.track_stock ? "On" : "Off"}</td>
                       {canViewCost ? (
-                        <td className="px-3 py-4">
-                          {variant.unit_cost === null ? "—" : `৳${variant.unit_cost}`}
+                        <td className="px-3 py-4 tabular-nums">
+                          {variant.unit_cost === null
+                            ? "—"
+                            : formatMoney(String(variant.unit_cost))}
                         </td>
                       ) : null}
-                      <td className="max-w-sm px-3 py-4">
-                        <VariantInventoryActions
-                          variant={variant}
-                          canConfigure={canConfigure}
-                          canUpdateSku={canUpdateSku}
-                          canManageCost={canViewCost}
-                        />
+                      <td className="px-3 py-4 text-right">
+                        {canEditAny ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setEditingVariantId(variant.variant_id)}
+                          >
+                            Edit
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -173,6 +194,43 @@ export function InventoryOverviewSection({
           ) : null}
         </CardContent>
       </Card>
+
+      <AdminModal
+        open={editingVariant !== null}
+        onClose={() => setEditingVariantId(null)}
+        title={
+          editingVariant
+            ? `Edit inventory — ${editingVariant.product_name}`
+            : "Edit inventory"
+        }
+        description={
+          editingVariant
+            ? `SKU: ${editingVariant.sku || "No SKU"} · ${Object.values(editingVariant.options).join(" / ") || "Default"}`
+            : undefined
+        }
+        maxWidthClassName="max-w-lg"
+      >
+        {editingVariant ? (
+          <div className="space-y-4">
+            <VariantInventoryActions
+              variant={editingVariant}
+              canConfigure={canConfigure}
+              canUpdateSku={canUpdateSku}
+              canManageCost={canViewCost}
+            />
+            <div className="flex justify-end border-t border-border pt-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setEditingVariantId(null)}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </AdminModal>
     </section>
   );
 }

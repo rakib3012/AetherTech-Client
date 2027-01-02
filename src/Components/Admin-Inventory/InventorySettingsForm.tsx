@@ -14,8 +14,16 @@ import { useUpdateInventorySettings } from "@/lib/hooks/api/inventory";
 import type { InventorySettings } from "@/lib/types/inventoryTypes";
 
 const settingsSchema = z.object({
-  reserveWindow: z.number().int().min(1).max(10080),
-  reserveThreshold: z.number().int().min(0).max(10000),
+  reserveWindow: z
+    .number()
+    .int()
+    .min(1, "Must be between 1 and 1,440 minutes.")
+    .max(1440, "Must be between 1 and 1,440 minutes."),
+  reserveThreshold: z
+    .number()
+    .int()
+    .min(0, "Must be between 0 and 1,000 units.")
+    .max(1000, "Must be between 0 and 1,000 units."),
 });
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
@@ -50,29 +58,29 @@ export function InventorySettingsForm({ settings }: { settings: InventorySetting
         soft_lock_reserve_window_minutes: values.reserveWindow,
         soft_lock_low_stock_threshold: values.reserveThreshold,
       });
-      setMessage("Soft stock lock settings saved.");
+      setMessage("Automatic stock hold settings saved.");
     } catch (error) {
-      setMessage(error instanceof ApiError ? error.detail : "Could not save stock lock settings.");
+      setMessage(error instanceof ApiError ? error.detail : "Could not save stock hold settings.");
     }
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Soft stock lock settings</CardTitle>
+        <CardTitle className="text-lg">Automatic Stock Hold</CardTitle>
         <CardDescription>
-          Active holds reduce available stock until they expire or are released.
+          Temporarily hold low-stock units during checkout until orders confirm or the hold expires.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-3" noValidate>
           <div className="space-y-2">
-            <Label htmlFor="reserve-window">Reserve window (minutes)</Label>
+            <Label htmlFor="reserve-window">Hold duration (minutes, 1–1,440)</Label>
             <Input
               id="reserve-window"
               type="number"
               min={1}
-              max={10080}
+              max={1440}
               aria-invalid={Boolean(errors.reserveWindow)}
               {...register("reserveWindow", { valueAsNumber: true })}
             />
@@ -81,12 +89,14 @@ export function InventorySettingsForm({ settings }: { settings: InventorySetting
             ) : null}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="reserve-threshold">Soft stock reserve threshold</Label>
+            <Label htmlFor="reserve-threshold">
+              Hold stock when available units drop to (0–1,000)
+            </Label>
             <Input
               id="reserve-threshold"
               type="number"
               min={0}
-              max={10000}
+              max={1000}
               aria-invalid={Boolean(errors.reserveThreshold)}
               {...register("reserveThreshold", { valueAsNumber: true })}
             />

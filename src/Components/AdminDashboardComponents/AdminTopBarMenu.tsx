@@ -36,10 +36,28 @@ function toggleTheme(): void {
   }
 }
 
+function formatAdminRole(role: string): string {
+  switch (role) {
+    case "super_admin":
+      return "Super Admin";
+    case "admin":
+      return "Admin";
+    case "operator":
+      return "Operator";
+    default:
+      return role
+        .split("_")
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+  }
+}
+
 export function AdminTopBarMenu({ name, role }: AdminTopBarMenuProps) {
   const router = useRouter();
   const { mutateAsync: logoutAdmin, isPending } = useAdminLogout();
   const initials = getInitials(name);
+  const formattedRole = formatAdminRole(role);
 
   async function handleLogout() {
     try {
@@ -67,7 +85,7 @@ export function AdminTopBarMenu({ name, role }: AdminTopBarMenuProps) {
       <Menu.Trigger
         type="button"
         aria-label="Open account menu"
-        title={`${name} (${role})`}
+        title={`${name} (${formattedRole})`}
         className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary text-xs font-semibold tracking-wide text-secondary-foreground transition-all hover:border-foreground/30 hover:ring-2 hover:ring-ring/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {initials}
@@ -75,7 +93,15 @@ export function AdminTopBarMenu({ name, role }: AdminTopBarMenuProps) {
 
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={8} className="z-50">
-          <Menu.Popup className="z-50 min-w-44 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-md outline-none">
+          <Menu.Popup className="z-50 min-w-48 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-md outline-none">
+            <div className="px-2.5 py-1.5">
+              <p className="truncate text-sm font-semibold text-popover-foreground">
+                {name}
+              </p>
+              <p className="text-xs text-muted-foreground">{formattedRole}</p>
+            </div>
+
+            <Menu.Separator className="my-1 h-px bg-border" />
             <Menu.Item
               onClick={toggleTheme}
               className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium outline-none transition-colors data-highlighted:bg-accent data-highlighted:text-accent-foreground"

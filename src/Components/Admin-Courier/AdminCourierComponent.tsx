@@ -71,9 +71,9 @@ const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 
 const RECONCILED_FILTER_LABELS: Record<ReconciledFilter, string> = {
   all: "All",
-  unreconciled: "Unreconciled",
-  reconciled: "Reconciled",
-  discrepancy: "Discrepancy",
+  unreconciled: "Waiting for cash",
+  reconciled: "Cash recorded",
+  discrepancy: "Amount mismatch",
 };
 
 const TEXTAREA_CLASSES =
@@ -140,7 +140,7 @@ function ReconcileConsignmentModal({
           note: values.note?.trim() ? values.note.trim() : null,
         },
       });
-      toast.success(`COD reconciled for ${item.order_number}.`);
+      toast.success(`Cash recorded for ${item.order_number}.`);
       onClose();
     } catch (error) {
       if (error instanceof ApiError) {
@@ -157,9 +157,7 @@ function ReconcileConsignmentModal({
           });
         }
       }
-      toast.error(
-        getErrorMessage(error, "Could not save COD reconciliation."),
-      );
+      toast.error(getErrorMessage(error, "Could not save cash record."));
     }
   };
 
@@ -167,8 +165,8 @@ function ReconcileConsignmentModal({
     <AdminModal
       open={Boolean(item)}
       onClose={onClose}
-      title={`Reconcile COD · ${item.order_number}`}
-      description={`Consignment ${item.consignment_id} (${item.customer_name})`}
+      title={`${item.reconciled_at ? "Update cash" : "Record cash"} · ${item.order_number}`}
+      description={`Parcel ${item.consignment_id} (${item.customer_name})`}
       maxWidthClassName="max-w-lg"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -181,7 +179,7 @@ function ReconcileConsignmentModal({
           </div>
           <div className="mt-2 flex items-center justify-between gap-4 border-t border-border pt-2">
             <span className="text-muted-foreground">
-              Discrepancy preview (collected − expected)
+              Amount difference (collected − expected)
             </span>
             {preview ? (
               <span
@@ -225,12 +223,12 @@ function ReconcileConsignmentModal({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="reconcile-note">Reconciliation note (optional)</Label>
+          <Label htmlFor="reconcile-note">Note (optional)</Label>
           <textarea
             id="reconcile-note"
             maxLength={1000}
             className={TEXTAREA_CLASSES}
-            placeholder="Add settlement reference or discrepancy explanation..."
+            placeholder="Add settlement reference or amount mismatch explanation..."
             aria-invalid={Boolean(errors.note)}
             {...register("note")}
           />
@@ -255,7 +253,7 @@ function ReconcileConsignmentModal({
             Cancel
           </Button>
           <Button type="submit" disabled={reconcileMutation.isPending}>
-            {reconcileMutation.isPending ? "Saving..." : "Save reconciliation"}
+            {reconcileMutation.isPending ? "Saving..." : "Save cash record"}
           </Button>
         </div>
       </form>
@@ -301,11 +299,11 @@ export function AdminCourierComponent({
     try {
       const result = await syncActive.mutateAsync();
       toast.success(
-        `Synced active consignments: ${result.checked} checked, ${result.updated} updated, ${result.failed} failed.`,
+        `Refreshed active parcels: ${result.checked} checked, ${result.updated} updated, ${result.failed} failed.`,
       );
     } catch (error) {
       toast.error(
-        getErrorMessage(error, "Could not sync active consignments."),
+        getErrorMessage(error, "Could not refresh active parcels."),
       );
     }
   };
@@ -314,10 +312,10 @@ export function AdminCourierComponent({
     setSyncingId(item.id);
     try {
       await syncSingle.mutateAsync(item.id);
-      toast.success(`Synced courier status for ${item.order_number}.`);
+      toast.success(`Refreshed courier status for ${item.order_number}.`);
     } catch (error) {
       toast.error(
-        getErrorMessage(error, `Could not sync ${item.order_number}.`),
+        getErrorMessage(error, `Could not refresh ${item.order_number}.`),
       );
     } finally {
       setSyncingId(null);
@@ -336,11 +334,11 @@ export function AdminCourierComponent({
           <div className="flex items-center gap-2">
             <Truck className="size-6 text-primary" aria-hidden="true" />
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Courier & COD Reconciliation
+              Courier &amp; Cash Collection
             </h1>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Track Steadfast consignments, sync delivery statuses, and reconcile
+            Track Steadfast parcels, refresh delivery statuses, and record
             collected Cash on Delivery amounts.
           </p>
         </div>
@@ -356,7 +354,9 @@ export function AdminCourierComponent({
               className={`size-4 ${syncActive.isPending ? "animate-spin" : ""}`}
               aria-hidden="true"
             />
-            {syncActive.isPending ? "Syncing active..." : "Sync all active"}
+            {syncActive.isPending
+              ? "Refreshing..."
+              : "Refresh courier statuses"}
           </Button>
         ) : null}
       </div>
@@ -403,7 +403,7 @@ export function AdminCourierComponent({
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Unreconciled</CardDescription>
+            <CardDescription>Waiting for cash</CardDescription>
             <CardTitle className="text-xl tabular-nums">
               {summary ? (
                 summary.unreconciled_count
@@ -416,7 +416,7 @@ export function AdminCourierComponent({
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Reconciled</CardDescription>
+            <CardDescription>Cash recorded</CardDescription>
             <CardTitle className="text-xl tabular-nums">
               {summary ? (
                 summary.reconciled_count
@@ -429,7 +429,7 @@ export function AdminCourierComponent({
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Discrepancies</CardDescription>
+            <CardDescription>Amount mismatch</CardDescription>
             <CardTitle
               className={`text-xl tabular-nums ${
                 summary && summary.discrepancy_count > 0
@@ -462,9 +462,9 @@ export function AdminCourierComponent({
                 <Input
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
-                  placeholder="Search order #, consignment ID, tracking code, customer..."
+                  placeholder="Search order #, parcel ID, tracking code, customer..."
                   className="pl-9"
-                  aria-label="Search consignments"
+                  aria-label="Search parcels"
                 />
               </div>
               <Button type="submit" variant="outline">
@@ -515,7 +515,7 @@ export function AdminCourierComponent({
                 </Select>
               </div>
 
-              <div className="w-40">
+              <div className="w-44">
                 <Select
                   value={reconciledFilter}
                   onValueChange={(value) => {
@@ -530,16 +530,20 @@ export function AdminCourierComponent({
                     }
                   }}
                 >
-                  <SelectTrigger aria-label="Filter by reconciliation">
+                  <SelectTrigger aria-label="Filter by cash status">
                     <SelectValue>
                       {RECONCILED_FILTER_LABELS[reconciledFilter]}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>
-                    <SelectItem value="unreconciled">Unreconciled</SelectItem>
-                    <SelectItem value="reconciled">Reconciled</SelectItem>
-                    <SelectItem value="discrepancy">Discrepancy</SelectItem>
+                    <SelectItem value="unreconciled">
+                      Waiting for cash
+                    </SelectItem>
+                    <SelectItem value="reconciled">Cash recorded</SelectItem>
+                    <SelectItem value="discrepancy">
+                      Amount mismatch
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -578,8 +582,8 @@ export function AdminCourierComponent({
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
               {data
-                ? `Showing ${data.items.length} of ${data.total} consignment${data.total === 1 ? "" : "s"}`
-                : "Loading consignments..."}
+                ? `Showing ${data.items.length} of ${data.total} parcel${data.total === 1 ? "" : "s"}`
+                : "Loading parcels..."}
             </span>
           </div>
         </CardHeader>
@@ -598,12 +602,12 @@ export function AdminCourierComponent({
             >
               {getErrorMessage(
                 listQuery.error,
-                "Could not load courier consignments.",
+                "Could not load courier parcels.",
               )}
             </div>
           ) : !data || data.items.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              No consignments match the current filters.
+              No parcels match the current filters.
             </div>
           ) : (
             <>
@@ -618,7 +622,7 @@ export function AdminCourierComponent({
                         Customer
                       </th>
                       <th scope="col" className="py-2.5 pr-4">
-                        Consignment / Tracking
+                        Parcel / Tracking
                       </th>
                       <th scope="col" className="py-2.5 pr-4">
                         Courier Status
@@ -627,10 +631,10 @@ export function AdminCourierComponent({
                         COD Amount
                       </th>
                       <th scope="col" className="py-2.5 pr-4 text-right">
-                        Collected / Discrepancy
+                        Collected / Mismatch
                       </th>
                       <th scope="col" className="py-2.5 pr-4">
-                        Reconciled
+                        Cash Status
                       </th>
                       <th scope="col" className="py-2.5 text-right">
                         Actions
@@ -736,7 +740,7 @@ export function AdminCourierComponent({
                           <td className="py-3 pr-4">
                             {item.reconciled_at ? (
                               <div className="space-y-1">
-                                <Badge variant="secondary">Reconciled</Badge>
+                                <Badge variant="secondary">Cash recorded</Badge>
                                 <div className="text-xs text-muted-foreground whitespace-nowrap">
                                   {formatDhakaDateTime(item.reconciled_at)}
                                 </div>
@@ -747,7 +751,7 @@ export function AdminCourierComponent({
                                 ) : null}
                               </div>
                             ) : (
-                              <Badge variant="outline">Pending</Badge>
+                              <Badge variant="outline">Waiting for cash</Badge>
                             )}
                           </td>
 
@@ -765,7 +769,7 @@ export function AdminCourierComponent({
                                     className={`size-3.5 ${isRowSyncing ? "animate-spin" : ""}`}
                                     aria-hidden="true"
                                   />
-                                  {isRowSyncing ? "Syncing..." : "Sync"}
+                                  {isRowSyncing ? "Refreshing..." : "Refresh"}
                                 </Button>
                               ) : null}
 
@@ -783,8 +787,8 @@ export function AdminCourierComponent({
                                     aria-hidden="true"
                                   />
                                   {item.reconciled_at
-                                    ? "Update COD"
-                                    : "Reconcile COD"}
+                                    ? "Update cash"
+                                    : "Record cash"}
                                 </Button>
                               ) : null}
                             </div>

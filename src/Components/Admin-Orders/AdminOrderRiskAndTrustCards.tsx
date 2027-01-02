@@ -93,23 +93,28 @@ export function AdminOrderRiskAndTrustCards({
   return (
     <>
       <Card className="print:hidden">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ShieldAlert
-              className="size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <CardTitle className="text-lg">
-              <h2>Risk Score</h2>
-            </CardTitle>
+        <CardHeader className="space-y-1">
+          <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldAlert
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg">
+                <h2>Risk Score</h2>
+              </CardTitle>
+            </div>
+            {riskAssessment ? (
+              <span
+                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${getRiskBandBadgeClass(riskAssessment.band, riskAssessment.score)}`}
+              >
+                {riskAssessment.band}
+              </span>
+            ) : null}
           </div>
-          {riskAssessment ? (
-            <span
-              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${getRiskBandBadgeClass(riskAssessment.band, riskAssessment.score)}`}
-            >
-              {riskAssessment.band}
-            </span>
-          ) : null}
+          <p className="text-xs text-muted-foreground">
+            Higher score = higher risk of fake or returned order.
+          </p>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           {!riskAssessment ? (
@@ -193,23 +198,28 @@ export function AdminOrderRiskAndTrustCards({
       </Card>
 
       <Card className="print:hidden">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ShieldCheck
-              className="size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <CardTitle className="text-lg">
-              <h2>Delivery Trust</h2>
-            </CardTitle>
+        <CardHeader className="space-y-1">
+          <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg">
+                <h2>Delivery Trust</h2>
+              </CardTitle>
+            </div>
+            {deliveryTrust?.customer_segment ? (
+              <span
+                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${getSegmentBadgeClass(deliveryTrust.customer_segment)}`}
+              >
+                {deliveryTrust.customer_segment}
+              </span>
+            ) : null}
           </div>
-          {deliveryTrust?.customer_segment ? (
-            <span
-              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${getSegmentBadgeClass(deliveryTrust.customer_segment)}`}
-            >
-              {deliveryTrust.customer_segment}
-            </span>
-          ) : null}
+          <p className="text-xs text-muted-foreground">
+            Higher ratio = more reliable customer delivery history.
+          </p>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           {!deliveryTrust ? (

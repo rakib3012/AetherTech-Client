@@ -6,7 +6,15 @@ import { Button } from "@/Components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
 import { ApiError } from "@/lib/api/client";
+import { BD_DISTRICTS, findDistrict } from "@/lib/data/bdLocations";
 import { useEditAdminOrder } from "@/lib/hooks/api/adminOrders";
 import { canEditCustomerFields } from "@/lib/orders/adminOrderState";
 import type { AdminOrderDetail, AdminOrderEditPayload } from "@/lib/types/adminOrderTypes";
@@ -18,13 +26,27 @@ import {
 interface AdminOrderEditFormProps {
   order: AdminOrderDetail;
   role: string;
+  embedded?: boolean;
+  onCancel?: () => void;
+  onSaved?: () => void;
 }
 
-export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
+const SORTED_DISTRICTS = [...BD_DISTRICTS].sort((a, b) =>
+  a.name.localeCompare(b.name),
+);
+
+export function AdminOrderEditForm({
+  order,
+  role,
+  embedded = false,
+  onCancel,
+  onSaved,
+}: AdminOrderEditFormProps) {
   const canEditCustomer = canEditCustomerFields(role);
+  const canonicalDistrict = findDistrict(order.district)?.name ?? order.district;
   const [name, setName] = useState(order.name);
   const [phone, setPhone] = useState(order.phone);
-  const [district, setDistrict] = useState(order.district);
+  const [district, setDistrict] = useState(canonicalDistrict);
   const [thana, setThana] = useState(order.thana);
   const [address, setAddress] = useState(order.address);
   const [note, setNote] = useState(order.note ?? "");
@@ -32,6 +54,17 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
   const [saved, setSaved] = useState(false);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const editOrder = useEditAdminOrder();
+
+  const matchingDistrict = findDistrict(district);
+  const districtOptions =
+    district && !matchingDistrict
+      ? [district, ...SORTED_DISTRICTS.map((entry) => entry.name)]
+      : SORTED_DISTRICTS.map((entry) => entry.name);
+  const baseThanas = matchingDistrict?.thanas ?? [];
+  const thanaOptions =
+    thana && !baseThanas.includes(thana)
+      ? [thana, ...baseThanas]
+      : [...baseThanas];
 
   const phoneValidationError = canEditCustomer
     ? getBdPhoneValidationError(phone)
@@ -69,25 +102,14 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
     try {
       await editOrder.mutateAsync({ orderId: order.id, payload });
       setSaved(true);
+      onSaved?.();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.detail : "Could not update the order.");
     }
   };
 
-  return (
-    <Card className="print:hidden">
-      <CardHeader>
-        <CardTitle className="text-lg">
-          <h2>Edit order</h2>
-        </CardTitle>
-        <CardDescription>
-          {canEditCustomer
-            ? "Name, phone, district, thana, address and note can be edited."
-            : "Operators can edit only the delivery address and note."}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+  const formContent = (
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="edit-name">Customer name</Label>
@@ -122,21 +144,45 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-district">District</Label>
-              <Input
-                id="edit-district"
-                value={district}
+              <Select
+                value={district || null}
                 disabled={!canEditCustomer}
-                onChange={(event) => setDistrict(event.currentTarget.value)}
-              />
+                onValueChange={(value) => {
+                  const nextDistrict = value ?? "";
+                  setDistrict(nextDistrict);
+                  setThana("");
+                }}
+              >
+                <SelectTrigger id="edit-district">
+                  <SelectValue placeholder="Select district" />
+                </SelectTrigger>
+                <SelectContent>
+                  {districtOptions.map((entry) => (
+                    <SelectItem key={entry} value={entry}>
+                      {entry}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-thana">Thana / Upazila</Label>
-              <Input
-                id="edit-thana"
-                value={thana}
-                disabled={!canEditCustomer}
-                onChange={(event) => setThana(event.currentTarget.value)}
-              />
+              <Select
+                value={thana || null}
+                disabled={!canEditCustomer || !district || thanaOptions.length === 0}
+                onValueChange={(value) => setThana(value ?? "")}
+              >
+                <SelectTrigger id="edit-thana">
+                  <SelectValue placeholder="Select thana / upazila" />
+                </SelectTrigger>
+                <SelectContent>
+                  {thanaOptions.map((entry) => (
+                    <SelectItem key={entry} value={entry}>
+                      {entry}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="edit-address">Full address</Label>
@@ -165,11 +211,41 @@ export function AdminOrderEditForm({ order, role }: AdminOrderEditFormProps) {
               Order updated.
             </p>
           ) : null}
-          <Button type="submit" disabled={editOrder.isPending}>
-            {editOrder.isPending ? "Saving..." : "Save changes"}
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
+            {onCancel ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCancel}
+                disabled={editOrder.isPending}
+              >
+                Cancel
+              </Button>
+            ) : null}
+            <Button type="submit" disabled={editOrder.isPending}>
+              {editOrder.isPending ? "Saving..." : "Save changes"}
+            </Button>
+          </div>
         </form>
-      </CardContent>
+  );
+
+  if (embedded) {
+    return formContent;
+  }
+
+  return (
+    <Card className="print:hidden">
+      <CardHeader>
+        <CardTitle className="text-lg">
+          <h2>Edit order</h2>
+        </CardTitle>
+        <CardDescription>
+          {canEditCustomer
+            ? "Name, phone, district, thana, address and note can be edited."
+            : "Operators can edit only the delivery address and note."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>{formContent}</CardContent>
     </Card>
   );
 }

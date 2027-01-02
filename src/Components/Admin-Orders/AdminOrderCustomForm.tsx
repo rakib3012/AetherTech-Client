@@ -14,7 +14,11 @@ import {
   SelectValue,
 } from "@/Components/ui/select";
 import { ApiError } from "@/lib/api/client";
-import { BD_DISTRICTS } from "@/lib/data/bdLocations";
+import {
+  BD_DISTRICTS,
+  findDistrict,
+  getDeliveryZoneForDistrict,
+} from "@/lib/data/bdLocations";
 import {
   useAdminOrderPickerProduct,
   useCreateAdminOrderCustom,
@@ -30,7 +34,7 @@ import {
   sanitizeBdPhoneInput,
 } from "@/lib/validation/authSchemas";
 
-interface CustomOrderLine {
+export interface CustomOrderPrefillLine {
   variantId: number;
   productName: string;
   variantLabel: string;
@@ -38,28 +42,58 @@ interface CustomOrderLine {
   unitPrice: string;
 }
 
+export interface CustomOrderPrefill {
+  name?: string;
+  phone?: string;
+  district?: string;
+  thana?: string;
+  address?: string;
+  lines?: CustomOrderPrefillLine[];
+}
+
 interface AdminOrderCustomFormProps {
   onCancel: () => void;
   onCreated: (orderId: number) => void;
+  initialData?: CustomOrderPrefill | null;
+  embedded?: boolean;
 }
+
+const SORTED_DISTRICTS = [...BD_DISTRICTS].sort((a, b) =>
+  a.name.localeCompare(b.name),
+);
 
 const formatVariantStock = (stock: number | null) =>
   stock === null ? "Stock not tracked" : `${stock} available`;
 
-export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFormProps) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [district, setDistrict] = useState("");
-  const [thana, setThana] = useState("");
-  const [address, setAddress] = useState("");
+export function AdminOrderCustomForm({
+  onCancel,
+  onCreated,
+  initialData,
+  embedded = false,
+}: AdminOrderCustomFormProps) {
+  const initialDistrictRaw = initialData?.district?.trim() ?? "";
+  const initialDistrict =
+    findDistrict(initialDistrictRaw)?.name ?? initialDistrictRaw;
+
+  const [name, setName] = useState(initialData?.name?.trim() ?? "");
+  const [phone, setPhone] = useState(
+    initialData?.phone ? sanitizeBdPhoneInput(initialData.phone) : "",
+  );
+  const [district, setDistrict] = useState(initialDistrict);
+  const [thana, setThana] = useState(initialData?.thana?.trim() ?? "");
+  const [address, setAddress] = useState(initialData?.address?.trim() ?? "");
   const [note, setNote] = useState("");
-  const [deliveryZone, setDeliveryZone] = useState<AdminOrderDeliveryZone>("dhaka");
+  const [deliveryZone, setDeliveryZone] = useState<AdminOrderDeliveryZone>(
+    initialDistrict ? getDeliveryZoneForDistrict(initialDistrict) : "dhaka",
+  );
   const [offersOptIn, setOffersOptIn] = useState(false);
   const [productSearch, setProductSearch] = useState("");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [quantity, setQuantity] = useState("1");
-  const [lines, setLines] = useState<CustomOrderLine[]>([]);
+  const [lines, setLines] = useState<CustomOrderPrefillLine[]>(
+    initialData?.lines ?? [],
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [itemError, setItemError] = useState<string | null>(null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -75,10 +109,16 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
   });
   const productDetail = useAdminOrderPickerProduct(selectedSlug);
 
-  const matchingDistrict = BD_DISTRICTS.find(
-    (entry) => entry.name.toLowerCase() === district.trim().toLowerCase(),
-  );
-  const thanaOptions = matchingDistrict?.thanas ?? [];
+  const matchingDistrict = findDistrict(district);
+  const districtOptions =
+    district && !matchingDistrict
+      ? [district, ...SORTED_DISTRICTS.map((entry) => entry.name)]
+      : SORTED_DISTRICTS.map((entry) => entry.name);
+  const baseThanas = matchingDistrict?.thanas ?? [];
+  const thanaOptions =
+    thana && !baseThanas.includes(thana)
+      ? [thana, ...baseThanas]
+      : [...baseThanas];
   const productVariants = productDetail.data?.variants ?? [];
   const variantItems = productVariants.map((variant) => ({
     value: String(variant.id),
@@ -157,23 +197,8 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
     }
   };
 
-  return (
-    <Card>
-      <CardHeader className="gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <CardTitle className="text-lg">
-            <h2>Create custom order</h2>
-          </CardTitle>
-          <CardDescription className="mt-1">
-            Prices, delivery charge and stock holds are calculated by the server. The order starts as Pending.
-          </CardDescription>
-        </div>
-        <Button type="button" variant="outline" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+  const formContent = (
+    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="custom-order-name">Customer name</Label>
@@ -217,9 +242,7 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                   setDistrict(nextDistrict);
                   setThana("");
                   if (nextDistrict) {
-                    setDeliveryZone(
-                      nextDistrict === "Dhaka" ? "dhaka" : "outside_dhaka",
-                    );
+                    setDeliveryZone(getDeliveryZoneForDistrict(nextDistrict));
                   }
                 }}
                 required
@@ -228,9 +251,9 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
                   <SelectValue placeholder="Select district" />
                 </SelectTrigger>
                 <SelectContent>
-                  {BD_DISTRICTS.map((entry) => (
-                    <SelectItem key={entry.name} value={entry.name}>
-                      {entry.name}
+                  {districtOptions.map((entry) => (
+                    <SelectItem key={entry} value={entry}>
+                      {entry}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -477,16 +500,37 @@ export function AdminOrderCustomForm({ onCancel, onCreated }: AdminOrderCustomFo
             </p>
           ) : null}
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={createOrder.isPending}>
-              {createOrder.isPending ? "Creating order..." : "Create order"}
-            </Button>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" onClick={onCancel}>
               Cancel
             </Button>
+            <Button type="submit" disabled={createOrder.isPending}>
+              {createOrder.isPending ? "Creating order..." : "Create order"}
+            </Button>
           </div>
         </form>
-      </CardContent>
+  );
+
+  if (embedded) {
+    return formContent;
+  }
+
+  return (
+    <Card>
+      <CardHeader className="gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <CardTitle className="text-lg">
+            <h2>Create custom order</h2>
+          </CardTitle>
+          <CardDescription className="mt-1">
+            Prices, delivery charge and stock holds are calculated by the server. The order starts as Pending.
+          </CardDescription>
+        </div>
+        <Button type="button" variant="outline" size="sm" onClick={onCancel}>
+          Cancel
+        </Button>
+      </CardHeader>
+      <CardContent>{formContent}</CardContent>
     </Card>
   );
 }

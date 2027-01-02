@@ -762,11 +762,6 @@ export function AdminCollectionsComponent({
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Collections list</CardTitle>
-          <CardDescription>
-            {data
-              ? `${data.total} collection${data.total === 1 ? "" : "s"}`
-              : "Loading..."}
-          </CardDescription>
         </CardHeader>
         <CardContent>
           {data ? (

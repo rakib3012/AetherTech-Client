@@ -19,6 +19,7 @@ import {
   useCleanupIncompleteOrders,
 } from "@/lib/hooks/api/incompleteOrders";
 import { formatBdt, formatDhakaDateTime } from "@/lib/orders/adminOrderState";
+import type { AdminIncompleteOrderItem } from "@/lib/types/incompleteOrderTypes";
 
 interface ParsedCartLine {
   key: string;
@@ -63,8 +64,10 @@ function parseCartLine(
 
 export function AdminIncompleteOrdersTab({
   permissions,
+  onConvertToOrder,
 }: {
   permissions: string[];
+  onConvertToOrder?: (item: AdminIncompleteOrderItem) => void;
 }) {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -72,6 +75,8 @@ export function AdminIncompleteOrdersTab({
   const [pageSize, setPageSize] = useState(20);
 
   const canCleanup = permissions.includes("settings:manage");
+  const canCreateCustom =
+    permissions.includes("order:create_custom") && Boolean(onConvertToOrder);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -179,7 +184,7 @@ export function AdminIncompleteOrdersTab({
               disabled={cleanup.isPending}
               onClick={() => void handleCleanup()}
             >
-              {cleanup.isPending ? "Purging..." : "Purge expired"}
+              {cleanup.isPending ? "Clearing..." : "Clear expired drafts"}
             </Button>
           ) : null}
         </div>
@@ -284,6 +289,15 @@ export function AdminIncompleteOrdersTab({
                         </td>
                         <td className="px-3 py-4">
                           <div className="flex flex-wrap gap-2">
+                            {canCreateCustom ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => onConvertToOrder?.(item)}
+                              >
+                                Convert to Order
+                              </Button>
+                            ) : null}
                             <a
                               href={`tel:${item.phone}`}
                               className={buttonVariants({

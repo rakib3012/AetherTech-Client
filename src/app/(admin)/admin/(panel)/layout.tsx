@@ -5,7 +5,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { AdminSidebarNav } from "@/Components/AdminDashboardComponents/AdminSidebarNav";
+import {
+  AdminMobileNavDrawer,
+  AdminSidebarNav,
+} from "@/Components/AdminDashboardComponents/AdminSidebarNav";
 import { AdminTopBarMenu } from "@/Components/AdminDashboardComponents/AdminTopBarMenu";
 import { Badge } from "@/Components/ui/badge";
 import { buttonVariants } from "@/Components/ui/button";
@@ -28,6 +31,23 @@ export const metadata: Metadata = {
     follow: false,
   },
 };
+
+function formatAdminRole(role: string): string {
+  switch (role) {
+    case "super_admin":
+      return "Super Admin";
+    case "admin":
+      return "Admin";
+    case "operator":
+      return "Operator";
+    default:
+      return role
+        .split("_")
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+  }
+}
 
 export default async function AdminPanelLayout({
   children,
@@ -72,10 +92,11 @@ export default async function AdminPanelLayout({
   }
 
   const { admin } = session;
+  const formattedRole = formatAdminRole(admin.role);
 
   return (
     <div className="fixed inset-0 flex h-screen flex-col overflow-hidden bg-background md:flex-row print:static print:block print:h-auto print:overflow-visible">
-      <aside className="flex w-full shrink-0 flex-col border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:h-full md:w-64 md:border-r md:border-b-0 print:hidden">
+      <aside className="hidden shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex md:h-full md:w-64 print:hidden">
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
             <HugeiconsIcon icon={Shield01Icon} size={18} />
@@ -89,17 +110,37 @@ export default async function AdminPanelLayout({
       </aside>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden print:block print:overflow-visible">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-6 lg:px-8 print:hidden">
-          <div className="flex items-center gap-3">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6 lg:px-8 print:hidden">
+          <div className="flex min-w-0 items-center gap-2.5 md:hidden">
+            <AdminMobileNavDrawer
+              permissions={admin.permissions}
+              adminName={admin.name}
+              adminRoleLabel={formattedRole}
+            />
+            <Link
+              href="/admin"
+              className="flex min-w-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+            >
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                <HugeiconsIcon icon={Shield01Icon} size={16} />
+              </div>
+              <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+                AetherTech Admin
+              </span>
+            </Link>
+          </div>
+
+          <div className="hidden items-center gap-3 md:flex">
             <span className="text-sm font-semibold text-foreground">
               {admin.name}
             </span>
-            <Badge variant="secondary">{admin.role}</Badge>
+            <Badge variant="secondary">{formattedRole}</Badge>
           </div>
+
           <AdminTopBarMenu name={admin.name} role={admin.role} />
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto p-6 lg:p-8 print:overflow-visible print:p-0">
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 print:overflow-visible print:p-0">
           <div className="mx-auto w-full max-w-7xl print:max-w-none">{children}</div>
         </main>
       </div>

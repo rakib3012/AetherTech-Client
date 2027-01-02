@@ -39,7 +39,7 @@ export function AdminInventoryStockInComponent({
   const overview = useInventoryOverview(
     {
       page: 1,
-      page_size: 20,
+      page_size: 100,
       search: debouncedSearch || undefined,
     },
     { enabled: canAccess },

@@ -148,7 +148,12 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
           </Link>
           {canSyncExport ? (
             <>
-              <Button variant="outline" disabled={syncSkus.isPending} onClick={handleSkuSync}>
+              <Button
+                variant="outline"
+                disabled={syncSkus.isPending}
+                onClick={handleSkuSync}
+                title="Check all product variants for missing or duplicate SKUs."
+              >
                 {syncSkus.isPending ? "Checking SKUs…" : "Sync SKUs"}
               </Button>
               <Button variant="outline" disabled={exportCsv.isPending} onClick={handleCsvExport}>
@@ -158,6 +163,12 @@ export function AdminInventoryComponent({ permissions }: AdminInventoryComponent
           ) : null}
         </div>
       </div>
+
+      {canSyncExport ? (
+        <p className="-mt-4 text-xs text-muted-foreground sm:text-right">
+          Sync SKUs: Check all product variants for missing or duplicate SKUs.
+        </p>
+      ) : null}
 
       {syncSkus.isError || exportCsv.isError ? (
         <p role="alert" className="text-sm text-destructive">

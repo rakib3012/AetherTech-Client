@@ -85,6 +85,12 @@ function formatExpiry(iso: string | null): string {
   return DHAKA_DATETIME_FORMATTER.format(date);
 }
 
+function isCouponExpired(iso: string | null, referenceNow: number): boolean {
+  if (!iso || referenceNow <= 0) return false;
+  const timestamp = new Date(iso).getTime();
+  return !Number.isNaN(timestamp) && timestamp < referenceNow;
+}
+
 export function AdminCouponsComponent({
   permissions,
 }: {
@@ -577,9 +583,13 @@ export function AdminCouponsComponent({
                         {formatExpiry(coupon.expires_at)}
                       </td>
                       <td className="py-3 pr-4">
-                        <Badge variant={coupon.is_active ? "default" : "secondary"}>
-                          {coupon.is_active ? "Active" : "Inactive"}
-                        </Badge>
+                        {isCouponExpired(coupon.expires_at, couponsQuery.dataUpdatedAt) ? (
+                          <Badge variant="destructive">Expired</Badge>
+                        ) : (
+                          <Badge variant={coupon.is_active ? "default" : "secondary"}>
+                            {coupon.is_active ? "Active" : "Inactive"}
+                          </Badge>
+                        )}
                       </td>
                       <td className="py-3 text-right">
                         {confirmDeleteId === coupon.id ? (
